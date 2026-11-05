@@ -1,0 +1,41 @@
+tests/study.test.ts
+  s_6d7cbdc1f963c6::t_254182c734af4f 34-84
+src/pages/Review.tsx
+  s_6d7cbdc1f963c6::t_254182c734af4f 21-22,30,33,36,38,41,43,45,47,53-55,61,64
+  s_6d7cbdc1f963c6::t_56595c45463817 18-20
+  s_6d7cbdc1f963c6::t_a76eed8a86f1f9 65
+src/App.tsx
+  s_6d7cbdc1f963c6::t_254182c734af4f 12,27-28,30-43,55,66
+docs/design/interaction-20261105/README.md
+  s_6d7cbdc1f963c6::t_15daa293cf6a05 39,41-56
+src/domain/questionFilters.ts
+  s_4ba930c468955e::t_17fa1f572d428a 1-25
+src/domain/useStore.ts
+  s_6d7cbdc1f963c6::t_0bafd92fc5e249 2,11-15,28
+src/pages/Library.tsx
+  s_6d7cbdc1f963c6::t_7ae3af21da8da2 6-7,23-30,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.1",
+  "base_commit_sha": "19a5e3628e1ee43b6317d5f8615f6941f511fbb7",
+  "prompts": {},
+  "sessions": {
+    "s_4ba930c468955e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ab8d-54b6-7ff3-b36a-8364e6473616",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lang.jiang <lang.jiang@ximalaya.com>"
+    },
+    "s_6d7cbdc1f963c6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ab98-f5f9-7110-ab54-5e6516e48420",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lang.jiang <lang.jiang@ximalaya.com>"
+    }
+  }
+}
