@@ -1,0 +1,43 @@
+docs/design/interaction-20261105/README.md
+  s_6d7cbdc1f963c6::t_ef7007e0050a71 1-40
+src/pages/Review.tsx
+  s_6d7cbdc1f963c6::t_486cbec688296e 1,8-9,18-25,29,36-37,43-54,61-71
+  s_6d7cbdc1f963c6::t_5ccfa013adb1a1 10,57-59
+src/pages/Library.tsx
+  s_6d7cbdc1f963c6::t_09c98e96935a88 22,53
+  s_6d7cbdc1f963c6::t_b1dc83af45649b 1,10,17-21,24-27,29-47,49,51-52,54,56,61,65-67,69,78-79
+src/domain/useStudyShortcuts.ts
+  s_6d7cbdc1f963c6::t_07e5ae8d9b0a18 1-7,9-18
+  s_6d7cbdc1f963c6::t_09c98e96935a88 8
+src/App.tsx
+  s_6d7cbdc1f963c6::t_5ccfa013adb1a1 25-27,35,39,48,50,54-55
+src/styles.css
+  s_6d7cbdc1f963c6::t_5ccfa013adb1a1 267-307
+src/components/Answer.tsx
+  s_6d7cbdc1f963c6::t_07e5ae8d9b0a18 12,31,34-42
+  s_4ba930c468955e::t_e73dfafa2e8cc2 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.1",
+  "base_commit_sha": "8c825486e8b34eefc253b3ba287cf17f1b6285a3",
+  "prompts": {},
+  "sessions": {
+    "s_4ba930c468955e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ab8d-54b6-7ff3-b36a-8364e6473616",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lang.jiang <lang.jiang@ximalaya.com>"
+    },
+    "s_6d7cbdc1f963c6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ab98-f5f9-7110-ab54-5e6516e48420",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lang.jiang <lang.jiang@ximalaya.com>"
+    }
+  }
+}
