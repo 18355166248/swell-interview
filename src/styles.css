@@ -264,3 +264,44 @@ body { background: var(--canvas); color: var(--ink-2); }
   /* 组件内联了 flex:1，这里需要提权才能独占整行。 */
   .favorites-filters > :first-child { flex-basis: 100% !important; }
 }
+
+/* 连续刷题工具栏固定在可触达的位置，列表预留同等空间；抽屉层级仍高于工具栏。 */
+:root { --study-toolbar-bottom: 16px; }
+.library-page { padding-bottom: 66px; }
+.study-toolbar {
+  position: fixed; z-index: 95;
+  left: calc(252px + (100% - 252px) / 2);
+  transform: translateX(-50%);
+  bottom: var(--study-toolbar-bottom);
+  width: min(816px, calc(100% - 316px));
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-raised);
+}
+.study-toolbar .mantine-Button-root { min-height: 36px; }
+.review-page { padding-bottom: 112px; }
+.review-toolbar .answer-actions { border: 0; margin: 0; padding: 0; }
+.question-accordion > .mantine-Accordion-item > .mantine-Accordion-control,
+.review-question { scroll-margin-top: 20px; }
+.review-question:focus { outline: none; }
+.answer-actions .mantine-Button-root,
+.answer .answer-extras .mantine-Accordion-control { min-height: 34px; }
+.mantine-Notifications-root[data-position^='bottom'] { bottom: 138px !important; }
+@media (max-width: 47.99em) {
+  :root { --study-toolbar-bottom: calc(64px + max(6px, env(safe-area-inset-bottom))); }
+  .study-toolbar {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto; transform: none; padding: 8px;
+  }
+  .question-accordion > .mantine-Accordion-item > .mantine-Accordion-control,
+  .review-question { scroll-margin-top: calc(56px + env(safe-area-inset-top)); }
+  .page-content { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .mobile-header, .mobile-tabs, .mantine-Drawer-content {
+    padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .review-toolbar .mantine-Button-root { font-size: 12px; }
+  .mantine-Notifications-root[data-position^='bottom'] { bottom: calc(192px + env(safe-area-inset-bottom)) !important; }
+}

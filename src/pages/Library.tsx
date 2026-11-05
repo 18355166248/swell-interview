@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { Accordion, Badge, Button, Group, NativeSelect, SegmentedControl, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -7,42 +7,66 @@ import { questions, getQuestionSearchText } from '../data';
 import { emptyEntry, type Mastery } from '../domain/model';
 import type { StudyStore } from '../domain/useStore';
 import { Answer } from '../components/Answer';
+import { useStudyShortcuts } from '../domain/useStudyShortcuts';
 
 export function Library({ study, favorites = false }: { study: StudyStore; favorites?: boolean }) {
   const { topic = 'React' } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const query = params.get('q') ?? '';
-  const [filter, setFilter] = useState('all');
-  const [difficulty, setDifficulty] = useState('全部难度');
-  const [favoriteTopic, setFavoriteTopic] = useState('全部分类');
+  const searchTerm = query.trim().toLowerCase();
+  const filter = params.get('status') ?? 'all';
+  const difficulty = params.get('difficulty') ?? '全部难度';
+  const favoriteTopic = params.get('topic') ?? '全部分类';
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => () => { notifications.hide('study-rating'); }, []);
   const scope = favorites ? questions.filter(q => study.store.progress[q.id]?.favorite && (favoriteTopic === '全部分类' || q.topic === favoriteTopic)) : questions.filter(q => q.topic === topic);
-  const visible = scope.filter(q => (!query || getQuestionSearchText(q).includes(query.toLowerCase())) && (difficulty === '全部难度' || q.difficulty === difficulty) && (filter === 'all' || (study.store.progress[q.id]?.mastery ?? 'unseen') === filter));
-  // 默认展开一道题，进页面就能直接读，不用先点开列表。
-  const defaultOpen = !favorites && topic === 'React' ? 'react-effect' : '';
-  const open = params.get('question') ?? defaultOpen;
+  const visible = scope.filter(q => (!searchTerm || getQuestionSearchText(q).includes(searchTerm)) && (difficulty === '全部难度' || q.difficulty === difficulty) && (filter === 'all' || (study.store.progress[q.id]?.mastery ?? 'unseen') === filter));
+  // URL 保留筛选和当前题；主动收起用空串表示，失效题号则回落到当前结果首题。
+  const requested = params.get('question');
+  const open = requested === '' ? '' : visible.find(q => q.id === requested)?.id ?? visible[0]?.id ?? '';
   const index = visible.findIndex(q => q.id === open);
-  function setQuery(value: string) { const next = new URLSearchParams(params); if (value) next.set('q', value); else next.delete('q'); setParams(next, { replace: true }); }
-  function select(id: string | null) { const next = new URLSearchParams(params); next.set('question', id ?? ''); setParams(next); }
-  function rate(id: string, value: Mastery) {
-    study.rate(id, value);
-    // 反馈只留一句话，避免提示抢走阅读注意力。
-    notifications.show({ message: value === 'review' ? '已加入待复习' : '已标记为掌握', withCloseButton: false, autoClose: 1600 });
+  useEffect(() => {
+    if (!open || requested === null) return;
+    // 手风琴不做高度动画，下一帧定位到真实题头，长答案切题时不会留在列表底部。
+    const frame = requestAnimationFrame(() => {
+      const control = list.current?.querySelector<HTMLElement>('[data-active] > .mantine-Accordion-control');
+      control?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, requested]);
+  function updateFilter(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value); else next.delete(key);
+    next.delete('question');
+    setParams(next, { replace: true });
+    window.scrollTo(0, 0);
   }
-  return <Stack gap="sm">
+  function select(id: string | null) { const next = new URLSearchParams(params); next.set('question', id ?? ''); setParams(next, { replace: true }); }
+  function move(delta: number) { const target = visible[index + delta]; if (target) select(target.id); }
+  useStudyShortcuts({ ArrowLeft: () => move(-1), ArrowRight: () => move(1) });
+  function rate(id: string, value: Mastery) {
+    const previous = study.store.progress[id]?.mastery ?? 'unseen';
+    study.rate(id, value);
+    // 筛选内自评使当前题移出列表时，接续邻近题；撤销只恢复自评，不回滚独立的收藏。
+    if (filter !== 'all' && filter !== value) select(visible[index + 1]?.id ?? visible[index - 1]?.id ?? '');
+    notifications.hide('study-rating');
+    notifications.show({ id: 'study-rating', message: <Group justify="space-between" gap="xs"><Text size="sm">{value === 'review' ? '已加入待复习' : '已标记为掌握'}</Text><Button size="compact-xs" variant="subtle" onClick={() => { study.rate(id, previous); select(id); notifications.hide('study-rating'); }}>撤销</Button></Group>, autoClose: 5000 });
+  }
+  return <Stack gap="sm" className="library-page">
     {/* 头部压成一行：标题 + 题数 + 状态筛选，移动端自动换行 */}
     <Group justify="space-between" align="center" gap="sm" wrap="wrap" className="page-head">
       <Group gap={8} align="baseline" wrap="nowrap"><Title order={2} className="page-title">{favorites ? '我的收藏' : topic}</Title><Text className="page-count">{visible.length} 题</Text></Group>
       <Group gap="xs" align="center" wrap="nowrap">
-        <SegmentedControl size="xs" color={study.store.settings.color} aria-label="学习状态" value={filter} onChange={setFilter} className="status-filter" data={[{ label: '全部', value: 'all' }, { label: '未学习', value: 'unseen' }, { label: '待复习', value: 'review' }, { label: '已掌握', value: 'mastered' }]} />
+        <SegmentedControl size="xs" color={study.store.settings.color} aria-label="学习状态" value={filter} onChange={value => updateFilter('status', value)} className="status-filter" data={[{ label: '全部', value: 'all' }, { label: '未学习', value: 'unseen' }, { label: '待复习', value: 'review' }, { label: '已掌握', value: 'mastered' }]} />
         {favorites ? <Button size="compact-xs" variant="light" leftSection={<IconPlayerPlay size={14} />} disabled={scope.length === 0} onClick={() => navigate('/review?source=favorites')}>练习</Button> : null}
       </Group>
     </Group>
-    {favorites ? <Group gap="xs" wrap="nowrap" align="end" className="favorites-filters"><TextInput size="xs" aria-label="搜索题目" placeholder="搜索题目、知识点" value={query} onChange={e => setQuery(e.currentTarget.value)} leftSection={<IconSearch size={14} />} style={{ flex: 1, minWidth: 0 }} />
-      <NativeSelect size="xs" aria-label="分类" value={favoriteTopic} onChange={e => setFavoriteTopic(e.currentTarget.value)} data={['全部分类', ...new Set(questions.map(q => q.topic))]} className="category-select" />
-      <NativeSelect size="xs" aria-label="难度" value={difficulty} onChange={e => setDifficulty(e.currentTarget.value)} data={['全部难度', '基础', '进阶']} className="difficulty-select" />
+    {favorites ? <Group gap="xs" wrap="nowrap" align="end" className="favorites-filters"><TextInput size="xs" aria-label="搜索题目" placeholder="搜索题目、知识点" value={query} onChange={e => updateFilter('q', e.currentTarget.value)} leftSection={<IconSearch size={14} />} style={{ flex: 1, minWidth: 0 }} />
+      <NativeSelect size="xs" aria-label="分类" value={favoriteTopic} onChange={e => updateFilter('topic', e.currentTarget.value)} data={['全部分类', ...new Set(questions.map(q => q.topic))]} className="category-select" />
+      <NativeSelect size="xs" aria-label="难度" value={difficulty} onChange={e => updateFilter('difficulty', e.currentTarget.value)} data={['全部难度', '基础', '进阶']} className="difficulty-select" />
     </Group> : null}
-    {visible.length ? <Accordion value={visible.some(q => q.id === open) ? open : null} onChange={select} variant="separated" radius="sm" chevronPosition="left" className="question-accordion">
+    {visible.length ? <Accordion ref={list} transitionDuration={0} value={visible.some(q => q.id === open) ? open : null} onChange={select} variant="separated" radius="sm" chevronPosition="left" className="question-accordion">
       {visible.map(q => {
         const entry = study.store.progress[q.id] ?? emptyEntry;
         return <Accordion.Item value={q.id} key={q.id}>
@@ -51,7 +75,7 @@ export function Library({ study, favorites = false }: { study: StudyStore; favor
           <Accordion.Panel><Answer question={q} entry={entry} onRate={v => rate(q.id, v)} onToggleFavorite={() => study.toggleFavorite(q.id)} /></Accordion.Panel>
         </Accordion.Item>;
       })}
-    </Accordion> : <Stack align="center" gap="md" className="empty-state"><ThemeIcon size={54} radius="xl"><IconBookmark size={22} /></ThemeIcon><Text size="sm" c="dimmed" ta="center">{favorites && !scope.length ? '还没有收藏的题目，在题目里点收藏即可留在这里。' : '没有符合条件的题目。'}</Text>{favorites && !scope.length ? <Button size="compact-sm" component={Link} to="/learn/React">去题库看看</Button> : <Button size="compact-sm" variant="light" onClick={() => { setFilter('all'); setDifficulty('全部难度'); setQuery(''); }}>清除筛选</Button>}</Stack>}
-    {visible.length > 0 ? <Group justify="space-between" className="question-pager"><Button size="compact-sm" variant="default" leftSection={<IconArrowLeft size={14} />} disabled={index <= 0} onClick={() => select(visible[index - 1].id)}>上一题</Button><Text size="xs" c="dimmed">{index >= 0 ? `${index + 1} / ${visible.length}` : `共 ${visible.length} 道题`}</Text><Button size="compact-sm" variant="default" rightSection={<IconArrowRight size={14} />} disabled={index >= visible.length - 1} onClick={() => select(visible[index + 1].id)}>下一题</Button></Group> : null}
+    </Accordion> : <Stack align="center" gap="md" className="empty-state"><ThemeIcon size={54} radius="xl"><IconBookmark size={22} /></ThemeIcon><Text size="sm" c="dimmed" ta="center">{favorites && !questions.some(q => study.store.progress[q.id]?.favorite) ? '还没有收藏的题目，在题目里点收藏即可留在这里。' : '没有符合条件的题目。'}</Text>{favorites && !questions.some(q => study.store.progress[q.id]?.favorite) ? <Button size="compact-sm" component={Link} to="/learn/React">去题库看看</Button> : <Button size="compact-sm" variant="light" onClick={() => setParams({}, { replace: true })}>清除筛选</Button>}</Stack>}
+    {visible.length > 0 ? <Group justify="space-between" className="question-pager study-toolbar"><Button size="compact-sm" variant="default" leftSection={<IconArrowLeft size={14} />} disabled={index <= 0} title="上一题（←）" aria-keyshortcuts="ArrowLeft" onClick={() => move(-1)}>上一题</Button><Text size="xs" c="dimmed" aria-live="polite">{index >= 0 ? `${index + 1} / ${visible.length}` : `共 ${visible.length} 道题`}</Text><Button size="compact-sm" variant="default" rightSection={<IconArrowRight size={14} />} disabled={index >= visible.length - 1} title="下一题（→）" aria-keyshortcuts="ArrowRight" onClick={() => move(1)}>下一题</Button></Group> : null}
   </Stack>;
 }

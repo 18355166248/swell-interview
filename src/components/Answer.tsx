@@ -9,7 +9,7 @@ import type { Question, Mastery, ProgressEntry } from '../domain/model';
 hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('typescript', typescript);
 const adapter = createHighlightJsAdapter(hljs);
-export function Answer({ question: q, entry, onRate, onToggleFavorite }: { question: Question; entry: ProgressEntry; onRate: (value: Mastery) => void; onToggleFavorite?: () => void }) {
+export function Answer({ question: q, entry, onRate, onToggleFavorite, hideActions = false }: { question: Question; entry: ProgressEntry; onRate: (value: Mastery) => void; onToggleFavorite?: () => void; hideActions?: boolean }) {
   const evidence = getQuestionEvidence(q);
   return <Stack gap={14} className="answer">
     {q.answer.map(p => <Text key={p} className="answer-text">{p}</Text>)}
@@ -28,12 +28,16 @@ export function Answer({ question: q, entry, onRate, onToggleFavorite }: { quest
       </Stack></Accordion.Panel></Accordion.Item>
     </Accordion>
     {/* 收藏与自评合并为一行紧凑操作，去掉问句与解释文案 */}
-    <Group justify="space-between" gap="xs" className="answer-actions">
-      {onToggleFavorite ? <Button size="compact-sm" variant="subtle" color="gray" leftSection={entry.favorite ? <IconBookmarkFilled size={14} /> : <IconBookmark size={14} />} onClick={onToggleFavorite}>{entry.favorite ? '已收藏' : '收藏'}</Button> : <span />}
-      <Group gap={6}>
-        <Button size="compact-sm" variant={entry.mastery === 'review' ? 'light' : 'default'} leftSection={<IconRefresh size={14} />} onClick={() => onRate('review')}>还不熟</Button>
-        <Button size="compact-sm" variant={entry.mastery === 'mastered' ? 'light' : 'default'} leftSection={<IconCheck size={14} />} onClick={() => onRate('mastered')}>{entry.mastery === 'mastered' ? '已掌握' : '掌握'}</Button>
-      </Group>
-    </Group>
+    {!hideActions && <AnswerActions entry={entry} onRate={onRate} onToggleFavorite={onToggleFavorite} />}
   </Stack>;
+}
+
+export function AnswerActions({ entry, onRate, onToggleFavorite, review = false }: { entry: ProgressEntry; onRate: (value: Mastery) => void; onToggleFavorite?: () => void; review?: boolean }) {
+  return <Group justify="space-between" gap="xs" className="answer-actions" wrap="nowrap">
+      {onToggleFavorite ? <Button size="compact-sm" variant="subtle" color="gray" leftSection={entry.favorite ? <IconBookmarkFilled size={14} /> : <IconBookmark size={14} />} aria-pressed={entry.favorite} onClick={onToggleFavorite}>{entry.favorite ? '已收藏' : '收藏'}</Button> : <span />}
+      <Group gap={6} wrap="nowrap">
+        <Button size="compact-sm" variant={entry.mastery === 'review' ? 'light' : 'default'} leftSection={<IconRefresh size={14} />} title={review ? '标记待复习并进入下一题（1）' : undefined} aria-pressed={entry.mastery === 'review'} onClick={() => onRate('review')}>还不熟</Button>
+        <Button size="compact-sm" variant={entry.mastery === 'mastered' ? 'light' : 'default'} leftSection={<IconCheck size={14} />} title={review ? '标记掌握并进入下一题（2）' : undefined} aria-pressed={entry.mastery === 'mastered'} onClick={() => onRate('mastered')}>{entry.mastery === 'mastered' ? '已掌握' : '掌握'}</Button>
+      </Group>
+    </Group>;
 }
