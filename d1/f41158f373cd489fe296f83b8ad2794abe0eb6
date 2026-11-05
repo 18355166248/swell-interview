@@ -1,0 +1,29 @@
+android/app/src/main/res/values/ic_launcher_background.xml
+  s_6d7cbdc1f963c6::t_e411cd2eb0ca35 3-4
+AGENTS.md
+  s_6d7cbdc1f963c6::t_c1cccbc3abab82 12
+assets/app-icon/README.md
+  s_6d7cbdc1f963c6::t_41ef9cd2ed1535 1-13
+scripts/generate-app-icons.py
+  s_6d7cbdc1f963c6::t_e411cd2eb0ca35 1-50
+index.html
+  s_6d7cbdc1f963c6::t_c1cccbc3abab82 7-8
+electron/main.cts
+  s_6d7cbdc1f963c6::t_c1cccbc3abab82 4,10,21-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.1",
+  "base_commit_sha": "d1f41158f373cd489fe296f83b8ad2794abe0eb6",
+  "prompts": {},
+  "sessions": {
+    "s_6d7cbdc1f963c6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ab98-f5f9-7110-ab54-5e6516e48420",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lang.jiang <lang.jiang@ximalaya.com>"
+    }
+  }
+}
