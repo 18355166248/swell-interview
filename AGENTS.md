@@ -9,6 +9,7 @@ When implementing from a selected generated mock, treat that image as the source
 Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts/prepare-sites-build.mjs`, and `tests/sites-worker.test.mjs` intact so the same local prototype can be handed to Sites. Before a Sites handoff, run `npm run build` and `npm run test:sites`; the build must leave `dist/client/index.html`, `dist/server/index.js`, and `dist/.openai/hosting.json`.
 
 ## 已确认产品约定
+- 应用图标使用用户选定的 C「灵感卡片」（蓝紫叠放题卡＋白色星光）；原图在 `assets/app-icon/source.png`，用 `scripts/generate-app-icons.py` 统一导出桌面、iOS、Android 与网页图标，不重新设计替换。
 - 采用 docs/design/learning-reference.png 和 review-reference.png 的蓝紫色专题手册布局。
 - 全部控件优先使用 Mantine 原组件；图标使用 Tabler，缺能力再评估二次封装。
 - 学习、收藏、复习、设置四入口；收藏与掌握状态独立，复习先回忆再看答案。
