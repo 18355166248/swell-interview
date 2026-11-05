@@ -9,6 +9,7 @@ import { useStore, type StudyStore } from './domain/useStore';
 import { Library } from './pages/Library';
 import { Review } from './pages/Review';
 import { Settings } from './pages/Settings';
+import { reviewScope } from './domain/questionFilters';
 import { questions, getQuestionSearchText } from './data';
 const destinations = [
   { label: '学习题库', path: '/learn/React', root: '/learn', icon: IconBook },
@@ -23,8 +24,23 @@ function Shell({ study }: { study: StudyStore }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [learningPath, setLearningPath] = useState('/learn/React');
+  const [favoritesPath, setFavoritesPath] = useState('/favorites');
+  const [reviewPath, setReviewPath] = useState('/review');
   // 本次会话返回学习时续读原专题、筛选与题号，不强制跳回 React。
-  useEffect(() => { if (location.pathname.startsWith('/learn/')) setLearningPath(location.pathname + location.search); }, [location.pathname, location.search]);
+  useEffect(() => {
+    const path = location.pathname + location.search;
+    if (location.pathname.startsWith('/learn/')) setLearningPath(path);
+    if (location.pathname === '/favorites') setFavoritesPath(path);
+    if (location.pathname === '/review') setReviewPath(path);
+  }, [location.pathname, location.search]);
+  const activeReview = study.reviewSessions[reviewScope(new URLSearchParams(reviewPath.split('?')[1]))];
+  // 未完成的练习从主导航续接；完成后“复习”恢复为普通待复习入口。
+  function destinationPath(d: typeof destinations[number]) {
+    if (d.root === '/learn') return learningPath;
+    if (d.root === '/favorites') return favoritesPath;
+    if (d.root === '/review' && activeReview?.queue.length && !activeReview.completed) return reviewPath;
+    return d.path;
+  }
   const input = useRef<HTMLInputElement>(null);
   useHotkeys([['mod+k', () => setSearchOpen(true)]]);
   // 路由用 hash，确保 Electron file:// 与移动原生壳无需服务器重写规则。
@@ -36,7 +52,7 @@ function Shell({ study }: { study: StudyStore }) {
   const navigation = <>
     <Group gap="xs" className="brand"><ThemeIcon variant="transparent" size={28}><IconBook size={26} stroke={1.8} /></ThemeIcon><Title order={4}>面试拾光</Title></Group>
     <Button className="search-trigger" variant="default" justify="space-between" leftSection={<IconSearch size={16} />} rightSection={<Text size="xs" c="dimmed">⌘ K</Text>} onClick={() => setSearchOpen(true)}>搜索题目</Button>
-    <Stack gap={2} mt="md">{destinations.map(d => <NavLink key={d.root} component={Link} to={d.root === '/learn' ? learningPath : d.path} label={d.label} leftSection={<d.icon size={19} stroke={1.65} />} active={location.pathname.startsWith(d.root)} className="primary-nav" />)}</Stack>
+    <Stack gap={2} mt="md">{destinations.map(d => <NavLink key={d.root} component={Link} to={destinationPath(d)} label={d.label} leftSection={<d.icon size={19} stroke={1.65} />} active={location.pathname.startsWith(d.root)} className="primary-nav" />)}</Stack>
     <Divider my="md" />
     <Stack gap="md">{topics.map(section => <Box key={section.group}><Group gap={6} className="nav-group"><IconFolder size={14} stroke={1.7} color="var(--ink-3)" /><Text>{section.group}</Text></Group><Stack gap={2}>{section.items.map(item => <NavLink key={item} component={Link} to={`/learn/${item}`} label={item} leftSection={<IconFileText size={16} stroke={1.6} />} active={isLibrary && topic === item} className="topic-nav" />)}</Stack></Box>)}</Stack>
   </>;
@@ -47,7 +63,7 @@ function Shell({ study }: { study: StudyStore }) {
         {study.error ? <Alert title="记录暂未保存" color="orange" mb="md">{study.error}</Alert> : null}
         <Routes><Route path="/learn/:topic" element={<Library key={location.pathname} study={study} />} /><Route path="/favorites" element={<Library key="favorites" study={study} favorites />} /><Route path="/review" element={<Review key={location.search} study={study} returnTo={learningPath} />} /><Route path="/settings" element={<Settings study={study} />} /><Route path="*" element={<Navigate to="/learn/React" replace />} /></Routes>
       </Box>
-      <Box hiddenFrom="sm" className="mobile-tabs"><Group gap={2} grow>{destinations.map(d => <Button key={d.root} component={Link} to={d.root === '/learn' ? learningPath : d.path} variant={location.pathname.startsWith(d.root) ? 'light' : 'subtle'} color={location.pathname.startsWith(d.root) ? undefined : 'gray'} className="mobile-tab"><Stack gap={1} align="center"><d.icon size={18} /><Text size="xs">{d.label === '学习题库' ? '学习' : d.label === '我的收藏' ? '收藏' : d.label}</Text></Stack></Button>)}</Group></Box>
+      <Box hiddenFrom="sm" className="mobile-tabs"><Group gap={2} grow>{destinations.map(d => <Button key={d.root} component={Link} to={destinationPath(d)} variant={location.pathname.startsWith(d.root) ? 'light' : 'subtle'} color={location.pathname.startsWith(d.root) ? undefined : 'gray'} className="mobile-tab"><Stack gap={1} align="center"><d.icon size={18} /><Text size="xs">{d.label === '学习题库' ? '学习' : d.label === '我的收藏' ? '收藏' : d.label}</Text></Stack></Button>)}</Group></Box>
     </AppShell.Main>
     <Drawer opened={drawer} onClose={() => setDrawer(false)} title="专题目录" size={280}><Box>{navigation}</Box></Drawer>
     <Drawer opened={searchOpen} onClose={() => setSearchOpen(false)} title="搜索知识点" position="right" size="md" onTransitionEnd={() => input.current?.focus()}>

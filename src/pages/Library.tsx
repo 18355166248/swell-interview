@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { Accordion, Badge, Button, Group, NativeSelect, SegmentedControl, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconBookmark, IconSearch, IconArrowLeft, IconArrowRight, IconPlayerPlay } from '@tabler/icons-react';
-import { questions, getQuestionSearchText } from '../data';
+import { questions } from '../data';
+import { filterQuestions } from '../domain/questionFilters';
 import { emptyEntry, type Mastery } from '../domain/model';
 import type { StudyStore } from '../domain/useStore';
 import { Answer } from '../components/Answer';
@@ -14,14 +15,19 @@ export function Library({ study, favorites = false }: { study: StudyStore; favor
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const query = params.get('q') ?? '';
-  const searchTerm = query.trim().toLowerCase();
   const filter = params.get('status') ?? 'all';
   const difficulty = params.get('difficulty') ?? '全部难度';
   const favoriteTopic = params.get('topic') ?? '全部分类';
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => () => { notifications.hide('study-rating'); }, []);
-  const scope = favorites ? questions.filter(q => study.store.progress[q.id]?.favorite && (favoriteTopic === '全部分类' || q.topic === favoriteTopic)) : questions.filter(q => q.topic === topic);
-  const visible = scope.filter(q => (!searchTerm || getQuestionSearchText(q).includes(searchTerm)) && (difficulty === '全部难度' || q.difficulty === difficulty) && (filter === 'all' || (study.store.progress[q.id]?.mastery ?? 'unseen') === filter));
+  const scope = favorites ? questions.filter(q => study.store.progress[q.id]?.favorite) : questions.filter(q => q.topic === topic);
+  const visible = filterQuestions(scope, study.store.progress, params);
+  function practice() {
+    const next = new URLSearchParams(params);
+    next.delete('question');
+    next.set('source', 'favorites');
+    navigate(`/review?${next}`);
+  }
   // URL 保留筛选和当前题；主动收起用空串表示，失效题号则回落到当前结果首题。
   const requested = params.get('question');
   const open = requested === '' ? '' : visible.find(q => q.id === requested)?.id ?? visible[0]?.id ?? '';
@@ -59,7 +65,7 @@ export function Library({ study, favorites = false }: { study: StudyStore; favor
       <Group gap={8} align="baseline" wrap="nowrap"><Title order={2} className="page-title">{favorites ? '我的收藏' : topic}</Title><Text className="page-count">{visible.length} 题</Text></Group>
       <Group gap="xs" align="center" wrap="nowrap">
         <SegmentedControl size="xs" color={study.store.settings.color} aria-label="学习状态" value={filter} onChange={value => updateFilter('status', value)} className="status-filter" data={[{ label: '全部', value: 'all' }, { label: '未学习', value: 'unseen' }, { label: '待复习', value: 'review' }, { label: '已掌握', value: 'mastered' }]} />
-        {favorites ? <Button size="compact-xs" variant="light" leftSection={<IconPlayerPlay size={14} />} disabled={scope.length === 0} onClick={() => navigate('/review?source=favorites')}>练习</Button> : null}
+        {favorites ? <Button size="compact-xs" variant="light" leftSection={<IconPlayerPlay size={14} />} disabled={visible.length === 0} onClick={practice}>练习</Button> : null}
       </Group>
     </Group>
     {favorites ? <Group gap="xs" wrap="nowrap" align="end" className="favorites-filters"><TextInput size="xs" aria-label="搜索题目" placeholder="搜索题目、知识点" value={query} onChange={e => updateFilter('q', e.currentTarget.value)} leftSection={<IconSearch size={14} />} style={{ flex: 1, minWidth: 0 }} />
