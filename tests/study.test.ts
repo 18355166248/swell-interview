@@ -100,6 +100,16 @@ describe('图解和 JS 代码联动', () => {
   const demos = questions.filter(q => q.lesson);
   const find = (id: string) => demos.find(q => q.id === id)!;
   const extra: Record<string, string[][]> = {
+    'lc-146': [['1', '1 2'], ['2', '1=0 1=2 2=3 1 3=7 2 3'], ['1', '1=1 2=0 2 1']],
+    'lc-215': [['8', '1'], ['3,1,2,2,4', '5'], ['4,4,4,4', '1'], ['-1,0,5,4,3', '1']],
+    'lc-25': [['1,2,3,4', '2'], ['4', '1'], ['1,2,3,4,5', '5']],
+    'lc-15': [['1,2,3'], ['-2,0,1,1,2'], ['-1,-1,2'], ['-3,-2,-1,0,1,2,3']],
+    'lc-53': [['-9'], ['0,0'], ['2,3,-8,4'], ['-4,0,-2']],
+    'lc-5': [['a'], ['cbbd'], ['aaaab'], ['AaA'], ['aaaaaaa']],
+    'lc-200': [['1'], ['10/01'], ['111/101/111'], ['10101/01010/10101/01010']],
+    'lc-21': [['',''], ['1',''], ['1,1','1,1,1'], ['-1,3','-2,4']],
+    'lc-102': [[''], ['#'], ['0'], ['1,1,1,1,1,1,1']],
+    'lc-33': [['1','0'], ['1','1'], ['3,1','1'], ['1,2,3','1'], ['4,1,2,3','4']],
     'lc-3': [[''], ['a'], ['abcabc'], ['pwwkew'], ['abcdefg']],
     'lc-88': [['1,2', ''], ['-9,0,2', '0,2,99'], ['3', '2,2']],
     'lc-20': [[']'], ['({[]})'], ['()[]'], ['(((((((']],
@@ -112,12 +122,36 @@ describe('图解和 JS 代码联动', () => {
         const { frames, result, lines } = buildTrace(q, inputs);
         const [a, b] = inputs;
         // 只在测试里运行已入库的固定 JS，输入通过上下文传递。
+        const list = 'xs => xs.reduceRight((next, val) => ({next, val}), null)';
+        const links = (expression: string) => 'const list = ' + list + '; let node = ' + expression +
+          '; const out = []; while (node) { out.push(node.val); node = node.next } out.join(",")';
         const calls: Record<string, string> = {
+          'lc-146': `const cache = new LRUCache(Number(a)); const reads = [];
+            for (const op of b.split(' ')) {
+              const [key, value] = op.split('=').map(Number)
+              if (value === undefined) reads.push(cache.get(key))
+              else cache.put(key, value)
+            }
+            JSON.stringify(reads)`,
+          'lc-215': 'findKthLargest(A, Number(b))',
+          'lc-25': links('reverseKGroup(list(A), Number(b))'),
+          'lc-15': 'JSON.stringify(threeSum(A))',
+          'lc-53': 'maxSubArray(A)',
+          'lc-5': 'longestPalindrome(a)',
+          'lc-200': "numIslands(a.split('/').map(s => [...s]))",
+          'lc-21': links('mergeTwoLists(list(A), list(B))'),
+          'lc-102': `const cells = a ? a.split(',') : [];
+            function tree(i) {
+              if (!cells[i] || cells[i] === '#') return null
+              return { val: Number(cells[i]), left: tree(i*2+1), right: tree(i*2+2) }
+            }
+            JSON.stringify(levelOrder(tree(0)))`,
+          'lc-33': 'search(A, Number(b))',
           'lc-3': 'lengthOfLongestSubstring(a)',
           'lc-20': 'isValid(a)',
           'lc-165': 'compareVersion(a, b)',
           'lc-88': 'const out = A.concat(B.map(() => 0)); merge(out, A.length, B, B.length); out.join(",")',
-          'lc-206': 'let p = reverseList(A.reduceRight((next, val) => ({ next, val }), null)); const out = []; while (p) { out.push(p.val); p = p.next } out.join(",")',
+          'lc-206': links('reverseList(list(A))'),
         };
         const parse = (v: string) => v ? v.split(',').map(Number) : [];
         const expected = runInNewContext(q.code + '\n' + calls[q.id], { a, b, A: parse(a), B: parse(b) }, { timeout: 1000 });
@@ -136,6 +170,40 @@ describe('图解和 JS 代码联动', () => {
       }
     });
   }
+  it('验证缓存刷新和分组反转中的中间状态', () => {
+    const cache = buildTrace(find('lc-146'), ['2', '1=7 2=8 1 3=9 2']);
+    expect(cache.frames.find(f => f.title === '命中，返回 7')?.rows[0].cells).toEqual(['1', '2']);
+    expect(cache.frames.at(-1)?.rows[0].cells).toEqual(['3', '1']);
+    expect(cache.result).toBe('[7,-1]');
+    const group = buildTrace(find('lc-25'), ['1,2,3,4,5', '2']);
+    const cut = group.frames.find(f => f.title === '改成 1 → 3')!;
+    expect(cut.rows.map(row => row.cells)).toEqual([['1', '3'], ['2', '3']]);
+    expect(group.lines[cut.first - 1].trim()).toBe('curr.next = prev');
+    expect(group.result).toBe('2,1,4,3,5');
+  });
+  it('图中按空间位置而非数值区分树节点和已访问格', () => {
+    const levels = buildTrace(find('lc-102'), ['1,2,2,#,3']);
+    expect(levels.frames.filter(f => f.title === '读到 2').map(f => f.rows[0].focus)).toEqual([[1], [2]]);
+    expect(levels.result).toBe('[[1],[2,2],[3]]');
+    const grid = buildTrace(find('lc-200'), ['11/11']);
+    expect(grid.frames[0].rows[0].cells).toEqual(['1', '1']);
+    expect(grid.frames.at(-1)?.rows.every(row => row.cells.every(c => c === '✓'))).toBe(true);
+    expect(grid.result).toBe('1');
+  });
+  it('移动和交换时展示本次操作后的值', () => {
+    const select = buildTrace(find('lc-215'), ['1,3,5','2']);
+    const swapped = select.frames.find(f => f.title === 'i 仍是 0')!;
+    expect(swapped.rows[0].cells).toEqual(['5','3','1']);
+    expect(swapped.variables).toMatchObject({ i: 0, hi: 1, pivot: 3 });
+    expect(buildTrace(find('lc-33'), ['4,5,6,7,0,1,2','0']).frames.some(f => f.variables.left === 4)).toBe(true);
+    expect(buildTrace(find('lc-15'), ['-1,0,1,2,-1,-4']).result).toBe('[[-1,-1,2],[-1,0,1]]');
+    expect(buildTrace(find('lc-53'), ['-4,-1,-2']).result).toBe('-1');
+    expect(buildTrace(find('lc-5'), ['abba']).result).toBe('abba');
+    const merged = buildTrace(find('lc-21'), ['1,2','1,3']);
+    expect(merged.result).toBe('1,1,2,3');
+    expect(merged.lines[merged.frames[2].first - 1].trim()).toBe('tail.next = a');
+    expect(merged.lines[merged.frames.at(-2)!.first - 1].trim()).toBe('tail.next = a || b');
+  });
   it('abba 不回退，链表先保存再改箭头，两个指针各自移动', () => {
     const { frames } = buildTrace(find('lc-3'), ['abba']);
     expect(frames.find(f => f.first === 9 && f.variables.right === 3)?.variables).toMatchObject({ left: 2, prev: 0 });
@@ -161,7 +229,9 @@ describe('图解和 JS 代码联动', () => {
   });
   it('拒绝无序数组、越界输入和失效的语句定位', () => {
     for (const [id, inputs] of Object.entries({
-      'lc-3': ['abcdefgh'], 'lc-88': ['2,1', '3'], 'lc-20': ['[a]'], 'lc-165': ['1..2', '1'], 'lc-206': ['1,,2'],
+      'lc-146': ['0', '1=0'], 'lc-215': ['1,2', '3'], 'lc-25': ['2,1', '0'], 'lc-15': ['1,2'],
+      'lc-53': [''], 'lc-5': [''], 'lc-200': ['01/1'], 'lc-21': ['2,1', ''], 'lc-102': ['1,#,2,3'],
+      'lc-33': ['2,1,3', '1'], 'lc-3': ['abcdefgh'], 'lc-88': ['2,1', '3'], 'lc-20': ['[a]'], 'lc-165': ['1..2', '1'], 'lc-206': ['1,,2'],
     })) expect(exampleError(id, inputs)).toBeTruthy();
     expect(() => buildTrace({ ...find('lc-3'), code: 'return 0' }, ['a'])).toThrow('无法定位语句');
   });

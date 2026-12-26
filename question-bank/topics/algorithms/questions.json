@@ -786,5 +786,1468 @@
       "checkedAt": "2026-12-26",
       "scope": "核对力扣原题、题解与 JavaScript 示例。演示以短输入逐步说明关键判断、变量和边界。"
     }
+  },
+  {
+    "id": "lc-146",
+    "topic": "算法刷题",
+    "title": "146. LRU 缓存",
+    "difficulty": "进阶",
+    "prompt": "缓存只放得下固定数量的键值对。get 读到就刷新使用时间，找不到返回 -1。put 写入或更新，满了就淘汰最久没用的键。图中左边最新。",
+    "answer": [
+      "想象桌上只能放两本书。刚看过的书放回最左边。来了第三本，就拿走最右边那本。读过也算使用，不能光看谁先放进来。",
+      "用 Map 从键直接找到节点。节点自己记着左右邻居，把两个邻居接起来就能抽走它，再把它插到最前面。",
+      "额外放两个不存数据的端点 head 和 tail。哪怕只有一本书，它仍有左右邻居，移除时不用为头尾另写分支。"
+    ],
+    "points": [
+      "更新已有键只替换这一个，不挤掉别的键。先查已有键，再判断容量。",
+      "题目保证容量为正。值可能是 0，要判断节点是否存在，不能用值的真假判断。"
+    ],
+    "code": "class LRUCache {\n  constructor(capacity) {\n    this.capacity = capacity\n    this.map = new Map()\n    this.head = {}\n    this.tail = { prev: this.head }\n    this.head.next = this.tail\n  }\n  remove(node) {\n    node.prev.next = node.next\n    node.next.prev = node.prev\n  }\n  front(node) {\n    const first = this.head.next\n    node.prev = this.head\n    node.next = first\n    first.prev = node\n    this.head.next = node\n  }\n  get(key) {\n    const node = this.map.get(key)\n    if (!node) return -1\n    this.remove(node)\n    this.front(node)\n    return node.value\n  }\n  put(key, value) {\n    const old = this.map.get(key)\n    if (old) {\n      this.remove(old)\n    } else if (this.map.size === this.capacity) {\n      const last = this.tail.prev\n      this.remove(last)\n      this.map.delete(last.key)\n    }\n    const fresh = { key, value }\n    this.map.set(key, fresh)\n    this.front(fresh)\n  }\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "先写入 1、2，再读取 1。此时要写入 3，应该淘汰谁？",
+        "hint": "刚刚读过 1。把它挪到左边，再看最右边是谁。",
+        "rows": [
+          {
+            "label": "键",
+            "cells": [
+              "2",
+              "1"
+            ],
+            "focus": [
+              1
+            ],
+            "tags": [
+              "刚写",
+              "读它"
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "text": "淘汰 1",
+            "correct": false,
+            "why": "只看写入顺序会误删刚读过的 1。读完之后，顺序已经变了。",
+            "rows": [
+              {
+                "label": "键",
+                "cells": [
+                  "1",
+                  "2"
+                ],
+                "focus": [
+                  1
+                ],
+                "tags": [
+                  "刚读",
+                  "最旧"
+                ]
+              }
+            ]
+          },
+          {
+            "text": "淘汰 2",
+            "correct": true,
+            "why": "读 1 把它移到了最前。现在最久没碰的是 2。",
+            "rows": [
+              {
+                "label": "键",
+                "cells": [
+                  "3",
+                  "1"
+                ],
+                "focus": [
+                  0
+                ],
+                "tags": [
+                  "新写",
+                  "保留"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "用 Map 定位，用双向链表排使用顺序。读到或写入就放到头部，只有新增且已满才删尾部。",
+      "cost": "假设 Map 查找、插入和删除平均为常数时间，get 和 put 平均 O(1)。容量为 c 时空间 O(c)。操作修改缓存自身。",
+      "demo": {
+        "labels": [
+          "容量",
+          "操作序列"
+        ],
+        "hint": "容量 1～4。用 1=7 表示写入，单个 1 表示读取。键和值均为一位数字，空格分隔，最多 8 次。",
+        "examples": [
+          [
+            "2",
+            "1=7 2=8 1 3=9 2"
+          ],
+          [
+            "1",
+            "1=0 1 1=4 1"
+          ],
+          [
+            "2",
+            "3 1=5 2=6 1=8 3=0 1"
+          ]
+        ],
+        "comparison": "只用数组也能按顺序放，但每次读取都可能要从中间抽走一项、再搬动一排。双向链表只改相邻的几条连接，Map 则省去从头找键的过程。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/lru-cache/solutions/259678/lruhuan-cun-ji-zhi-by-leetcode-solution/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 146 · LRU 缓存",
+      "url": "https://leetcode.cn/problems/lru-cache/"
+    },
+    "canonicalKey": "lc-146",
+    "aliases": [
+      "双向链表与哈希表",
+      "最近最少使用",
+      "LRU缓存机制",
+      "LC146",
+      "力扣146"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-215",
+    "topic": "算法刷题",
+    "title": "215. 数组中的第 K 个最大元素",
+    "difficulty": "进阶",
+    "prompt": "把数组从大到小排，第 k 个位置是什么数？相同的数各占一个位置。试着只处理答案可能在的那部分。",
+    "answer": [
+      "第 2 大就是降序下标 1。我们只关心这一个位置，没必要排好所有数字。",
+      "选中间的值当分界。维护左边比它大、中间和它相等、右边比它小三段。i 到 hi 之间还没分类。",
+      "一轮结束，等值区间 [lo, hi] 已经坐在最终位置。目标在里面就返回，否则只继续检查目标那一侧。"
+    ],
+    "points": [
+      "从右边换来的数还没有检查，不能直接 i++。从左边换回来的数已经属于等值区，才可以前进。",
+      "相同的值也占名次。三路划分能一次排除整段重复值。"
+    ],
+    "code": "function findKthLargest(a, k) {\n  const target = k - 1\n  let left = 0, right = a.length - 1\n  while (left <= right) {\n    const pivot = a[Math.floor((left + right) / 2)]\n    let lo = left, i = left, hi = right\n    while (i <= hi) {\n      if (a[i] > pivot) {\n        const big = a[i]\n        a[i] = a[lo]\n        a[lo] = big\n        lo++\n        i++\n      } else if (a[i] < pivot) {\n        const small = a[i]\n        a[i] = a[hi]\n        a[hi] = small\n        hi--\n      } else {\n        i += 1\n      }\n    }\n    if (target < lo) right = lo - 1\n    else if (target > hi) left = hi + 1\n    else return pivot\n  }\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "以 3 为分界，把较小的 1 和末尾的 5 交换后，i 要马上前进吗？",
+        "hint": "末尾的 5 刚换过来，之前有没有检查过？",
+        "rows": [
+          {
+            "label": "数组",
+            "cells": [
+              "1",
+              "3",
+              "5"
+            ],
+            "focus": [
+              0,
+              2
+            ],
+            "tags": [
+              "i",
+              "基准",
+              "末尾"
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "text": "停下，检查 5",
+            "correct": true,
+            "why": "5 比 3 大，应进入左边的大数区。右边换过来的数还没有分过类。",
+            "rows": [
+              {
+                "label": "数组",
+                "cells": [
+                  "5",
+                  "3",
+                  "1"
+                ],
+                "focus": [
+                  0
+                ],
+                "tags": [
+                  "i",
+                  "基准",
+                  "小"
+                ]
+              }
+            ]
+          },
+          {
+            "text": "交换后就前进",
+            "correct": false,
+            "why": "这样会跳过 5，把它当成与 3 相等的数，名次就可能错。",
+            "rows": [
+              {
+                "label": "数组",
+                "cells": [
+                  "5",
+                  "3",
+                  "1"
+                ],
+                "focus": [
+                  0
+                ],
+                "tags": [
+                  "漏掉",
+                  "i",
+                  "小"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "按大于、等于、小于分成三段，只去目标所在的一段。等值段覆盖目标下标时就得到了答案。",
+      "cost": "每轮线性扫描当前范围。分割均衡时总时间 O(n)，固定取中间位置作基准，最坏 O(n²)。迭代写法额外空间 O(1)，会交换原数组元素。",
+      "demo": {
+        "labels": [
+          "数组",
+          "第几大 k"
+        ],
+        "hint": "填 1～7 个 -9 到 99 的整数，用逗号隔开。k 从 1 开始，不超过数组长度。",
+        "examples": [
+          [
+            "1,3,5",
+            "2"
+          ],
+          [
+            "3,2,1,5,6,4",
+            "2"
+          ],
+          [
+            "4,4,1,4",
+            "3"
+          ]
+        ],
+        "comparison": "全排序要排出每个人的名次。这里只问一个名次，每一轮都能扔掉不含目标的部分。若需要稳定的最坏时间，可以用大小为 k 的最小堆。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/kth-largest-element-in-an-array/solutions/307351/shu-zu-zhong-de-di-kge-zui-da-yuan-su-by-leetcod-2/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 215 · 数组中的第 K 个最大元素",
+      "url": "https://leetcode.cn/problems/kth-largest-element-in-an-array/"
+    },
+    "canonicalKey": "lc-215",
+    "aliases": [
+      "三路快速选择",
+      "快速选择",
+      "第K大",
+      "LC215",
+      "力扣215"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-25",
+    "topic": "算法刷题",
+    "title": "25. K 个一组翻转链表",
+    "difficulty": "进阶",
+    "prompt": "把链表每 k 个节点分为一组，只翻转完整的组。最后不足 k 个时，保持它们原来的顺序。只能改连接，不能改节点的值。",
+    "answer": [
+      "先拿 1 → 2 → 3 来看，k = 2。只翻前两个，原来的 1 会变成组尾，必须接回 3。所以翻转前要先记住组外的 3。",
+      "把一组看成一条小链表。普通反转里 prev 从空开始，这里改成从下一组的头开始。这样第一根箭头反向时，组尾就顺便接好了。",
+      "组前的 before 先接到新组头，再移动到新组尾。开头放一个临时节点 dummy，第一组换头时也能用同样的写法。"
+    ],
+    "points": [
+      "必须先数够 k 个再动手。若先改箭头再发现不够，还得把尾巴翻回去。",
+      "stop 固定指向组外第一个节点，不能边翻边用 end.next 判断终点，因为 end 自己的箭头也会改。"
+    ],
+    "code": "function reverseKGroup(head, k) {\n  const dummy = { next: head }\n  let before = dummy\n  while (before.next) {\n    let end = before\n    for (let i = 0; i < k; i++) {\n      end = end.next\n      if (!end) return dummy.next\n    }\n    const stop = end.next\n    const tail = before.next\n    let prev = stop, curr = tail\n    while (curr !== stop) {\n      const next = curr.next\n      curr.next = prev\n      prev = curr\n      curr = next\n    }\n    before.next = prev\n    before = tail\n  }\n  return dummy.next\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "k = 2，准备翻转 1 和 2。第一根要改的箭头，应该让 1 指向谁？",
+        "hint": "翻完后 1 会是组尾，它后面还有一组。",
+        "rows": [
+          {
+            "label": "原链",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "focus": [
+              0,
+              1
+            ],
+            "tags": [
+              "组头",
+              "组尾",
+              "组外",
+              "",
+              ""
+            ],
+            "linked": true
+          }
+        ],
+        "choices": [
+          {
+            "text": "指向空就结束",
+            "correct": false,
+            "why": "如果没有另外补接，节点 3 以后的部分会断开。",
+            "rows": [
+              {
+                "label": "断开",
+                "cells": [
+                  "2",
+                  "1",
+                  "∅"
+                ],
+                "focus": [
+                  2
+                ],
+                "linked": true
+              },
+              {
+                "label": "遗漏",
+                "cells": [
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "linked": true
+              }
+            ]
+          },
+          {
+            "text": "直接指向 3",
+            "correct": true,
+            "why": "组尾先连回组外，下一步就能得到 2 → 1 → 3。",
+            "rows": [
+              {
+                "label": "局部",
+                "cells": [
+                  "2",
+                  "1",
+                  "3"
+                ],
+                "focus": [
+                  1,
+                  2
+                ],
+                "linked": true
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "先数够一组，保存组外的 stop。以 stop 为反转起点，翻完把前一段接上新头，再从旧头继续。",
+      "cost": "每个节点最多被数一次、翻一次，时间 O(n)，额外空间 O(1)。会修改原节点的 next，保留节点和值。",
+      "demo": {
+        "labels": [
+          "节点值",
+          "每组 k 个"
+        ],
+        "hint": "1～5 个整数，用逗号分隔，范围 -9 到 99。k 从 1 到节点数。",
+        "examples": [
+          [
+            "1,2,3,4,5",
+            "2"
+          ],
+          [
+            "1,2,3,4,5",
+            "3"
+          ],
+          [
+            "7,7,8",
+            "1"
+          ]
+        ],
+        "comparison": "把每组节点存到栈里再弹出也能倒序，但要另外存 k 个引用。记住前后边界，原地调转箭头，就只用几个指针。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/reverse-nodes-in-k-group/solutions/248591/k-ge-yi-zu-fan-zhuan-lian-biao-by-leetcode-solutio/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 25 · K 个一组翻转链表",
+      "url": "https://leetcode.cn/problems/reverse-nodes-in-k-group/"
+    },
+    "canonicalKey": "lc-25",
+    "aliases": [
+      "分组反转",
+      "K组翻转",
+      "每k个翻转链表",
+      "LC25",
+      "力扣25"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-15",
+    "topic": "算法刷题",
+    "title": "15. 三数之和",
+    "difficulty": "进阶",
+    "prompt": "从数组的三个不同位置各取一个数，让它们加起来等于 0。找出所有不同的三元组，相同组合只记一次。",
+    "answer": [
+      "先固定一个数。比如选了 -1，剩下两个数就得凑出 1。排序后，把两只手放在剩余区间的最左和最右。",
+      "总和小了，右边已经是最大值，再往左只会更小，所以可以排除当前左端。总和大了同理，排除当前右端。",
+      "找到一组后，同时往中间走，并跳过刚刚用过的相同数。固定第一个数时也要去重，避免从另一个相同起点重做。"
+    ],
+    "points": [
+      "不能先把整个数组去重，[-1,-1,2] 必须用两个不同位置的 -1。",
+      "JS 的 sort 默认按文字排，要传数字比较函数。这里复制后再排序。"
+    ],
+    "code": "function threeSum(nums) {\n  const a = [...nums].sort((x, y) => x - y)\n  const ans = []\n  for (let i = 0; i < a.length - 2; i++) {\n    if (i > 0 && a[i] === a[i - 1]) continue\n    let l = i + 1, r = a.length - 1\n    while (l < r) {\n      const sum = a[i] + a[l] + a[r]\n      if (sum < 0) l++\n      else if (sum > 0) r--\n      else {\n        ans.push([a[i], a[l], a[r]])\n        const x = a[l], y = a[r]\n        while (l < r && a[l] === x) l++\n        while (l < r && a[r] === y) r--\n      }\n    }\n  }\n  return ans\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "固定 -4，左右两端是 -1 和 2。和为 -3，接下来动哪一端？",
+        "hint": "右端的 2 是能拿到的最大数，换成 1 会更接近 0 吗？",
+        "rows": [
+          {
+            "label": "排序",
+            "cells": [
+              "-4",
+              "-1",
+              "0",
+              "1",
+              "2"
+            ],
+            "focus": [
+              0,
+              1,
+              4
+            ],
+            "tags": [
+              "固定",
+              "左",
+              "",
+              "",
+              "右"
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "text": "左端向右",
+            "correct": true,
+            "why": "把 -1 换成 0 才可能让和变大。保留 -1 无论如何都凑不到 0。",
+            "rows": [
+              {
+                "label": "排序",
+                "cells": [
+                  "-4",
+                  "-1",
+                  "0",
+                  "1",
+                  "2"
+                ],
+                "focus": [
+                  0,
+                  2,
+                  4
+                ],
+                "tags": [
+                  "固定",
+                  "",
+                  "左",
+                  "",
+                  "右"
+                ]
+              }
+            ]
+          },
+          {
+            "text": "右端向左",
+            "correct": false,
+            "why": "2 换成 1，和会从 -3 变成 -4，离 0 更远。",
+            "rows": [
+              {
+                "label": "排序",
+                "cells": [
+                  "-4",
+                  "-1",
+                  "0",
+                  "1",
+                  "2"
+                ],
+                "focus": [
+                  0,
+                  1,
+                  3
+                ],
+                "tags": [
+                  "固定",
+                  "左",
+                  "",
+                  "右",
+                  ""
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "先排序固定一个数。和小移左，和大移右，命中后跳过相同的值，起点也要去重。",
+      "cost": "双指针扫描 O(n²)，通常排序 O(n log n)。复制数组需 O(n) 空间，另计排序工作区和输出。不修改原数组。",
+      "demo": {
+        "labels": [
+          "数组"
+        ],
+        "hint": "3～7 个 -9 到 99 的整数，用逗号分隔。",
+        "examples": [
+          [
+            "-4,-1,0,1,2"
+          ],
+          [
+            "-1,0,1,2,-1,-4"
+          ],
+          [
+            "0,0,0,0"
+          ]
+        ],
+        "comparison": "逐一尝试三个位置需要三层循环。排序后，每固定一个数，另外两端只往中间走，省掉反复回头试的那一层。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/3sum/solutions/284681/san-shu-zhi-he-by-leetcode-solution/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 15 · 三数之和",
+      "url": "https://leetcode.cn/problems/3sum/"
+    },
+    "canonicalKey": "lc-15",
+    "aliases": [
+      "排序与双指针",
+      "三数求和",
+      "3Sum",
+      "LC15",
+      "力扣15"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-53",
+    "topic": "算法刷题",
+    "title": "53. 最大子数组和",
+    "difficulty": "进阶",
+    "prompt": "从整数数组里取一段连续、至少包含一个数的区间，返回最大的和。比如 [4,-1,2] 可以整段取到 5。",
+    "answer": [
+      "先把问题缩小，问「如果必须在今天结束，最好能拿多少？」只有两个选择，今天单独开始，或者接在昨天结束的最佳连续段后面。",
+      "昨天那段如果是负数，带上它只会拖后腿。如果是正数，即使今天遇到了负数，也可能值得保留。",
+      "end 只管当前结尾，best 记住所有结尾中的最大值。答案可能早就出现过，不能只返回最后的 end。"
+    ],
+    "points": [
+      "全是负数时不能取空段。用第一个数初始化，[-5,-2] 就会返回 -2。",
+      "想要区间时，在重新开始时记录候选起点，在刷新 best 时保存两端。"
+    ],
+    "code": "function maxSubArray(a) {\n  let end = a[0], best = a[0]\n  for (let i = 1; i < a.length; i++) {\n    const extend = end + a[i]\n    end = Math.max(a[i], extend)\n    best = Math.max(best, end)\n  }\n  return best\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "走到 -1，前面已经有 4。遇到负数就应该丢掉前面那段吗？",
+        "hint": "比较以 -1 结尾的两种选法，-1 和 4 + (-1)。",
+        "rows": [
+          {
+            "label": "数组",
+            "cells": [
+              "4",
+              "-1",
+              "2",
+              "-6",
+              "3"
+            ],
+            "focus": [
+              1
+            ],
+            "tags": [
+              "",
+              "当前",
+              "",
+              "",
+              ""
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "text": "重开，只留 -1",
+            "correct": false,
+            "why": "从 -1 开始，接上 2 也只有 1。判断依据应是之前的和。",
+            "rows": [
+              {
+                "label": "丢失",
+                "cells": [
+                  "4",
+                  "-1",
+                  "2",
+                  "-6",
+                  "3"
+                ],
+                "focus": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "text": "留下 4，得到 3",
+            "correct": true,
+            "why": "带上 4 还能剩 3，接下来再加 2 能到 5。",
+            "rows": [
+              {
+                "label": "保留",
+                "cells": [
+                  "4",
+                  "-1",
+                  "2",
+                  "-6",
+                  "3"
+                ],
+                "focus": [
+                  1
+                ],
+                "marked": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "end 表示必须以当前元素收尾的最大和。比较重开和续上，再用 best 跨所有结尾取最大值。",
+      "cost": "扫描一次 O(n)，额外空间 O(1)。不修改输入。",
+      "demo": {
+        "labels": [
+          "数组"
+        ],
+        "hint": "1～7 个 -9 到 99 的整数，用逗号分隔。",
+        "examples": [
+          [
+            "4,-1,2,-6,3"
+          ],
+          [
+            "-5,-2,-7"
+          ],
+          [
+            "-2,1,-3,4,-1,2,1"
+          ]
+        ],
+        "comparison": "枚举起点和终点，即使累加也要 O(n²)。只保留以上一个位置结尾的最大和，其他更差的连续段接上同一个数仍然不会胜出。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/maximum-subarray/solutions/228009/zui-da-zi-xu-he-by-leetcode-solution/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 53 · 最大子数组和",
+      "url": "https://leetcode.cn/problems/maximum-subarray/"
+    },
+    "canonicalKey": "lc-53",
+    "aliases": [
+      "滚动动态规划",
+      "Kadane",
+      "最大连续子数组和",
+      "LC53",
+      "力扣53"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-5",
+    "topic": "算法刷题",
+    "title": "5. 最长回文子串",
+    "difficulty": "进阶",
+    "prompt": "找一段连续文字，从左读和从右读完全一样，并且尽量长。长度并列时，返回任意一段最长回文。",
+    "answer": [
+      "回文像镜子。aba 的镜子穿过 b，abba 的镜子在两个 b 中间。每个位置要试一次单字符中心，再试一次右边的缝。",
+      "中心确定后，里面已经对称。只要新加入的左右两个字符相同，就能一起留下，再向外各走一步。",
+      "两边一旦不同，继续扩大也修不好中间的错位。只存最长区间的起点和长度，到最后再截取一次。"
+    ],
+    "points": [
+      "两端都包含，长度是 r - l + 1。slice 的右端不包含，所以截取到 start + size。",
+      "相同长度不更新，因此 babad 会保留先找到的 bab。"
+    ],
+    "code": "function longestPalindrome(s) {\n  let start = 0, size = 1\n  function expand(l, r) {\n    while (l >= 0 && r < s.length && s[l] === s[r]) {\n      const len = r - l + 1\n      if (len > size) {\n        start = l\n        size = len\n      }\n      l--\n      r++\n    }\n  }\n  for (let i = 0; i < s.length; i++) {\n    expand(i, i)\n    expand(i, i + 1)\n  }\n  return s.slice(start, start + size)\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "只把每个字符当中心，能找到 abba 吗？",
+        "hint": "长度为 4，正中间有一个单独的字符吗？",
+        "rows": [
+          {
+            "label": "文字",
+            "cells": [
+              "a",
+              "b",
+              "b",
+              "a"
+            ],
+            "focus": [
+              1,
+              2
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "text": "还要试两个 b 中间",
+            "correct": true,
+            "why": "先让左右指针分别站在两个 b 上，配对成功后向外就能碰到两个 a。",
+            "rows": [
+              {
+                "label": "偶数",
+                "cells": [
+                  "a",
+                  "b",
+                  "b",
+                  "a"
+                ],
+                "focus": [
+                  0,
+                  3
+                ],
+                "marked": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "text": "一个 b 就够",
+            "correct": false,
+            "why": "从第一个 b 向两边看是 a 和 b，马上失败，找不到偶数长度。",
+            "rows": [
+              {
+                "label": "奇数",
+                "cells": [
+                  "a",
+                  "b",
+                  "b",
+                  "a"
+                ],
+                "focus": [
+                  0,
+                  2
+                ],
+                "marked": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "奇数从一个字符开始，偶数从一条缝开始。配对成功就更新最长记录，越界或不等立刻停。",
+      "cost": "最多 2n 个中心，每个最多扩展 O(n) 次，最坏 O(n²)。除返回字符串外额外空间 O(1)。不修改输入。",
+      "demo": {
+        "labels": [
+          "字符串"
+        ],
+        "hint": "1～7 个英文字母或数字，区分大小写。",
+        "examples": [
+          [
+            "abba"
+          ],
+          [
+            "babad"
+          ],
+          [
+            "aaaa"
+          ]
+        ],
+        "comparison": "把每对端点都拿来检查，里面相同的部分会被反复读。中心扩展复用已知对称的内层，每次只看新加的两个字符。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/longest-palindromic-substring/solutions/255195/zui-chang-hui-wen-zi-chuan-by-leetcode-solution/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 5 · 最长回文子串",
+      "url": "https://leetcode.cn/problems/longest-palindromic-substring/"
+    },
+    "canonicalKey": "lc-5",
+    "aliases": [
+      "中心扩展",
+      "最长回文串",
+      "LC5",
+      "力扣5"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-200",
+    "topic": "算法刷题",
+    "title": "200. 岛屿数量",
+    "difficulty": "进阶",
+    "prompt": "地图里 1 是陆地，0 是水。只能上下左右走，斜着不算连接。数一数有几座岛。图里的 ✓ 表示已经走过的陆地，代码把它改成 0。",
+    "answer": [
+      "把整座岛看作一件事。扫描到还没处理的 1，计数加一次，然后从这里出发，把所有走得到的陆地都标记掉。",
+      "用栈记下接下来要去的格子。发现一格就先标记，再放进栈，避免两条路同时把它放进去。",
+      "继续扫描时，刚才那座岛已经没有没标记的陆地。再遇到 1，才说明出现了新岛。"
+    ],
+    "points": [
+      "网格元素是字符串，判断用字符 1。四个方向先检查行列是否越界。",
+      "如果不能改原图，可以先逐行复制，或额外准备访问标记。"
+    ],
+    "code": "function numIslands(grid) {\n  const m = grid.length, n = grid[0].length\n  const dirs = [[1,0],[-1,0],[0,1],[0,-1]]\n  let count = 0\n  for (let r = 0; r < m; r++) {\n    for (let c = 0; c < n; c++) {\n      if (grid[r][c] !== '1') continue\n      count++\n      grid[r][c] = '0'\n      const stack = [[r, c]]\n      while (stack.length) {\n        const [x, y] = stack.pop()\n        for (const [dx, dy] of dirs) {\n          const i = x + dx, j = y + dy\n          if (i < 0 || i >= m || j < 0 || j >= n) continue\n          if (grid[i][j] !== '1') continue\n          grid[i][j] = '0'\n          stack.push([i, j])\n        }\n      }\n    }\n  }\n  return count\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "左上角的陆地和右下角的 1 仅斜角相邻，能算同一座岛吗？",
+        "hint": "从左上出发，能否沿着 1 上下左右走到右下角？",
+        "rows": [
+          {
+            "label": "0",
+            "cells": [
+              "1",
+              "1",
+              "0"
+            ],
+            "kind": "land"
+          },
+          {
+            "label": "1",
+            "cells": [
+              "1",
+              "0",
+              "0"
+            ],
+            "kind": "land"
+          },
+          {
+            "label": "2",
+            "cells": [
+              "0",
+              "1",
+              "0"
+            ],
+            "kind": "land"
+          }
+        ],
+        "choices": [
+          {
+            "text": "能，只有一座",
+            "correct": false,
+            "why": "这样等于从第 1 行第 0 列斜着走到第 2 行第 1 列。题目没有这条路。",
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "1",
+                  "1",
+                  "0"
+                ],
+                "kind": "land"
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "✓",
+                  "0",
+                  "0"
+                ],
+                "focus": [
+                  0
+                ],
+                "kind": "land"
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "0",
+                  "✓",
+                  "0"
+                ],
+                "focus": [
+                  1
+                ],
+                "kind": "land"
+              }
+            ]
+          },
+          {
+            "text": "不能，共两座",
+            "correct": true,
+            "why": "走完左上三格，下面还有一格没走到。它需要一个新的起点。",
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "✓",
+                  "✓",
+                  "0"
+                ],
+                "focus": [
+                  0,
+                  1
+                ],
+                "kind": "land"
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "✓",
+                  "0",
+                  "0"
+                ],
+                "focus": [
+                  0
+                ],
+                "kind": "land"
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "0",
+                  "1",
+                  "0"
+                ],
+                "kind": "land"
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "外层扫描找新起点，内层用栈走完整座岛。先标记再入栈，避免同一格被多次发现。",
+      "cost": "m 行 n 列，每格最多入栈一次，时间 O(mn)，栈最坏 O(mn)。会把原图的陆地改成水。",
+      "demo": {
+        "labels": [
+          "地图（每行用 / 隔开）"
+        ],
+        "hint": "只填 0、1 和 /，每行等宽，最多 4 行 5 列。坐标从 0 开始。",
+        "examples": [
+          [
+            "110/100/010"
+          ],
+          [
+            "11/11"
+          ],
+          [
+            "000/000"
+          ]
+        ],
+        "comparison": "数陆地格子会把一座大岛算好几次。只在发现新起点时计数，栈里的后续格子都属于这同一座岛。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/number-of-islands/solutions/13103/dao-yu-shu-liang-by-leetcode/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 200 · 岛屿数量",
+      "url": "https://leetcode.cn/problems/number-of-islands/"
+    },
+    "canonicalKey": "lc-200",
+    "aliases": [
+      "网格深度优先搜索",
+      "DFS",
+      "连通分量",
+      "LC200",
+      "力扣200"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-21",
+    "topic": "算法刷题",
+    "title": "21. 合并两个有序链表",
+    "difficulty": "基础",
+    "prompt": "两条单链表都已从小到大排好。把原节点连成一条新的有序链，返回头节点。允许空链和重复数字。",
+    "answer": [
+      "把两条链当作两支按身高排好的队伍。最矮的人只能站在某一队的队头，比较两个头就能选出下一个。",
+      "tail 指向已选部分的最后一个节点。先把较小的头接到 tail 后面，移动对应队头，再让 tail 跟上。",
+      "一队走完后，另一整队已经有序，可以直接接到尾部。临时节点 dummy 让第一步和后续接法完全一样。"
+    ],
+    "points": [
+      "相等时先接 A。只移动被选中的队头，否则另一个相等的节点会丢。",
+      "返回 dummy.next。dummy 是临时起点，tail 只指向尾部附近。"
+    ],
+    "code": "function mergeTwoLists(a, b) {\n  const dummy = { next: null }\n  let tail = dummy\n  while (a && b) {\n    if (a.val <= b.val) {\n      tail.next = a\n      a = a.next\n    } else {\n      tail.next = b\n      b = b.next\n    }\n    tail = tail.next\n  }\n  tail.next = a || b\n  return dummy.next\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "两个队头都是 1。先接 A 的 1 之后，B 也要向前一步吗？",
+        "hint": "题目要求复用每一个节点。两个 1 是两个节点。",
+        "rows": [
+          {
+            "label": "A",
+            "cells": [
+              "1",
+              "4"
+            ],
+            "focus": [
+              0
+            ],
+            "linked": true
+          },
+          {
+            "label": "B",
+            "cells": [
+              "1",
+              "3",
+              "5"
+            ],
+            "focus": [
+              0
+            ],
+            "linked": true
+          }
+        ],
+        "choices": [
+          {
+            "text": "只移动 A",
+            "correct": true,
+            "why": "B 的 1 仍要参加下一轮，最后结果里有两个 1。",
+            "rows": [
+              {
+                "label": "已选",
+                "cells": [
+                  "1"
+                ],
+                "linked": true
+              },
+              {
+                "label": "B",
+                "cells": [
+                  "1",
+                  "3",
+                  "5"
+                ],
+                "focus": [
+                  0
+                ],
+                "linked": true
+              }
+            ]
+          },
+          {
+            "text": "两个都移动",
+            "correct": false,
+            "why": "会跳过 B 的 1，把本该保留的重复值删掉。",
+            "rows": [
+              {
+                "label": "漏掉",
+                "cells": [
+                  "1",
+                  "3",
+                  "5"
+                ],
+                "focus": [
+                  0
+                ],
+                "linked": true
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "用临时头统一接法。比较队头，只移动被选中的那条链，最后把剩余部分整体接上。",
+      "cost": "时间 O(m + n)，额外空间 O(1)。重连原有节点，原链的 next 可能改变。",
+      "demo": {
+        "labels": [
+          "链 A",
+          "链 B"
+        ],
+        "hint": "每条链从小到大，逗号分隔，合计最多 5 个整数，范围 -9 到 99。空链留空。",
+        "examples": [
+          [
+            "1,4",
+            "1,3,5"
+          ],
+          [
+            "",
+            "2,3"
+          ],
+          [
+            "2,5",
+            "1,6"
+          ]
+        ],
+        "comparison": "先取出所有值再排序会浪费两条链已经有序的条件，还需要重新组织节点。只比较两个头，每次就能确定一个位置。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/merge-two-sorted-lists/solutions/226408/he-bing-liang-ge-you-xu-lian-biao-by-leetcode-solu/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 21 · 合并两个有序链表",
+      "url": "https://leetcode.cn/problems/merge-two-sorted-lists/"
+    },
+    "canonicalKey": "lc-21",
+    "aliases": [
+      "链表双指针",
+      "合并升序链表",
+      "LC21",
+      "力扣21"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-102",
+    "topic": "算法刷题",
+    "title": "102. 二叉树的层序遍历",
+    "difficulty": "进阶",
+    "prompt": "按从上往下、每层从左到右的顺序读树。每层单独放进一个数组。图中边框标出当前层，下划线标出正在读的节点。",
+    "answer": [
+      "把一层当作一排座位。先读完这一排的人，再去下一排。用 level 放当前层，用 next 收集他们的孩子。",
+      "读到一个节点，先记录它的值，再按先左后右的顺序把存在的孩子放到下一层。这样同一排的顺序不会乱。",
+      "读完这一层才保存整行，再让 next 成为新的 level。没有下一层时停止，空树直接返回空数组。"
+    ],
+    "points": [
+      "空孩子只是占位，不能写进答案。节点值可以重复，要按节点关系遍历。",
+      "若改用单队列，处理前先记下本层节点数，避免把新入队的孩子也算进当前层。"
+    ],
+    "code": "function levelOrder(root) {\n  if (!root) return []\n  const ans = []\n  let level = [root]\n  while (level.length) {\n    const values = [], next = []\n    for (const node of level) {\n      values.push(node.val)\n      if (node.left) next.push(node.left)\n      if (node.right) next.push(node.right)\n    }\n    ans.push(values)\n    level = next\n  }\n  return ans\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "读到第二层的 2，它有孩子 4。接下来应该记录 4，还是同层的 3？",
+        "hint": "4 的深度和 3 一样吗？",
+        "rows": [
+          {
+            "label": "树",
+            "cells": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "focus": [
+              1
+            ],
+            "marked": [
+              1,
+              2
+            ],
+            "kind": "tree"
+          }
+        ],
+        "choices": [
+          {
+            "text": "立刻记录 4",
+            "correct": false,
+            "why": "会把第三层夹进第二层。孩子只是先登记，等本层读完才轮到它。",
+            "rows": [
+              {
+                "label": "树",
+                "cells": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "focus": [
+                  3
+                ],
+                "marked": [
+                  1,
+                  2
+                ],
+                "kind": "tree"
+              }
+            ]
+          },
+          {
+            "text": "先记录 3",
+            "correct": true,
+            "why": "4 和 5 先放到下一层等候，当前这行应该是 [2,3]。",
+            "rows": [
+              {
+                "label": "树",
+                "cells": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  1,
+                  2
+                ],
+                "kind": "tree"
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "用两组节点逐层交接。先读完当前层，孩子按左右顺序加入下一层，每层只提交一次。",
+      "cost": "每个节点读一次，时间 O(n)。除输出外，两层节点合计 O(w)，w 为最大层宽。不改树。",
+      "demo": {
+        "labels": [
+          "节点（逐层填满位置）"
+        ],
+        "hint": "最多 7 个位置，值为 -9 到 99。逗号分隔，空位写 #，留空代表空树。例如 1,#,2,#,#,3 表示 3 是右孩子 2 的左孩子。",
+        "examples": [
+          [
+            "1,2,3,4,5"
+          ],
+          [
+            "3,9,20,#,#,15,7"
+          ],
+          [
+            "1,#,2,#,#,3"
+          ]
+        ],
+        "comparison": "按深度一路往下也能做，但得额外记住每个节点属于第几层。当前层和下一层分开放，分组边界天然清楚。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/binary-tree-level-order-traversal/solutions/241885/er-cha-shu-de-ceng-xu-bian-li-by-leetcode-solution/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 102 · 二叉树的层序遍历",
+      "url": "https://leetcode.cn/problems/binary-tree-level-order-traversal/"
+    },
+    "canonicalKey": "lc-102",
+    "aliases": [
+      "分层广度优先搜索",
+      "BFS",
+      "二叉树层序遍历",
+      "LC102",
+      "力扣102"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
+  },
+  {
+    "id": "lc-33",
+    "topic": "算法刷题",
+    "title": "33. 搜索旋转排序数组",
+    "difficulty": "进阶",
+    "prompt": "把严格递增的数组从某处切开，交换前后两段，也可以保持原样。数字互不重复。找到目标返回它现在的下标，否则返回 -1。",
+    "answer": [
+      "[4,5,6,7,0,1,2] 里，目标 0 比中点 7 小，却在它右侧。普通二分靠整段有序，这里得先找到仍然有序的那半边。",
+      "旋转只会造成一个下降处。比较左端和中点，若左端不大于中点，左半边递增，否则右半边递增。",
+      "只有在有序半边才能用两端值判断范围。目标在这个范围里就留下这一半，否则留下另一半。中点已经检查过，更新时要跳过它。"
+    ],
+    "points": [
+      "left 与 mid 重合时也算左边有序，所以是 <=。更新边界必须用 mid ± 1，防止卡在两个数之间。",
+      "题目保证元素互异。允许重复时，两端和中点可能相同，无法直接判定有序方向。"
+    ],
+    "code": "function search(a, target) {\n  let left = 0, right = a.length - 1\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2)\n    if (a[mid] === target) return mid\n    if (a[left] <= a[mid]) {\n      const inLeft = a[left] <= target && target < a[mid]\n      if (inLeft) right = mid - 1\n      else left = mid + 1\n    } else {\n      const inRight = a[mid] < target && target <= a[right]\n      if (inRight) left = mid + 1\n      else right = mid - 1\n    }\n  }\n  return -1\n}",
+    "lesson": {
+      "quiz": {
+        "ask": "目标是 0。中点 7 比 0 大，就能直接丢掉右边吗？",
+        "hint": "先圈出递增的半边，再想 0 能否落在 4 到 7 之间。",
+        "rows": [
+          {
+            "label": "数组",
+            "cells": [
+              "4",
+              "5",
+              "6",
+              "7",
+              "0",
+              "1",
+              "2"
+            ],
+            "focus": [
+              3
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "text": "保留右边",
+            "correct": true,
+            "why": "左半边从 4 到 7 都排好了，放不下 0。排除这半边才安全。",
+            "rows": [
+              {
+                "label": "保留",
+                "cells": [
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "0",
+                  "1",
+                  "2"
+                ],
+                "focus": [
+                  4
+                ],
+                "marked": [
+                  4,
+                  5,
+                  6
+                ]
+              }
+            ]
+          },
+          {
+            "text": "只看左边",
+            "correct": false,
+            "why": "旋转把较小的数挪到了末尾。直接丢掉右半边，就会丢掉下标 4 的答案。",
+            "rows": [
+              {
+                "label": "误删",
+                "cells": [
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "0",
+                  "1",
+                  "2"
+                ],
+                "focus": [
+                  4
+                ],
+                "marked": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "summary": "先查中点，再辨认有序半边。只用有序段的端点判断目标范围，然后跨过中点收缩。",
+      "cost": "每轮剩下的范围至多减半，时间 O(log n)，额外空间 O(1)。不修改输入。",
+      "demo": {
+        "labels": [
+          "数组",
+          "目标值"
+        ],
+        "hint": "1～7 个互异整数，逗号分隔。数组须由升序旋转而来。所有数范围 -9 到 99。",
+        "examples": [
+          [
+            "4,5,6,7,0,1,2",
+            "0"
+          ],
+          [
+            "5,1,2,3,4",
+            "3"
+          ],
+          [
+            "3,1",
+            "2"
+          ]
+        ],
+        "comparison": "从头找到尾也能做，但每个位置都可能要看。先认出有序的一半，就可以每轮放心排除一半。"
+      }
+    },
+    "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/search-in-rotated-sorted-array/solutions/220083/sou-suo-xuan-zhuan-pai-xu-shu-zu-by-leetcode-solut/"
+      },
+      {
+        "label": "CodeTop · 选题参考（2026-12-27）",
+        "url": "https://codetop.cc/home"
+      }
+    ],
+    "origin": {
+      "label": "力扣 33 · 搜索旋转排序数组",
+      "url": "https://leetcode.cn/problems/search-in-rotated-sorted-array/"
+    },
+    "canonicalKey": "lc-33",
+    "aliases": [
+      "旋转数组二分查找",
+      "旋转有序数组",
+      "LC33",
+      "力扣33"
+    ],
+    "review": {
+      "status": "verified",
+      "checkedAt": "2026-12-27",
+      "scope": "对照力扣原题与官方题解，核验 JS 示例、短输入演示和边界。CodeTop 只用于选题。"
+    }
   }
 ]

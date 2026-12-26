@@ -59,7 +59,10 @@ function CodeWalk({ lines, frames, index, active, seek }: {
       if (!pane) return;
       const top = pane.children[first - 1] as HTMLElement;
       const bottom = pane.children[last - 1] as HTMLElement;
-      pane.scrollTop = (top.offsetTop + bottom.offsetTop + bottom.offsetHeight - pane.clientHeight) / 2;
+      // 同样三行代码在窄屏可能折成六行，按实际高度给高亮区留足空间。
+      const height = bottom.offsetTop + bottom.offsetHeight - top.offsetTop;
+      pane.style.setProperty('--active-code-height', height + 'px');
+      pane.scrollTop = top.offsetTop + (height - pane.clientHeight) / 2;
     }
     follow();
     const observer = new ResizeObserver(follow);

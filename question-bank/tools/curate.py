@@ -47,9 +47,16 @@ def validate_lesson(q):
     require(sum(c.get('correct') is True for c in quiz['choices']) == 1, f'{ident}: 必须有且仅有一个正确选项')
     for part in [quiz, *quiz['choices']]:
         require(part.get('rows'), f'{ident}: 图示缺失')
-        for row in part['rows']:
+        rows = part['rows']
+        kind = rows[0].get('kind')
+        require(kind in (None, 'land', 'tree') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
+        for row in rows:
             cells = row.get('cells')
             require(row.get('label') and isinstance(cells, list) and cells and all(isinstance(c, str) and c for c in cells), f'{ident}: 图示内容无效')
+            if kind == 'tree':
+                require(len(rows) == 1 and len(cells) <= 7 and all(i == 0 or v == '·' or cells[(i - 1) // 2] != '·' for i, v in enumerate(cells)), f'{ident}: 树形图无效')
+            if kind == 'land':
+                require(len(rows) <= 4 and len(cells) == len(rows[0]['cells']) <= 5 and set(cells) <= {'0', '1', '✓'}, f'{ident}: 岛屿网格无效')
             for i in row.get('focus', []) + row.get('marked', []):
                 require(type(i) is int and 0 <= i < len(cells), f'{ident}: 图示位置越界')
             require(not row.get('tags') or len(row['tags']) == len(cells), f'{ident}: 图示标注不匹配')

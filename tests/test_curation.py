@@ -40,6 +40,13 @@ class CurationTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 curate.validate([question], self.sources)
 
+    def test_invalid_tree_and_island_quiz(self):
+        for ident, cells in [('lc-102', ['1', '·', '2', '3']), ('lc-200', ['1', '2'])]:
+            q = copy.deepcopy(next(q for q in self.questions if q['id'] == ident))
+            q['lesson']['quiz']['rows'][0]['cells'] = cells
+            with self.subTest(ident=ident), self.assertRaises(ValueError):
+                curate.validate([q], self.sources)
+
     def test_merge_preserves_id_answer_and_code(self):
         original = next(q for q in self.questions if q['id'] == 'react-effect')
         batch = {'version': 1, 'changes': [{'action': 'merge', 'id': original['id'], 'appendPoints': ['新增边界说明'], 'interviews': [], 'aliases': []}]}

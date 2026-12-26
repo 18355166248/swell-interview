@@ -413,7 +413,7 @@ body { background: var(--canvas); color: var(--ink-2); }
 .algo-code-head b { font-weight: 600; color: var(--lesson-ink); }
 .algo-code { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
 /* 用固定的 flex-basis，避免网格按整段代码的自然高度撑开滚动区。 */
-.algo-lines { flex: 1 1 0px; min-height: 300px; max-height: 395px; position: relative; overflow: auto; scrollbar-width: thin; background: var(--surface); }
+.algo-lines { flex: 1 1 0px; min-height: max(300px, var(--active-code-height, 0px)); max-height: 395px; position: relative; overflow: auto; scrollbar-width: thin; background: var(--surface); }
 .algo-lines .algo-line {
   display: grid; grid-template-columns: 31px minmax(0, 1fr); border-left: 3px solid transparent;
   padding: 4px 6px 4px 0; width: 100%; align-items: start; text-align: left;
@@ -435,7 +435,7 @@ body { background: var(--canvas); color: var(--ink-2); }
   .algo-state .algo-cell { height: 32px; font-size: 15px; }
   .algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 32px; }
   .algo-state .answer-text { line-height: 1.55; }
-  .algo-lines { min-height: 144px; max-height: 144px; }
+  .algo-lines { min-height: max(144px, var(--active-code-height, 0px)); max-height: 144px; }
   .algo-state.mantine-Stack-root { gap: 7px; }
   .algo-vars { gap: 3px; }
   .algo-vars code { font-size: 12px; padding: 2px 4px; }
@@ -462,7 +462,7 @@ body { background: var(--canvas); color: var(--ink-2); }
     .algo-state .answer-text { grid-row: 5; line-height: 1.45; }
     .algo-stage .algo-code { grid-row: 4; }
     .algo-code-head { padding-block: 4px; }
-    .algo-lines { min-height: 112px; max-height: 112px; }
+    .algo-lines { min-height: max(112px, var(--active-code-height, 0px)); max-height: 112px; }
     .algo-state .algo-diagram { min-height: 0; padding: 5px; gap: 4px; }
     .algo-state .algo-slot { gap: 2px; }
     .algo-state .algo-cell { height: 28px; }
@@ -479,11 +479,32 @@ body { background: var(--canvas); color: var(--ink-2); }
   @container (max-width: 640px) {
     .algo-stage { gap: 4px; }
     .algo-code-head { display: none; }
-    .algo-lines { min-height: 102px; max-height: 102px; }
-    .algo-lines:has([aria-current] + [aria-current] + [aria-current]) { min-height: 134px; max-height: 134px; }
+    .algo-lines { min-height: max(102px, var(--active-code-height, 0px)); max-height: 102px; }
     .algo-state .algo-diagram { padding-block: 3px; gap: 2px; }
     .algo-state .algo-cell { height: 25px; }
     .algo-state .algo-strip[data-linked] .algo-cell { width: 25px; }
     .algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 25px; }
   }
+}
+
+/* 树保留缺失节点的位置，网格的形状与输入逐行对应。 */
+.algo-tree svg { width: min(100%, 320px); height: auto; display: block; }
+.algo-tree line { stroke: var(--ink-3); stroke-width: 1.5; }
+.algo-tree g { color: var(--ink-2); fill: var(--surface); }
+.algo-tree circle { stroke: currentColor; }
+.algo-tree text { fill: currentColor; font: 600 13px ui-monospace, monospace; }
+.algo-tree :is([data-marked], [data-focus]) { color: var(--lesson-ink); fill: var(--lesson-tint); stroke-width: 2px; }
+.algo-tree path { stroke: currentColor; stroke-width: 2.5px; }
+.algo-tree[data-mistake] [data-focus] { color: var(--lesson-wrong); }
+.algo-guide .algo-land { gap: 3px; }
+.algo-land-row { display: flex; justify-content: center; gap: 3px; }
+.algo-land .algo-cell { width: 38px; height: 38px; border-radius: 6px; font-size: 16px; }
+.algo-land .algo-cell[data-water] { background: transparent; color: var(--ink-2); border-style: dashed; }
+.algo-land .algo-cell[data-focus] { outline: 2px solid currentColor; outline-offset: -2px; }
+.algo-state .algo-land .algo-cell { width: 32px; height: 29px; }
+.algo-state .algo-tree svg { max-height: 132px; }
+.algo-state .answer-text, .algo-vars code { overflow-wrap: anywhere; }
+@media (max-height: 740px) and (max-width: 47.99em) {
+  .algo-state .algo-tree svg { max-height: 100px; }
+  .algo-state .algo-land .algo-cell { height: 23px; }
 }

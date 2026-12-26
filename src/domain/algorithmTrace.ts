@@ -1,3 +1,6 @@
+import { checkNewExample, numbers } from './demoInputs';
+import { arrayWalks } from './arrayWalks';
+import { structureWalks } from './structureWalks';
 import type { DiagramRow, Question } from './model';
 
 type Variables = Record<string, string | number>;
@@ -10,11 +13,7 @@ export interface Frame {
   variables: Variables;
 }
 type RecordStep = (start: string, title: string, why: string, rows: DiagramRow[], vars: Variables, end?: string) => void;
-type Walk = (inputs: string[], step: RecordStep) => string;
-
-function numbers(input: string) {
-  return input.trim() ? input.split(/[,，]/).map(Number) : [];
-}
+export type Walk = (inputs: string[], step: RecordStep) => string;
 
 // 限制图的宽度，不截断输入。空数组和空链表也能独立走完推演。
 export function exampleError(id: string, inputs: string[]): string | null {
@@ -43,7 +42,7 @@ export function exampleError(id: string, inputs: string[]): string | null {
       return count > limit ? '合计最多填 ' + limit + ' 个数字。' : null;
     }
     default:
-      return '这道题还没有分步演示。';
+      return checkNewExample(id, inputs);
   }
 }
 
@@ -251,6 +250,7 @@ const reverseWalk: Walk = ([list], step) => {
 };
 
 const walks: Record<string, Walk> = {
+  ...arrayWalks, ...structureWalks,
   'lc-3': windowWalk, 'lc-88': mergeWalk, 'lc-20': bracketWalk, 'lc-165': versionWalk, 'lc-206': reverseWalk,
 };
 
@@ -260,7 +260,9 @@ export function buildTrace(question: Question, inputs: string[]) {
   // 定位题库原代码里的语句，不硬编码行号。语句被删或不再唯一时由题库测试报错。
   const lines = (question.code ?? '').split('\n');
   function locate(prefix: string) {
-    const matches = lines.flatMap((line, index) => line.trimStart().startsWith(prefix) ? [index + 1] : []);
+    // 完整语句优先，避免把 tail.next = a 同时匹配到尾部的 tail.next = a || b。
+    const exact = lines.flatMap((line, index) => line.trim() === prefix ? [index + 1] : []);
+    const matches = exact.length ? exact : lines.flatMap((line, index) => line.trimStart().startsWith(prefix) ? [index + 1] : []);
     if (matches.length !== 1) throw new Error(question.id + ' 无法定位语句 ' + prefix);
     return matches[0];
   }
