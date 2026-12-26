@@ -14,6 +14,8 @@ question-bank/
     typescript/questions.json     类型系统
     engineering/questions.json    构建、性能、Hybrid
     network-browser/questions.json 网络、浏览器、安全
+    agent/questions.json          Agent 工程
+    algorithms/questions.json     算法练习、分步图解与 JavaScript 实现
   sources/interviews.json          原帖证据与作者自述
   curation/                       整理报告、可审查批次
   tools/curate.py                  Python 3.9+ 标准库校验/更新/导出

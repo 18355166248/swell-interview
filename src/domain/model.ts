@@ -1,4 +1,5 @@
 export const topics = [
+  { group: '编程练习', items: ['算法刷题'] },
   { group: '前端基础', items: ['HTML', 'CSS', 'JavaScript'] },
   { group: '框架', items: ['React', 'Vue'] },
   { group: '工程与网络', items: ['TypeScript', '工程化', '网络与浏览器'] },
@@ -12,7 +13,27 @@ export interface InterviewSource {
   evidenceLevel: 'author-report'; checkedAt: string; note: string;
 }
 export interface InterviewEvidence { sourceId: string; locator: string }
+export interface DiagramRow {
+  label: string;
+  cells: string[];
+  focus?: number[];
+  marked?: number[];
+  tags?: string[];
+  linked?: boolean;
+}
+export interface AlgorithmLesson {
+  quiz: {
+    ask: string;
+    hint: string;
+    rows: DiagramRow[];
+    choices: { text: string; correct: boolean; why: string; rows: DiagramRow[] }[];
+  };
+  steps: { title: string; why: string; rows: DiagramRow[]; snippet: string }[];
+  cost: string;
+  summary: string;
+}
 export interface Question {
+  lesson?: AlgorithmLesson;
   // 元数据可选，旧题与学习记录继续使用稳定 ID；面经出处与答案资料分别维护。
   canonicalKey?: string; aliases?: string[]; interviews?: InterviewEvidence[];
   review?: { status: 'verified'; checkedAt: string; scope: string };

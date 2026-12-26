@@ -7,7 +7,7 @@
 | 字段 | 含义 |
 |---|---|
 | id | 稳定的小写英文/数字/连字符 ID，收藏和学习状态的关联键 |
-| topic | HTML、CSS、JavaScript、React、Vue、TypeScript、工程化、网络与浏览器、Agent 工程之一 |
+| topic | HTML、CSS、JavaScript、React、Vue、TypeScript、工程化、网络与浏览器、Agent 工程、算法刷题之一 |
 | title / prompt | 简明题名 / 明确场景与前提的问题 |
 | difficulty | 基础或进阶 |
 | answer / points | 非空字符串数组：核心答案 / 延伸边界与追问 |
@@ -23,3 +23,11 @@
 `--export` 产生独立 JSON：{version:1,topics:[分类名],questions:[完整题目],interviewSources:[完整来源]}。接收方可沿用稳定 ID 和来源关联，不必依赖 App TypeScript 类型或 Vite 插件。
 
 历史第一批批次采用原单文件 SHA-256，保留为审计资料，迁移后不能重新应用；第二批起采用目录组合基线。已应用批次也不可直接重复执行，应以当前基线创建新的增量批次。
+
+## 算法刷题
+
+算法练习以力扣原题为 origin，题号对应稳定 ID（如 lc-3）。必须提供 canonicalKey、review、code 和 lesson。题库选题本身不代表面试记录，不虚构 interviews。sources 保存其他参考资料，answer 为解法推导，points 为易错点和复习问题。
+
+- lesson.quiz 包含 ask、hint、初始 rows 及两个 choices。每项有 text、correct、why 和选择后展示的 rows，只有一项正确。
+- lesson.steps 是按执行次序排列的状态快照，包含 title、why、rows 和取自 code 的 snippet。summary 为面试复述，cost 为复杂度与副作用。
+- rows 每行用 label 和字符串数组 cells 表示，预留位置用 ·。focus 和 marked 是从 0 开始的下标，分别突出当前操作、已确定的元素。tags 与各格一一对应，linked 为真时显示 next 箭头。界面只渲染数据，不执行题库脚本。

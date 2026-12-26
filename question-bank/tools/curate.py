@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 from difflib import SequenceMatcher
 
-TOPICS = {'HTML', 'CSS', 'JavaScript', 'React', 'Vue', 'TypeScript', '工程化', '网络与浏览器', 'Agent 工程'}
+TOPICS = {'HTML', 'CSS', 'JavaScript', 'React', 'Vue', 'TypeScript', '工程化', '网络与浏览器', 'Agent 工程', '算法刷题'}
 
 def normalized(text):
     return ''.join(c for c in unicodedata.normalize('NFKC', text).casefold() if c.isalnum())
@@ -30,6 +30,28 @@ def require(ok, message):
 
 def https(url):
     require(isinstance(url, str) and urlsplit(url).scheme == 'https' and bool(urlsplit(url).hostname), f'必须是有效 HTTPS 链接: {url}')
+
+def validate_lesson(q):
+    # 算法题直接关联力扣原题，避免为练习题捏造公司面经。图解只存数据，代码仅供阅读。
+    ident, lesson = q['id'], q.get('lesson')
+    require(isinstance(lesson, dict) and q.get('code') and q.get('review'), f'{ident}: 缺少题解、代码或核验记录')
+    require(re.fullmatch(r'https://leetcode[.]cn/problems/[a-z0-9-]+/', q['origin']['url']), f'{ident}: 缺少力扣原题')
+    steps, quiz = lesson.get('steps'), lesson.get('quiz', {})
+    require(isinstance(steps, list) and len(steps) > 1 and lesson.get('summary') and lesson.get('cost'), f'{ident}: 推演或总结缺失')
+    require(quiz.get('ask') and quiz.get('hint') and len(quiz.get('choices', [])) == 2, f'{ident}: 预测题不完整')
+    require(sum(c.get('correct') is True for c in quiz['choices']) == 1, f'{ident}: 必须有且仅有一个正确选项')
+    for part in [quiz, *quiz['choices'], *steps]:
+        require(part.get('rows'), f'{ident}: 图示缺失')
+        for row in part['rows']:
+            cells = row.get('cells')
+            require(row.get('label') and isinstance(cells, list) and cells and all(isinstance(c, str) and c for c in cells), f'{ident}: 图示内容无效')
+            for i in row.get('focus', []) + row.get('marked', []):
+                require(type(i) is int and 0 <= i < len(cells), f'{ident}: 图示位置越界')
+            require(not row.get('tags') or len(row['tags']) == len(cells), f'{ident}: 图示标注不匹配')
+    for c in quiz['choices']:
+        require(c.get('text') and c.get('why') and isinstance(c.get('correct'), bool), f'{ident}: 选项缺少解释')
+    for step in steps:
+        require(step.get('title') and step.get('why') and step.get('snippet') and step['snippet'] in q['code'], f'{ident}: 步骤或对应代码无效')
 
 def validate(questions, sources):
     require(isinstance(questions, list) and isinstance(sources, list), '题库与来源目录必须是数组')
@@ -63,6 +85,8 @@ def validate(questions, sources):
         for ref in q['sources']:
             require(ref.get('label'), f'{ident}: 资料缺少名称'); https(ref.get('url'))
         require(q.get('origin', {}).get('label'), f'{ident}: 缺少选题出处'); https(q['origin'].get('url'))
+        if q['topic'] == '算法刷题':
+            validate_lesson(q)
         evidence = set()
         for e in q.get('interviews', []):
             require(e.get('sourceId') in source_map and e.get('locator'), f'{ident}: 面经来源或题目定位缺失')
@@ -93,7 +117,7 @@ def plan(questions, batch, sources):
         if action == 'add':
             q = copy.deepcopy(change['question']); ident = q['id']
             require(ident not in by_id, f'{ident}: 已存在，必须合并到原 ID，不能重复添加')
-            require(q.get('canonicalKey') and q.get('interviews') and q.get('review', {}).get('status') == 'verified', f'{ident}: 新题必须完成知识点去重、原帖归属与答案核验')
+            require(q.get('canonicalKey') and (q.get('interviews') or q['topic'] == '算法刷题') and q.get('review', {}).get('status') == 'verified', f'{ident}: 新题必须完成知识点去重、原帖归属与答案核验')
             result.append(q); by_id[ident] = q; counts['added'] += 1
         elif action == 'merge':
             ident = change.get('id'); require(ident in by_id, f'合并目标不存在: {ident}')

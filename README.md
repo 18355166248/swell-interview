@@ -2,9 +2,17 @@
 
 前端面试学习应用的首期工程，采用已确认的蓝紫色专题手册布局。
 
+## 在线刷题
+
+[打开算法刷题](https://18355166248.github.io/swell-interview/#/learn/算法刷题) · [浏览题库](question-bank/)
+
+从「学习题库 → 编程练习 → 算法刷题」进入。手机可从右上角的专题目录切换。每题先判断关键一步，再前后切换图解，对照代码读原因。点「去力扣」可打开原题。自评「还不熟」加入复习，收藏独立保存。进度仅保存在当前浏览器或设备，不上传 GitHub。
+
+GitHub Actions 在 main 推送后执行校验、测试和构建，只部署 dist/client 到 Pages。发布构建设置 VITE_ALGORITHM_HOME=true，普通 Web 与原生构建沿用 React 首页。题库批次和格式说明见 [题库协议](question-bank/SCHEMA.md)。
+
 ## 已实现
 
-- 学习题库：8 个分类、44 道题（含 25 道本批新增题）、全局搜索与结果定位、学习状态筛选、上一题/下一题。
+- 学习题库：10 个分类、80 道题（含 5 道算法图解题）、全局搜索与结果定位、学习状态筛选、上一题/下一题。
 - 题目阅读：折叠答案、延伸要点、代码高亮及复制、参考资料外链。
 - 收藏：独立于掌握状态，支持分类/难度/关键词筛选和收藏练习。
 - 复习：待复习列表 → 开始本轮 → 先回忆 → 查看答案 → 自评 → 本轮结果。
@@ -64,7 +72,7 @@ docs/design/              选定设计稿、真实截图、视觉对照证据
 
 ## 题库来源与后续整理
 
-初始样题根据公开题单选题；2026-11-01 分两批阅读 8 篇牛客面经，当前共 58 题。第一批新增 25 题、合并 8 题，第二批新增 14 题、合并 9 题。答案为项目内整理说明，每题保留官方文档/规范链接；公司归属为作者自述，非官方认证：
+初始样题根据公开题单选题；2026-11-01 分两批阅读 8 篇牛客面经，当时共 58 题。第一批新增 25 题、合并 8 题，第二批新增 14 题、合并 9 题。答案为项目内整理说明，每题保留官方文档/规范链接；公司归属为作者自述，非官方认证：
 
 - https://github.com/Advanced-Frontend/Daily-Interview-Question
 - https://github.com/sudheerj/javascript-interview-questions
@@ -91,7 +99,7 @@ docs/design/              选定设计稿、真实截图、视觉对照证据
 
 ## 题库分类与迁移
 
-题目、原帖来源、整理记录和离线工具统一放在 `question-bank/`，按八个知识分类存储，App 直接读取，src/data 不保存副本。复制整个目录即可迁移；详情见 `question-bank/README.md`。用 `python3 question-bank/tools/curate.py --export /目标路径/interview-bank.json` 可导出跨项目 JSON 快照，维护工具仅依赖 Python 标准库。迁移不包含各容器本机学习记录。
+题目、原帖来源、整理记录和离线工具统一放在 `question-bank/`，按知识分类存储，App 直接读取，src/data 不保存副本。复制整个目录即可迁移；详情见 `question-bank/README.md`。用 `python3 question-bank/tools/curate.py --export /目标路径/interview-bank.json` 可导出跨项目 JSON 快照，维护工具仅依赖 Python 标准库。迁移不包含各容器本机学习记录。
 
 ## 一键安装 iOS 真机
 

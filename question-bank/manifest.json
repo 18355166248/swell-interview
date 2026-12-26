@@ -37,6 +37,10 @@
     {
       "topic": "Agent 工程",
       "file": "topics/agent/questions.json"
+    },
+    {
+      "topic": "算法刷题",
+      "file": "topics/algorithms/questions.json"
     }
   ]
 }

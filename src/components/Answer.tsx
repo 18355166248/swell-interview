@@ -4,6 +4,7 @@ import hljs from 'highlight.js/lib/core';
 import javascript from 'highlight.js/lib/languages/javascript';
 import typescript from 'highlight.js/lib/languages/typescript';
 import { IconBookmark, IconBookmarkFilled, IconCheck, IconExternalLink, IconRefresh } from '@tabler/icons-react';
+import { AlgorithmGuide } from './AlgorithmGuide';
 import { getQuestionEvidence } from '../data';
 import type { Question, Mastery, ProgressEntry } from '../domain/model';
 hljs.registerLanguage('javascript', javascript);
@@ -11,15 +12,24 @@ hljs.registerLanguage('typescript', typescript);
 const adapter = createHighlightJsAdapter(hljs);
 export function Answer({ question: q, entry, onRate, onToggleFavorite, hideActions = false }: { question: Question; entry: ProgressEntry; onRate: (value: Mastery) => void; onToggleFavorite?: () => void; hideActions?: boolean }) {
   const evidence = getQuestionEvidence(q);
+  const code = q.code ? <CodeHighlightAdapterProvider adapter={adapter}><CodeHighlight code={q.code} language={q.topic === 'TypeScript' ? 'typescript' : 'javascript'} copyLabel="复制代码" copiedLabel="已复制" radius="sm" className="code-block" /></CodeHighlightAdapterProvider> : null;
   return <Stack gap={14} className="answer">
-    {q.answer.map(p => <Text key={p} className="answer-text">{p}</Text>)}
-    {q.code ? <CodeHighlightAdapterProvider adapter={adapter}><CodeHighlight code={q.code} language={q.topic === 'TypeScript' ? 'typescript' : 'javascript'} copyLabel="复制代码" copiedLabel="已复制" radius="sm" className="code-block" /></CodeHighlightAdapterProvider> : null}
+    {q.lesson ? (
+      <AlgorithmGuide key={q.id} question={q} lesson={q.lesson} review={hideActions}>
+        {code}
+      </AlgorithmGuide>
+    ) : (
+      <>
+        {q.answer.map(p => <Text key={p} className="answer-text">{p}</Text>)}
+        {code}
+      </>
+    )}
     {/* 延伸要点与来源核对收进同一个折叠区、默认收起：正文读完才需要，不占阅读空间 */}
     <Accordion variant="default" className="answer-extras">
-      <Accordion.Item value="points"><Accordion.Control>延伸要点</Accordion.Control><Accordion.Panel><List spacing="xs" className="answer-text">{q.points.map(p => <List.Item key={p}>{p}</List.Item>)}</List></Accordion.Panel></Accordion.Item>
+      <Accordion.Item value="points"><Accordion.Control>{q.lesson ? '易错点与追问' : '延伸要点'}</Accordion.Control><Accordion.Panel><List spacing="xs" className="answer-text">{q.points.map(p => <List.Item key={p}>{p}</List.Item>)}</List></Accordion.Panel></Accordion.Item>
       <Accordion.Item value="sources"><Accordion.Control>来源与核对</Accordion.Control><Accordion.Panel><Stack gap={8}>
         <Group gap="xs" wrap="wrap"><Text size="xs" c="dimmed">参考资料</Text>{q.sources.map(s => <Anchor key={s.url} href={s.url} target="_blank" rel="noreferrer" size="xs">{s.label} <IconExternalLink size={12} /></Anchor>)}</Group>
-        <Group gap="xs" wrap="wrap"><Text size="xs" c="dimmed">原帖</Text><Anchor href={q.origin.url} target="_blank" rel="noreferrer" size="xs">{q.origin.label}</Anchor></Group>
+        <Group gap="xs" wrap="wrap"><Text size="xs" c="dimmed">{q.lesson ? '原题' : '原帖'}</Text><Anchor href={q.origin.url} target="_blank" rel="noreferrer" size="xs">{q.origin.label}</Anchor></Group>
         {evidence.map(e => <Stack key={`${e.sourceId}:${e.locator}`} gap={2}>
           <Group gap="xs" wrap="wrap"><Badge color="gray" variant="light" size="xs">{e.source.company}</Badge><Anchor href={e.source.url} target="_blank" rel="noreferrer" size="xs">{e.source.title}</Anchor></Group>
           <Text size="xs" c="dimmed">{e.source.publishedText} · {e.locator}</Text>

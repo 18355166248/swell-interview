@@ -11,6 +11,8 @@ import { Review } from './pages/Review';
 import { Settings } from './pages/Settings';
 import { reviewScope } from './domain/questionFilters';
 import { questions, getQuestionSearchText } from './data';
+// Pages 作为刷题入口；既有桌面、手机和普通 Web 构建沿用 React 首页。
+const homePath = import.meta.env.VITE_ALGORITHM_HOME === 'true' ? '/learn/算法刷题' : '/learn/React';
 const destinations = [
   { label: '学习题库', path: '/learn/React', root: '/learn', icon: IconBook },
   { label: '我的收藏', path: '/favorites', root: '/favorites', icon: IconBookmark },
@@ -23,7 +25,7 @@ function Shell({ study }: { study: StudyStore }) {
   const [drawer, setDrawer] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [learningPath, setLearningPath] = useState('/learn/React');
+  const [learningPath, setLearningPath] = useState(homePath);
   const [favoritesPath, setFavoritesPath] = useState('/favorites');
   const [reviewPath, setReviewPath] = useState('/review');
   // 本次会话返回学习时续读原专题、筛选与题号，不强制跳回 React。
@@ -61,7 +63,7 @@ function Shell({ study }: { study: StudyStore }) {
     <AppShell.Main><Box hiddenFrom="sm" className="mobile-header"><Group justify="space-between" gap="xs" wrap="nowrap"><Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}><ThemeIcon variant="transparent" size={24}><IconBook size={20} /></ThemeIcon><Text fw={600} size="sm" truncate>{isLibrary ? topic : favoritesRoute ? '我的收藏' : location.pathname.startsWith('/review') ? '复习' : '设置'}</Text></Group><Group gap={2} wrap="nowrap"><ActionIcon variant="subtle" color="gray" aria-label="搜索题目" onClick={() => setSearchOpen(true)}><IconSearch size={18} /></ActionIcon><ActionIcon variant="subtle" color="gray" aria-label="专题目录" onClick={() => setDrawer(true)}><IconMenu2 size={19} /></ActionIcon></Group></Group></Box>
       <Box className="page-content" style={{ '--reading-size': `${study.store.settings.fontSize}px` } as React.CSSProperties}>
         {study.error ? <Alert title="记录暂未保存" color="orange" mb="md">{study.error}</Alert> : null}
-        <Routes><Route path="/learn/:topic" element={<Library key={location.pathname} study={study} />} /><Route path="/favorites" element={<Library key="favorites" study={study} favorites />} /><Route path="/review" element={<Review key={location.search} study={study} returnTo={learningPath} />} /><Route path="/settings" element={<Settings study={study} />} /><Route path="*" element={<Navigate to="/learn/React" replace />} /></Routes>
+        <Routes><Route path="/learn/:topic" element={<Library key={location.pathname} study={study} />} /><Route path="/favorites" element={<Library key="favorites" study={study} favorites />} /><Route path="/review" element={<Review key={location.search} study={study} returnTo={learningPath} />} /><Route path="/settings" element={<Settings study={study} />} /><Route path="*" element={<Navigate to={homePath} replace />} /></Routes>
       </Box>
       <Box hiddenFrom="sm" className="mobile-tabs"><Group gap={2} grow>{destinations.map(d => <Button key={d.root} component={Link} to={destinationPath(d)} variant={location.pathname.startsWith(d.root) ? 'light' : 'subtle'} color={location.pathname.startsWith(d.root) ? undefined : 'gray'} className="mobile-tab"><Stack gap={1} align="center"><d.icon size={18} /><Text size="xs">{d.label === '学习题库' ? '学习' : d.label === '我的收藏' ? '收藏' : d.label}</Text></Stack></Button>)}</Group></Box>
     </AppShell.Main>

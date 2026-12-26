@@ -82,3 +82,14 @@ describe('收藏练习范围与复习现场', () => {
     expect(reduceReviewSession(session, { type: 'rate', value: 'mastered', previousMastery: 'review' })).toBe(session);
   });
 });
+
+describe('算法专题和旧题共用学习记录', () => {
+  it('通过知识点或题号找到同一份带图解的题目，支持收藏筛选和复习', () => {
+    const matches = filterQuestions(questions, {}, new URLSearchParams({ topic: '算法刷题', q: '滑动窗口' }));
+    expect(matches.map(q => q.id)).toContain('lc-3');
+    expect(filterQuestions(matches, {}, new URLSearchParams('q=LC3'))[0].lesson?.steps.length).toBeGreaterThan(1);
+    const progress = updateEntry({ ...defaultStore.progress }, 'lc-3', { favorite: true, mastery: 'review' });
+    expect(createReviewQueue(questions, progress, 5)).toEqual(['lc-3']);
+    expect(createReviewQueue(matches, progress, 5, true)).toEqual(['lc-3']);
+  });
+});

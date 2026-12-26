@@ -25,6 +25,21 @@ class CurationTests(unittest.TestCase):
     def test_current_bank_has_valid_sources_and_ids(self):
         curate.validate(self.questions, self.sources)
 
+    def test_lesson_rejects_bad_diagrams_code_and_answers(self):
+        original = next(q for q in self.questions if q['id'] == 'lc-3')
+        for field in ('index', 'snippet', 'choices'):
+            question = copy.deepcopy(original)
+            lesson = question['lesson']
+            if field == 'index':
+                lesson['steps'][0]['rows'][0]['focus'] = [99]
+            elif field == 'snippet':
+                lesson['steps'][0]['snippet'] = 'staleCode()'
+            else:
+                for choice in lesson['quiz']['choices']:
+                    choice['correct'] = True
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                curate.validate([question], self.sources)
+
     def test_merge_preserves_id_answer_and_code(self):
         original = next(q for q in self.questions if q['id'] == 'react-effect')
         batch = {'version': 1, 'changes': [{'action': 'merge', 'id': original['id'], 'appendPoints': ['新增边界说明'], 'interviews': [], 'aliases': []}]}

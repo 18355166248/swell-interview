@@ -14,6 +14,10 @@ body { margin: 0; }
   --ink-2: light-dark(#374151, #c9cedb);
   --ink-3: light-dark(#667085, #98a0b3);
   --hover: light-dark(#f4f6fa, #262832);
+  --lesson-ink: light-dark(color-mix(in srgb, var(--mantine-primary-color-filled) 69%, black), color-mix(in srgb, var(--mantine-primary-color-filled) 44%, white));
+  --lesson-tint: color-mix(in srgb, var(--mantine-primary-color-filled) 10%, var(--surface));
+  --lesson-wrong: light-dark(#9d3b20, #ffb29b);
+  --lesson-right: light-dark(#10664e, #88e1c1);
   --radius-card: 12px;
   --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-raised: 0 2px 12px rgba(76, 110, 245, 0.08);
@@ -304,4 +308,87 @@ body { background: var(--canvas); color: var(--ink-2); }
   }
   .review-toolbar .mantine-Button-root { font-size: 12px; }
   .mantine-Notifications-root[data-position^='bottom'] { bottom: calc(192px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* 算法题共用学习、收藏和复习页。画图只取当前一步，窄屏下等宽收缩。 */
+.algo-guide { min-width: 0; padding-top: 10px; }
+.algo-guide h3 { font-size: var(--reading-size, 16px); line-height: 1.55; }
+.algo-head { scroll-margin-top: 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.algo-head .mantine-Tabs-list::before { border: 0; }
+.algo-head .mantine-Tabs-tab {
+  min-height: 38px; padding: 8px 12px; font-weight: 500; color: var(--ink-2);
+  font-size: 14px; border-bottom-color: transparent;
+}
+.algo-head .mantine-Tabs-tab[data-active] { color: var(--lesson-ink); border-bottom-color: var(--mantine-primary-color-6); }
+.algo-link { display: inline-flex; gap: 3px; align-items: center; min-height: 36px; color: var(--lesson-ink); }
+.algo-guide .mantine-Button-root { min-height: 36px; border-radius: 8px; }
+.algo-guide .mantine-Button-root[data-variant='light']:not(:disabled) { color: var(--lesson-ink); background: var(--lesson-tint); }
+.algo-guide .mantine-Button-root[data-variant='subtle'] { color: var(--lesson-ink); }
+.algo-diagram {
+  --slot-gap: clamp(6px, 1vw, 12px);
+  display: grid; gap: 12px; justify-items: center; align-content: center;
+  background: var(--surface-sunken); border-radius: 10px; padding: 20px 12px;
+  min-height: 130px; border: 1px solid var(--line);
+}
+.algo-row { width: min(100%, 406px); display: grid; align-items: start; grid-template-columns: 36px minmax(0,1fr); gap: 8px; }
+.algo-label { line-height: 46px; font-size: 13px; color: var(--ink-2); font-weight: 500; text-align: center; }
+.algo-strip { display: grid; gap: var(--slot-gap); max-width: 100%; }
+.algo-strip[data-linked] { --slot-gap: 24px; }
+.algo-slot { position: relative; display: grid; justify-items: stretch; align-content: start; gap: 4px; min-width: 0; }
+.algo-strip[data-linked] .algo-slot:not(:last-child)::after {
+  content: '→'; position: absolute; top: 0; left: 100%; width: var(--slot-gap);
+  line-height: 46px; text-align: center; color: var(--ink-2); font-size: 18px;
+}
+.algo-cell {
+  display: grid; place-items: center; height: 46px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 9px; color: var(--ink-1);
+  font: 600 20px/1.2 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+.algo-cell[data-empty] { border-style: dashed; background: transparent; color: var(--ink-3); }
+.algo-cell[data-marked], .algo-cell[data-focus] { color: var(--lesson-ink); background: var(--lesson-tint); border-color: currentColor; }
+.algo-cell[data-focus] { box-shadow: inset 0 -3px 0 currentColor; }
+.algo-diagram[data-mistake] .algo-cell:is([data-focus], [data-marked]) { color: var(--lesson-wrong); background: color-mix(in srgb, var(--lesson-wrong) 8%, var(--surface)); }
+.algo-tag { font-size: 12px; line-height: 1.4; font-weight: 500; min-height: 1.4em; text-align: center; color: var(--ink-2); }
+.algo-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.algo-options .mantine-Button-root { font-size: 14px; font-weight: 500; height: auto; padding: 9px 6px; min-height: 42px; }
+.algo-options .mantine-Button-label { white-space: normal; line-height: 1.55; }
+.algo-options .mantine-Button-section { margin-inline-end: 4px; }
+.algo-options [data-result] { color: var(--lesson-right); border-color: currentColor; background: color-mix(in srgb, currentColor 7%, var(--surface)); }
+.algo-options [data-result='wrong'] { color: var(--lesson-wrong); }
+.algo-feedback:empty { display: none; }
+.algo-feedback .algo-hint { color: var(--lesson-ink); }
+.algo-step { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
+.algo-controls { font-variant-numeric: tabular-nums; }
+.algo-snippet {
+  font: 13.5px/1.6 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  background: var(--lesson-tint); color: var(--lesson-ink); border-radius: 8px;
+  padding: 9px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* 代码第一行给复制按钮留出高度，长行在代码区内换行。 */
+.algo-guide .code-block { min-width: 0; }
+.algo-guide .code-block .mantine-CodeHighlight-code {
+  width: 100%; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.algo-guide .code-block .hljs-comment { color: var(--ink-2); }
+[data-mantine-color-scheme='dark'] .algo-guide .code-block :is(.hljs-built_in,.hljs-variable,.hljs-literal,.hljs-attr) { color: var(--mantine-color-blue-2); }
+@media (max-width: 47.99em) {
+  .algo-head { scroll-margin-top: calc(60px + env(safe-area-inset-top)); }
+  .algo-guide .code-block .mantine-CodeHighlight-code { padding: 38px 10px 12px; }
+}
+.algo-guide .mantine-CodeHighlight-control { min-width: 34px; min-height: 34px; }
+@media (max-width: 35em) {
+  .algo-head .mantine-Tabs-tab { padding-inline: 7px; font-size: 13px; }
+  .algo-diagram { padding: 16px 8px; min-height: 116px; gap: 9px; }
+  .algo-row { grid-template-columns: 28px minmax(0,1fr); gap: 5px; }
+  .algo-strip[data-linked] { --slot-gap: 18px; }
+  .algo-label, .algo-tag { font-size: 12px; }
+  .algo-options { gap: 7px; }
+  .algo-options .mantine-Button-root { font-size: 13px; }
+  .algo-controls .mantine-Button-root { padding-inline: 5px; }
+  .algo-controls .mantine-Button-section { margin: 0 2px; }
+}
+@media (max-width: 22em) {
+  .algo-head .mantine-Tabs-tab { padding-inline: 5px; font-size: 12px; }
+  .algo-options { grid-template-columns: 1fr; }
+  .algo-controls .mantine-Button-section { display: none; }
 }
