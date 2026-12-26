@@ -1,36 +1,9 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Anchor, Button, Group, Stack, Tabs, Text, Title } from '@mantine/core';
-import { IconArrowLeft, IconArrowRight, IconBulb, IconCheck, IconExternalLink, IconX } from '@tabler/icons-react';
-import type { AlgorithmLesson, DiagramRow, Question } from '../domain/model';
-
-function Diagram({ rows, mistake = false }: { rows: DiagramRow[]; mistake?: boolean }) {
-  // 同一张图中的数组、链表用同样宽度的格子，短行不会把单个节点拉长。
-  const columns = Math.max(4, ...rows.map(row => row.cells.length));
-  return (
-    <div className="algo-diagram" data-mistake={mistake || undefined}>
-      {rows.map(row => (
-        <div key={row.label} className="algo-row">
-          <span className="algo-label">{row.label}</span>
-          <div className="algo-strip" style={{ gridTemplateColumns: 'repeat(' + columns + ', minmax(0, 1fr))' }} data-linked={row.linked || undefined}>
-            {row.cells.map((value, i) => (
-              <div key={i} className="algo-slot">
-                <span
-                  className="algo-cell"
-                  data-empty={value === '·' || undefined}
-                  data-marked={row.marked?.includes(i) || undefined}
-                  data-focus={row.focus?.includes(i) || undefined}
-                >
-                  {value}
-                </span>
-                {row.tags && <span className="algo-tag">{row.tags[i]}</span>}
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+import { IconArrowRight, IconBulb, IconCheck, IconExternalLink, IconX } from '@tabler/icons-react';
+import type { AlgorithmLesson, Question } from '../domain/model';
+import { Diagram } from './Diagram';
+import { AlgorithmPlayer } from './AlgorithmPlayer';
 
 interface Props {
   question: Question;
@@ -40,27 +13,34 @@ interface Props {
 }
 
 export function AlgorithmGuide({ question, lesson, review, children }: Props) {
-  const { quiz, steps } = lesson;
+  const { quiz, demo } = lesson;
   // 复习页已经给过题干并要求先回忆，揭晓后直接开始推演，不重复提问。
   const [view, setView] = useState<string | null>(review ? 'steps' : 'try');
   const [choiceIndex, setChoiceIndex] = useState<number>();
   const [hint, setHint] = useState(false);
-  const [index, setIndex] = useState(0);
   const hintId = useId();
   const header = useRef<HTMLDivElement>(null);
-  function showPanel(next: 'steps' | 'code') {
+  function showPanel(next: string | null) {
     // 长题从下方切换面板时定位到开头，手机上不会跳过第一行解释。
     setView(next);
     requestAnimationFrame(() => header.current?.scrollIntoView({ block: 'start' }));
   }
+  function locateStep() {
+    // 小屏上点靠下的代码或切换输入，浏览器可能把按钮移到屏幕中间。仅手动定位时对齐，播放中不抢滚动。
+    requestAnimationFrame(() => {
+      const el = header.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop);
+      if (top < margin - 2 || top > margin + 50) el.scrollIntoView({ block: 'start' });
+    });
+  }
   const selected = choiceIndex === undefined ? undefined : quiz.choices[choiceIndex];
-  const step = steps[index];
-  const last = index === steps.length - 1;
 
   return (
     <Stack gap={10} className="algo-guide">
       {!review && <Text className="answer-text">{question.prompt}</Text>}
-      <Tabs value={view} onChange={setView} keepMounted={false}>
+      <Tabs value={view} onChange={showPanel}>
         <Group ref={header} justify="space-between" gap={4} className="algo-head">
           <Tabs.List aria-label="题解方式">
             <Tabs.Tab value="try">先想一想</Tabs.Tab>
@@ -101,37 +81,21 @@ export function AlgorithmGuide({ question, lesson, review, children }: Props) {
                 {hint ? '收起提示' : '看提示'}
               </Button>
               <Button variant="light" size="compact-sm" rightSection={<IconArrowRight size={15} />}
-                onClick={() => { setIndex(0); showPanel('steps'); }}>
-                分步看过程
+                onClick={() => showPanel('steps')}>
+                看图解和代码
               </Button>
             </Group>
           </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="steps">
-          <Stack gap={12}>
-            <Group className="algo-controls" justify="space-between" gap={4}>
-              <Button size="compact-sm" variant="default" disabled={index === 0}
-                leftSection={<IconArrowLeft size={15} />} onClick={() => setIndex(index - 1)}>上一步</Button>
-              <Button variant="subtle" size="compact-xs" onClick={() => setIndex(0)} aria-label="从头重看">
-                {index + 1} / {steps.length} · 重看
-              </Button>
-              <Button size="compact-sm" variant="light" rightSection={<IconArrowRight size={15} />}
-                onClick={() => last ? showPanel('code') : setIndex(index + 1)}>
-                {last ? '看代码' : '下一步'}
-              </Button>
-            </Group>
-            <div aria-live="polite" aria-atomic="true" className="algo-step">
-              <Title order={3}>{step.title}</Title>
-              <Diagram rows={step.rows} />
-              <Text className="answer-text">{step.why}</Text>
-              <code className="algo-snippet">{step.snippet.replace(/\n +/g, '\n')}</code>
-            </div>
-          </Stack>
+          <AlgorithmPlayer question={question} demo={demo} active={view === 'steps'} onLocate={locateStep} onFinish={() => showPanel('code')} />
         </Tabs.Panel>
         <Tabs.Panel value="code">
           <Stack gap={10}>
             <Title order={3}>为什么这样写？</Title>
             {question.answer.map(p => <Text key={p} className="answer-text">{p}</Text>)}
+            <Title order={3}>换个写法会怎样？</Title>
+            <Text className="answer-text">{demo.comparison}</Text>
             {children}
             <Text className="answer-text">{lesson.cost}</Text>
             <Title order={3}>面试时怎么讲？</Title>

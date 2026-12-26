@@ -25,15 +25,15 @@ class CurationTests(unittest.TestCase):
     def test_current_bank_has_valid_sources_and_ids(self):
         curate.validate(self.questions, self.sources)
 
-    def test_lesson_rejects_bad_diagrams_code_and_answers(self):
+    def test_lesson_rejects_bad_diagrams_examples_and_answers(self):
         original = next(q for q in self.questions if q['id'] == 'lc-3')
-        for field in ('index', 'snippet', 'choices'):
+        for field in ('index', 'example', 'choices'):
             question = copy.deepcopy(original)
             lesson = question['lesson']
             if field == 'index':
-                lesson['steps'][0]['rows'][0]['focus'] = [99]
-            elif field == 'snippet':
-                lesson['steps'][0]['snippet'] = 'staleCode()'
+                lesson['quiz']['rows'][0]['focus'] = [99]
+            elif field == 'example':
+                lesson['demo']['examples'][0] = []
             else:
                 for choice in lesson['quiz']['choices']:
                     choice['correct'] = True

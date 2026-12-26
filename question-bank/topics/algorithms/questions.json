@@ -99,169 +99,36 @@
           }
         ]
       },
-      "steps": [
-        {
-          "title": "从第一个 a 开始",
-          "why": "left 记起点，right 记刚读到的位置。现在它们都在下标 0。把 a 和它的下标 0 记到表里，当前长度是 1。",
-          "snippet": "last.set(ch, right)",
-          "rows": [
-            {
-              "label": "字符",
-              "cells": [
-                "a",
-                "b",
-                "b",
-                "a"
-              ],
-              "marked": [
-                0
-              ],
-              "tags": [
-                "0 起点",
-                "1",
-                "2",
-                "3"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "把 b 接在后面",
-          "why": "没见过 b，可以把它直接接上。下标从 0 到 1，一共有 1 − 0 + 1 = 2 个字符。",
-          "snippet": "const size = right - left + 1",
-          "rows": [
-            {
-              "label": "字符",
-              "cells": [
-                "a",
-                "b",
-                "b",
-                "a"
-              ],
-              "marked": [
-                0,
-                1
-              ],
-              "tags": [
-                "0 起点",
-                "1",
-                "2",
-                "3"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "第二个 b 撞上了旧的 b",
-          "why": "刚读到下标 2 的 b。先查表，发现旧的 b 在下标 1，把这个位置记为 prev。如果先写新位置，查到的就会是自己。",
-          "snippet": "const prev = last.get(ch)",
-          "rows": [
-            {
-              "label": "字符",
-              "cells": [
-                "a",
-                "b",
-                "b",
-                "a"
-              ],
-              "focus": [
-                2
-              ],
-              "marked": [
-                0,
-                1
-              ],
-              "tags": [
-                "0 起点",
-                "1",
-                "2 读到",
-                "3"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "跨过上一个 b",
-          "why": "如果只扔掉 a，还会剩 bb。起点必须越过旧的 b，也就是 prev + 1 = 2。因为要求连续，前面的 a 也只能一起放弃。",
-          "snippet": "left = prev + 1",
-          "rows": [
-            {
-              "label": "字符",
-              "cells": [
-                "a",
-                "b",
-                "b",
-                "a"
-              ],
-              "marked": [
-                2
-              ],
-              "tags": [
-                "0",
-                "1",
-                "2 起点",
-                "3"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "旧的 a 已在窗口外",
-          "why": "上一个 a 的下标是 0，比起点 2 小。代码里的 prev >= left 不成立，所以保留起点，得到 ba。",
-          "snippet": "prev >= left",
-          "rows": [
-            {
-              "label": "字符",
-              "cells": [
-                "a",
-                "b",
-                "b",
-                "a"
-              ],
-              "marked": [
-                2,
-                3
-              ],
-              "tags": [
-                "0",
-                "1",
-                "2 起点",
-                "3"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "保留一路上最长的记录",
-          "why": "四次读完后，连续段的长度依次为 1、2、1、2。取其中最大的 2。即使最后一段缩短，之前的最好成绩也不会丢。",
-          "snippet": "best = Math.max(best, size)",
-          "rows": [
-            {
-              "label": "长度",
-              "cells": [
-                "1",
-                "2",
-                "1",
-                "2"
-              ],
-              "marked": [
-                1,
-                3
-              ],
-              "tags": [
-                "a",
-                "ab",
-                "b",
-                "ba"
-              ]
-            }
-          ]
-        }
-      ],
       "cost": "按原题字符范围，假设 Map 平均读写为常数时间，扫描 n 个字符用时 O(n)，额外空间 O(k)，k 为不同字符数。输入不变。",
-      "summary": "我用两个下标圈住一段无重复的子串。新字符在这段里出现过，就把起点移到上次位置之后。每次更新最长长度，两个下标都只往右走。"
+      "summary": "我用两个下标圈住一段无重复的子串。新字符在这段里出现过，就把起点移到上次位置之后。每次更新最长长度，两个下标都只往右走。",
+      "demo": {
+        "labels": [
+          "字符串 s"
+        ],
+        "hint": "最多 7 个英文字母或数字，可以留空。",
+        "examples": [
+          [
+            "abba"
+          ],
+          [
+            "dvdf"
+          ],
+          [
+            "aaaa"
+          ]
+        ],
+        "comparison": "如果每次遇到重复就清空窗口，dvdf 中的第二个 d 会把 v 也丢掉，最后只能找到长度 2。记住上次出现的位置，就能只丢掉第一个 d，留下 vdf。"
+      }
     },
     "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/solutions/227999/wu-zhong-fu-zi-fu-de-zui-chang-zi-chuan-by-leetc-2/"
+      },
+      {
+        "label": "力扣 · Krahets 图解",
+        "url": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/solutions/2361797/3-wu-zhong-fu-zi-fu-de-zui-chang-zi-chua-26i5/"
+      },
       {
         "label": "MDN · Map",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Map"
@@ -282,7 +149,7 @@
     "review": {
       "status": "verified",
       "checkedAt": "2026-12-26",
-      "scope": "力扣原题输入约束、JavaScript 示例与边界用例。图示为选定输入的执行过程。"
+      "scope": "核对力扣原题、题解与 JavaScript 示例。演示以短输入逐步说明关键判断、变量和边界。"
     }
   },
   {
@@ -378,201 +245,40 @@
           }
         ]
       },
-      "steps": [
-        {
-          "title": "只看有效数据的末尾",
-          "why": "i、j 分别指着 A 和 B 里还没用过的最后一个数。write 指着要写进的空位。先比较 5 和 4，谁大谁去末格。",
-          "snippet": "let i = m - 1, j = n - 1",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "2",
-                "5",
-                "·",
-                "·"
-              ],
-              "focus": [
-                1
-              ],
-              "tags": [
-                "",
-                "i",
-                "",
-                "write"
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "4"
-              ],
-              "focus": [
-                1
-              ],
-              "tags": [
-                "",
-                "j"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "5 先就位",
-          "why": "5 比 4 大，把 5 复制到末格。i 和 write 各向左挪一格，j 留在 4 上。旧的 5 已用过，图中画成空位，不必清零。",
-          "snippet": "a[write] = a[i]",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "2",
-                "·",
-                "·",
-                "5"
-              ],
-              "marked": [
-                3
-              ],
-              "tags": [
-                "i",
-                "",
-                "write",
-                "已放"
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "4"
-              ],
-              "tags": [
-                "",
-                "j"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "接着放 4",
-          "why": "2 比 4 小，把 4 放在 5 前面。这次移动 j 和 write，i 仍指着 2。",
-          "snippet": "a[write] = b[j]",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "2",
-                "·",
-                "4",
-                "5"
-              ],
-              "marked": [
-                2,
-                3
-              ],
-              "tags": [
-                "i",
-                "write",
-                "",
-                ""
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "·"
-              ],
-              "tags": [
-                "j",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "把 2 放到 4 前面",
-          "why": "2 比剩下的 1 大。把 2 写到下标 1，A 原来的数据就全部用完了，i 变成 −1。",
-          "snippet": "i--",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "·",
-                "2",
-                "4",
-                "5"
-              ],
-              "marked": [
-                1,
-                2,
-                3
-              ],
-              "tags": [
-                "write",
-                "",
-                "",
-                ""
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "·"
-              ],
-              "tags": [
-                "j",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "补上最后的 1",
-          "why": "i 已经是 −1，不能再取 A 的数。走 else 把 1 补进去。现在 j 也变成 −1，循环结束，结果已经在 A 里。",
-          "snippet": "while (j >= 0)",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "1",
-                "2",
-                "4",
-                "5"
-              ],
-              "marked": [
-                0,
-                1,
-                2,
-                3
-              ],
-              "tags": [
-                "",
-                "",
-                "",
-                ""
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "·",
-                "·"
-              ],
-              "tags": [
-                "",
-                ""
-              ]
-            }
-          ]
-        }
-      ],
       "cost": "最多写 m + n 次，时间 O(m + n)，额外空间 O(1)。原地修改 A，不修改 B，也不用返回新数组。",
-      "summary": "我从后往前合并，每轮取两个末尾中更大的，放到剩下的最后一格。这样不会盖住未读的数。B 一旦用完，A 的剩余前缀已经排好。"
+      "summary": "我从后往前合并，每轮取两个末尾中更大的，放到剩下的最后一格。这样不会盖住未读的数。B 一旦用完，A 的剩余前缀已经排好。",
+      "demo": {
+        "labels": [
+          "A 的有效数字",
+          "B 的数字"
+        ],
+        "hint": "各自从小到大，逗号分隔。共 1～6 个整数，范围 -9 到 99。空数组留空。",
+        "examples": [
+          [
+            "2,5",
+            "1,4"
+          ],
+          [
+            "1,2",
+            "3"
+          ],
+          [
+            "",
+            "2,2"
+          ]
+        ],
+        "comparison": "从前填时，把 1 写到 [2, 5, ·, ·] 的开头会丢掉 2。可以先复制 A，代价是再存一份。倒着填能省掉这份副本。每轮开始 write = i + j + 1，只要 j ≥ 0，write 就在 i 右边。"
+      }
     },
     "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/merge-sorted-array/solutions/666608/he-bing-liang-ge-you-xu-shu-zu-by-leetco-rrb0/"
+      },
+      {
+        "label": "力扣 · 灵茶山艾府 图解",
+        "url": "https://leetcode.cn/problems/merge-sorted-array/solutions/2385610/dao-xu-shuang-zhi-zhen-wei-shi-yao-dao-x-xxkp/"
+      },
       {
         "label": "MDN · Array",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Array"
@@ -593,7 +299,7 @@
     "review": {
       "status": "verified",
       "checkedAt": "2026-12-26",
-      "scope": "力扣原题输入约束、JavaScript 示例与边界用例。图示为选定输入的执行过程。"
+      "scope": "核对力扣原题、题解与 JavaScript 示例。演示以短输入逐步说明关键判断、变量和边界。"
     }
   },
   {
@@ -714,237 +420,32 @@
           }
         ]
       },
-      "steps": [
-        {
-          "title": "从合法的 ([]) 看起",
-          "why": "从空栈开始，按从左到右的顺序读。下排只放还没有配对的左括号，· 表示空位。",
-          "snippet": "const stack = []",
-          "rows": [
-            {
-              "label": "输入",
-              "cells": [
-                "(",
-                "[",
-                "]",
-                ")"
-              ]
-            },
-            {
-              "label": "栈",
-              "cells": [
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              "tags": [
-                "",
-                "",
-                "",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "先记下外层的 (",
-          "why": "表里只用右括号作键。查不到 (，就知道它是左括号，把它放进数组末尾。",
-          "snippet": "stack.push(ch)",
-          "rows": [
-            {
-              "label": "输入",
-              "cells": [
-                "(",
-                "[",
-                "]",
-                ")"
-              ],
-              "focus": [
-                0
-              ]
-            },
-            {
-              "label": "栈",
-              "cells": [
-                "(",
-                "·",
-                "·",
-                "·"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "栈顶",
-                "",
-                "",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "再记下内层的 [",
-          "why": "[ 也是左括号。现在它在末尾，也就是栈顶。下一枚右括号必须先和它匹配。",
-          "snippet": "stack.push(ch)",
-          "rows": [
-            {
-              "label": "输入",
-              "cells": [
-                "(",
-                "[",
-                "]",
-                ")"
-              ],
-              "focus": [
-                1
-              ],
-              "marked": [
-                0
-              ]
-            },
-            {
-              "label": "栈",
-              "cells": [
-                "(",
-                "[",
-                "·",
-                "·"
-              ],
-              "focus": [
-                1
-              ],
-              "tags": [
-                "",
-                "栈顶",
-                "",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "读到 ]，关掉内层",
-          "why": "查表得知 ] 需要 [。pop 取出最后的 [，正好匹配。栈里只剩外层的 (。",
-          "snippet": "stack.pop() !== need",
-          "rows": [
-            {
-              "label": "输入",
-              "cells": [
-                "(",
-                "[",
-                "]",
-                ")"
-              ],
-              "focus": [
-                2
-              ],
-              "marked": [
-                0,
-                1
-              ]
-            },
-            {
-              "label": "栈",
-              "cells": [
-                "(",
-                "·",
-                "·",
-                "·"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "栈顶",
-                "",
-                "",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "读到 )，关掉外层",
-          "why": "这次需要 (，取出的也恰好是 (。两次都是最后放进去的先出来。",
-          "snippet": "stack.pop() !== need",
-          "rows": [
-            {
-              "label": "输入",
-              "cells": [
-                "(",
-                "[",
-                "]",
-                ")"
-              ],
-              "focus": [
-                3
-              ],
-              "marked": [
-                0,
-                1,
-                2
-              ]
-            },
-            {
-              "label": "栈",
-              "cells": [
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              "tags": [
-                "",
-                "",
-                "",
-                ""
-              ]
-            }
-          ]
-        },
-        {
-          "title": "最后检查有没有遗留",
-          "why": "所有字符都读完了，栈里也没有没配对的括号，结果为 true。若末尾少一个 )，栈里还会留着 (。",
-          "snippet": "return stack.length === 0",
-          "rows": [
-            {
-              "label": "输入",
-              "cells": [
-                "(",
-                "[",
-                "]",
-                ")"
-              ],
-              "marked": [
-                0,
-                1,
-                2,
-                3
-              ]
-            },
-            {
-              "label": "栈",
-              "cells": [
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              "tags": [
-                "",
-                "",
-                "",
-                ""
-              ]
-            }
-          ]
-        }
-      ],
       "cost": "每个字符最多进栈、出栈各一次，时间 O(n)。全是左括号时要存下 n 个，额外空间 O(n)。输入不变。",
-      "summary": "我用栈保存未闭合的左括号。右括号只能和栈顶匹配，类型不对就失败。最后栈为空才说明所有括号都闭合了。"
+      "summary": "我用栈保存未闭合的左括号。右括号只能和栈顶匹配，类型不对就失败。最后栈为空才说明所有括号都闭合了。",
+      "demo": {
+        "labels": [
+          "括号串 s"
+        ],
+        "hint": "输入 1～7 个英文括号，支持 ()、[]、{}。",
+        "examples": [
+          [
+            "([)]"
+          ],
+          [
+            "([])"
+          ],
+          [
+            "(()"
+          ]
+        ],
+        "comparison": "([)] 和 ([]) 的左右括号数量完全相同。数个数看不出谁先关。用栈记住顺序，只检查最近打开的那一层，就能在第三个字符发现错误。"
+      }
     },
     "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/valid-parentheses/solutions/373578/you-xiao-de-gua-hao-by-leetcode-solution/"
+      },
       {
         "label": "MDN · Array.pop",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
@@ -965,7 +466,7 @@
     "review": {
       "status": "verified",
       "checkedAt": "2026-12-26",
-      "scope": "力扣原题输入约束、JavaScript 示例与边界用例。图示为选定输入的执行过程。"
+      "scope": "核对力扣原题、题解与 JavaScript 示例。演示以短输入逐步说明关键判断、变量和边界。"
     }
   },
   {
@@ -1078,178 +579,36 @@
           }
         ]
       },
-      "steps": [
-        {
-          "title": "试试 1.02 和 1.2.1",
-          "why": "按点拆成两排。A 只有两段，B 有三段。最右边的 · 表示 A 缺少第三段。",
-          "snippet": "const a = version1.split('.')",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "1",
-                "02",
-                "·"
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "2",
-                "1"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "第一段都是 1",
-          "why": "相等只说明这一段打平，不能立刻返回 0，还得往后看。",
-          "snippet": "for (let i = 0; i < count; i++)",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "1",
-                "02",
-                "·"
-              ],
-              "focus": [
-                0
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "2",
-                "1"
-              ],
-              "focus": [
-                0
-              ]
-            }
-          ]
-        },
-        {
-          "title": "把 02 看作 2",
-          "why": "转成整数后，前面的 0 不影响大小。第二段也打平了。如果只走到短的那一串结束，就会漏掉下一轮。",
-          "snippet": "const x = Number(a[i] ?? 0)",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "1",
-                "2",
-                "·"
-              ],
-              "focus": [
-                1
-              ],
-              "marked": [
-                0
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "2",
-                "1"
-              ],
-              "focus": [
-                1
-              ],
-              "marked": [
-                0
-              ]
-            }
-          ]
-        },
-        {
-          "title": "A 缺少的一段补成 0",
-          "why": "取 A 的第三段得到 undefined。先补 0 再转数字。直接转 undefined 会得到 NaN，两个大小判断都会失败。",
-          "snippet": "a[i] ?? 0",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "1",
-                "2",
-                "0"
-              ],
-              "focus": [
-                2
-              ],
-              "marked": [
-                0,
-                1
-              ],
-              "tags": [
-                "",
-                "",
-                "补 0"
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "2",
-                "1"
-              ],
-              "focus": [
-                2
-              ],
-              "marked": [
-                0,
-                1
-              ]
-            }
-          ]
-        },
-        {
-          "title": "第三段分出大小",
-          "why": "0 小于 1，A 比 B 旧，立即返回 −1。只有循环走完还没分出大小，才返回 0。",
-          "snippet": "if (x < y) return -1",
-          "rows": [
-            {
-              "label": "A",
-              "cells": [
-                "1",
-                "2",
-                "0"
-              ],
-              "focus": [
-                2
-              ],
-              "marked": [
-                0,
-                1
-              ]
-            },
-            {
-              "label": "B",
-              "cells": [
-                "1",
-                "2",
-                "1"
-              ],
-              "focus": [
-                2
-              ],
-              "marked": [
-                0,
-                1
-              ]
-            }
-          ]
-        }
-      ],
       "cost": "设两串总长度为 n，拆分与逐段比较共用时 O(n)，额外空间 O(n)。不修改输入。原题每段在 32 位整数范围内，可安全用 Number。",
-      "summary": "我按点拆分，从左往右逐段比整数。短的一方缺段补零，遇到第一处不同就返回大小关系。所有段都相同才相等。"
+      "summary": "我按点拆分，从左往右逐段比整数。短的一方缺段补零，遇到第一处不同就返回大小关系。所有段都相同才相等。",
+      "demo": {
+        "labels": [
+          "版本 A",
+          "版本 B"
+        ],
+        "hint": "每个版本 1～4 段，用英文句点分隔，每段 1～3 位数字。",
+        "examples": [
+          [
+            "1.10",
+            "1.2"
+          ],
+          [
+            "1.02",
+            "1.2.1"
+          ],
+          [
+            "1",
+            "1.0.0"
+          ]
+        ],
+        "comparison": "可以边读边找下一个点，省下两个数组，但要自己管理两串字符的位置。这里先拆段，让相同下标天然对齐，方便看清哪一段决定大小。"
+      }
     },
     "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/compare-version-numbers/solutions/970416/bi-jiao-ban-ben-hao-by-leetcode-solution-k6wi/"
+      },
       {
         "label": "MDN · String.split",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/String/split"
@@ -1274,7 +633,7 @@
     "review": {
       "status": "verified",
       "checkedAt": "2026-12-26",
-      "scope": "力扣原题输入约束、JavaScript 示例与边界用例。图示为选定输入的执行过程。"
+      "scope": "核对力扣原题、题解与 JavaScript 示例。演示以短输入逐步说明关键判断、变量和边界。"
     }
   },
   {
@@ -1375,228 +734,36 @@
           }
         ]
       },
-      "steps": [
-        {
-          "title": "把链表看成两段",
-          "why": "prev 是已经反转好的那段的头，最初为空。curr 是还没处理的那段的头，从节点 1 开始。",
-          "snippet": "let curr = head",
-          "rows": [
-            {
-              "label": "已转",
-              "cells": [
-                "∅"
-              ],
-              "tags": [
-                "prev"
-              ],
-              "linked": true
-            },
-            {
-              "label": "待转",
-              "cells": [
-                "1",
-                "2",
-                "3",
-                "∅"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "curr",
-                "",
-                "",
-                ""
-              ],
-              "linked": true
-            }
-          ]
-        },
-        {
-          "title": "先保存 2 的位置",
-          "why": "next 记下节点 2。这里保存的是指向节点的引用，不需要复制后面的链表。",
-          "snippet": "const next = curr.next",
-          "rows": [
-            {
-              "label": "已转",
-              "cells": [
-                "∅"
-              ],
-              "tags": [
-                "prev"
-              ],
-              "linked": true
-            },
-            {
-              "label": "待转",
-              "cells": [
-                "1",
-                "2",
-                "3",
-                "∅"
-              ],
-              "focus": [
-                1
-              ],
-              "tags": [
-                "curr",
-                "next",
-                "",
-                ""
-              ],
-              "linked": true
-            }
-          ]
-        },
-        {
-          "title": "把 1 的箭头调转",
-          "why": "让 1 指向 prev，也就是空。原来的 1 → 2 被断开了，但 next 还能找到 2。",
-          "snippet": "curr.next = prev",
-          "rows": [
-            {
-              "label": "改向",
-              "cells": [
-                "1",
-                "∅"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "curr",
-                "prev"
-              ],
-              "linked": true
-            },
-            {
-              "label": "待转",
-              "cells": [
-                "2",
-                "3",
-                "∅"
-              ],
-              "tags": [
-                "next",
-                "",
-                ""
-              ],
-              "linked": true
-            }
-          ]
-        },
-        {
-          "title": "把两段的起点往前推",
-          "why": "先让 prev 记住刚转好的 1，再把 curr 移到暂存的 2。现在又回到了两段都能找到的状态。",
-          "snippet": "prev = curr\n    curr = next",
-          "rows": [
-            {
-              "label": "已转",
-              "cells": [
-                "1",
-                "∅"
-              ],
-              "tags": [
-                "prev",
-                ""
-              ],
-              "linked": true
-            },
-            {
-              "label": "待转",
-              "cells": [
-                "2",
-                "3",
-                "∅"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "curr",
-                "",
-                ""
-              ],
-              "linked": true
-            }
-          ]
-        },
-        {
-          "title": "照样把 2 接到 1 前面",
-          "why": "先保存 3，再让 2 的 next 指向 1。最后把 prev 移到 2，curr 移到 3。",
-          "snippet": "curr.next = prev",
-          "rows": [
-            {
-              "label": "已转",
-              "cells": [
-                "2",
-                "1",
-                "∅"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "prev",
-                "",
-                ""
-              ],
-              "linked": true
-            },
-            {
-              "label": "待转",
-              "cells": [
-                "3",
-                "∅"
-              ],
-              "tags": [
-                "curr",
-                ""
-              ],
-              "linked": true
-            }
-          ]
-        },
-        {
-          "title": "接上 3，返回新的头",
-          "why": "3 后面原本是空。把 3 接到 2 前面，然后 curr 走到空。现在从 prev 出发能走完整条链，所以要返回 prev。",
-          "snippet": "return prev",
-          "rows": [
-            {
-              "label": "已转",
-              "cells": [
-                "3",
-                "2",
-                "1",
-                "∅"
-              ],
-              "focus": [
-                0
-              ],
-              "tags": [
-                "prev",
-                "",
-                "",
-                ""
-              ],
-              "linked": true
-            },
-            {
-              "label": "待转",
-              "cells": [
-                "∅"
-              ],
-              "tags": [
-                "curr"
-              ],
-              "linked": true
-            }
-          ]
-        }
-      ],
       "cost": "每个节点只处理一次，时间 O(n)。只用几个引用，额外空间 O(1)。直接修改原节点的 next，不新建节点。",
-      "summary": "每次先存下一站，再调转当前节点的箭头，最后把两个指针往前挪。未处理部分为空时，已反转部分的头就是答案。"
+      "summary": "每次先存下一站，再调转当前节点的箭头，最后把两个指针往前挪。未处理部分为空时，已反转部分的头就是答案。",
+      "demo": {
+        "labels": [
+          "从头到尾的节点值"
+        ],
+        "hint": "最多 4 个整数，范围 -9 到 99，逗号分隔。留空表示空链表。",
+        "examples": [
+          [
+            "1,2,3"
+          ],
+          [
+            "7"
+          ],
+          [
+            "2,2,3"
+          ]
+        ],
+        "comparison": "先把所有节点存进数组，倒着取也能接出新链表，但要多存整条链。观察一次调头就会发现，只要手上还有反转好的头、当前节点和原下一站，就能接着走。"
+      }
     },
     "sources": [
+      {
+        "label": "力扣官方题解",
+        "url": "https://leetcode.cn/problems/reverse-linked-list/solutions/551596/fan-zhuan-lian-biao-by-leetcode-solution-d1k2/"
+      },
+      {
+        "label": "力扣 · Krahets 图解",
+        "url": "https://leetcode.cn/problems/reverse-linked-list/solutions/2361282/206-fan-zhuan-lian-biao-shuang-zhi-zhen-r1jel/"
+      },
       {
         "label": "MDN · Object",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Object"
@@ -1617,7 +784,7 @@
     "review": {
       "status": "verified",
       "checkedAt": "2026-12-26",
-      "scope": "力扣原题输入约束、JavaScript 示例与边界用例。图示为选定输入的执行过程。"
+      "scope": "核对力扣原题、题解与 JavaScript 示例。演示以短输入逐步说明关键判断、变量和边界。"
     }
   }
 ]

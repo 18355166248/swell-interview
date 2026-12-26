@@ -36,11 +36,16 @@ def validate_lesson(q):
     ident, lesson = q['id'], q.get('lesson')
     require(isinstance(lesson, dict) and q.get('code') and q.get('review'), f'{ident}: 缺少题解、代码或核验记录')
     require(re.fullmatch(r'https://leetcode[.]cn/problems/[a-z0-9-]+/', q['origin']['url']), f'{ident}: 缺少力扣原题')
-    steps, quiz = lesson.get('steps'), lesson.get('quiz', {})
-    require(isinstance(steps, list) and len(steps) > 1 and lesson.get('summary') and lesson.get('cost'), f'{ident}: 推演或总结缺失')
+    demo, quiz = lesson.get('demo'), lesson.get('quiz', {})
+    require(isinstance(demo, dict) and demo.get('hint') and demo.get('comparison') and lesson.get('summary') and lesson.get('cost'), f'{ident}: 演示或总结缺失')
+    labels, examples = demo.get('labels'), demo.get('examples')
+    require(isinstance(labels, list) and labels and all(isinstance(s, str) and s for s in labels), f'{ident}: 输入字段缺失')
+    require(isinstance(examples, list) and len(examples) > 1, f'{ident}: 演示样例缺失')
+    for values in examples:
+        require(isinstance(values, list) and len(values) == len(labels) and all(isinstance(v, str) for v in values), f'{ident}: 演示输入与字段不匹配')
     require(quiz.get('ask') and quiz.get('hint') and len(quiz.get('choices', [])) == 2, f'{ident}: 预测题不完整')
     require(sum(c.get('correct') is True for c in quiz['choices']) == 1, f'{ident}: 必须有且仅有一个正确选项')
-    for part in [quiz, *quiz['choices'], *steps]:
+    for part in [quiz, *quiz['choices']]:
         require(part.get('rows'), f'{ident}: 图示缺失')
         for row in part['rows']:
             cells = row.get('cells')
@@ -50,8 +55,6 @@ def validate_lesson(q):
             require(not row.get('tags') or len(row['tags']) == len(cells), f'{ident}: 图示标注不匹配')
     for c in quiz['choices']:
         require(c.get('text') and c.get('why') and isinstance(c.get('correct'), bool), f'{ident}: 选项缺少解释')
-    for step in steps:
-        require(step.get('title') and step.get('why') and step.get('snippet') and step['snippet'] in q['code'], f'{ident}: 步骤或对应代码无效')
 
 def validate(questions, sources):
     require(isinstance(questions, list) and isinstance(sources, list), '题库与来源目录必须是数组')

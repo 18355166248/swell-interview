@@ -29,5 +29,6 @@
 算法练习以力扣原题为 origin，题号对应稳定 ID（如 lc-3）。必须提供 canonicalKey、review、code 和 lesson。题库选题本身不代表面试记录，不虚构 interviews。sources 保存其他参考资料，answer 为解法推导，points 为易错点和复习问题。
 
 - lesson.quiz 包含 ask、hint、初始 rows 及两个 choices。每项有 text、correct、why 和选择后展示的 rows，只有一项正确。
-- lesson.steps 是按执行次序排列的状态快照，包含 title、why、rows 和取自 code 的 snippet。summary 为面试复述，cost 为复杂度与副作用。
+- lesson.demo 保存输入字段 labels、限制说明 hint、示例 examples（每组与字段等长，第一组为默认输入）和解法对比 comparison。summary 为面试复述，cost 为复杂度与副作用。
+- src/domain/algorithmTrace.ts 按 ID 和输入生成每步状态，通过 code 的语句定位高亮行。修改代码时同步检查演示，npm test 覆盖示例和分支。
 - rows 每行用 label 和字符串数组 cells 表示，预留位置用 ·。focus 和 marked 是从 0 开始的下标，分别突出当前操作、已确定的元素。tags 与各格一一对应，linked 为真时显示 next 箭头。界面只渲染数据，不执行题库脚本。

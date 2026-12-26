@@ -26,7 +26,7 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 - 工程名称为 swell-interview，项目目录为 /Users/xmly/Swell/code/swell-interview。
 
-- 算法刷题用通俗中文讲清为什么要这样写。先让读者猜关键一步，给出反例和可前后切换的图解，每步对应实际 JavaScript 代码。
+- 算法刷题用通俗中文讲清为什么要这样写。先让读者猜关键一步，给出反例和可前后切换的图解，每步对应实际 JavaScript 代码。参考力扣题解独立讲解，图、当前变量和高亮代码行同步变化，说明关键操作的原因。
 
 ## 题库维护
 - 更新面经题库时使用 `.agents/skills/swell-interview-curation/SKILL.md`。

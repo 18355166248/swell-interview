@@ -78,7 +78,10 @@ export function Library({ study, favorites = false }: { study: StudyStore; favor
         return <Accordion.Item value={q.id} key={q.id}>
           {/* 题目行只留标题与状态：难度用弱化纯文本，待复习/已掌握才用徽标 */}
           <Accordion.Control><Group justify="space-between" wrap="nowrap" gap="xs"><Text fw={500} className="question-title">{q.title}</Text>{entry.mastery === 'review' ? <Badge variant="light" color="orange" size="xs" className="question-badge">待复习</Badge> : entry.mastery === 'mastered' ? <Badge variant="light" color="teal" size="xs" className="question-badge">已掌握</Badge> : <Text size="xs" c="dimmed" className="question-badge">{q.difficulty}</Text>}</Group></Accordion.Control>
-          <Accordion.Panel><Answer question={q} entry={entry} onRate={v => rate(q.id, v)} onToggleFavorite={() => study.toggleFavorite(q.id)} /></Accordion.Panel>
+          <Accordion.Panel>
+            {/* 收起算法题时卸载演示，避免切题后计时器继续播放。 */}
+            {(!q.lesson || q.id === open) && <Answer question={q} entry={entry} onRate={v => rate(q.id, v)} onToggleFavorite={() => study.toggleFavorite(q.id)} />}
+          </Accordion.Panel>
         </Accordion.Item>;
       })}
     </Accordion> : <Stack align="center" gap="md" className="empty-state"><ThemeIcon size={54} radius="xl"><IconBookmark size={22} /></ThemeIcon><Text size="sm" c="dimmed" ta="center">{favorites && !questions.some(q => study.store.progress[q.id]?.favorite) ? '还没有收藏的题目，在题目里点收藏即可留在这里。' : '没有符合条件的题目。'}</Text>{favorites && !questions.some(q => study.store.progress[q.id]?.favorite) ? <Button size="compact-sm" component={Link} to="/learn/React">去题库看看</Button> : <Button size="compact-sm" variant="light" onClick={() => setParams({}, { replace: true })}>清除筛选</Button>}</Stack>}

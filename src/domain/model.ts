@@ -28,7 +28,7 @@ export interface AlgorithmLesson {
     rows: DiagramRow[];
     choices: { text: string; correct: boolean; why: string; rows: DiagramRow[] }[];
   };
-  steps: { title: string; why: string; rows: DiagramRow[]; snippet: string }[];
+  demo: { labels: string[]; hint: string; examples: string[][]; comparison: string };
   cost: string;
   summary: string;
 }

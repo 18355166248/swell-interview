@@ -357,13 +357,6 @@ body { background: var(--canvas); color: var(--ink-2); }
 .algo-options [data-result='wrong'] { color: var(--lesson-wrong); }
 .algo-feedback:empty { display: none; }
 .algo-feedback .algo-hint { color: var(--lesson-ink); }
-.algo-step { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
-.algo-controls { font-variant-numeric: tabular-nums; }
-.algo-snippet {
-  font: 13.5px/1.6 ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  background: var(--lesson-tint); color: var(--lesson-ink); border-radius: 8px;
-  padding: 9px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
-}
 /* 代码第一行给复制按钮留出高度，长行在代码区内换行。 */
 .algo-guide .code-block { min-width: 0; }
 .algo-guide .code-block .mantine-CodeHighlight-code {
@@ -391,4 +384,72 @@ body { background: var(--canvas); color: var(--ink-2); }
   .algo-head .mantine-Tabs-tab { padding-inline: 5px; font-size: 12px; }
   .algo-options { grid-template-columns: 1fr; }
   .algo-controls .mantine-Button-section { display: none; }
+}
+
+/* 分步推演在学习页和复习页的可用宽度不同，按题解实际宽度切换布局。 */
+.algo-player { container-type: inline-size; width: 100%; min-width: 0; }
+.algo-controls, .algo-seek { font-variant-numeric: tabular-nums; }
+.algo-seek { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.algo-seek input { margin: 0; min-width: 0; flex: 1; height: 34px; cursor: pointer; accent-color: var(--mantine-primary-color-filled); color-scheme: var(--mantine-color-scheme); }
+.algo-examples { display: grid; gap: 10px; background: var(--surface-sunken); border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; padding: 12px; color: var(--ink-2); }
+.algo-examples .mantine-TextInput-root { min-width: 105px; flex: 1; }
+.algo-examples [role='alert'] { color: var(--lesson-wrong); }
+.algo-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 16px; }
+.algo-state { min-width: 0; }
+.algo-state h3 { color: var(--ink-1); overflow-wrap: anywhere; }
+.algo-state .answer-text { line-height: 1.65; }
+.algo-state .algo-diagram { --slot-gap: 5px; gap: 7px; padding: 12px 9px; min-height: 154px; }
+.algo-state .algo-row { grid-template-columns: 28px minmax(0, 1fr); gap: 5px; }
+.algo-state .algo-strip[data-linked] { --slot-gap: 16px; }
+.algo-state .algo-cell { font-size: 16px; height: 36px; }
+.algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 36px; }
+.algo-state .algo-tag { font: 500 12px/1.3 ui-monospace, monospace; min-height: 16px; white-space: pre-line; }
+.algo-state .algo-slot:has([data-focus]) .algo-tag { color: var(--lesson-ink); font-weight: 700; }
+.algo-state .algo-strip[data-linked] .algo-cell { border-radius: 50%; width: min(100%, 36px); justify-self: center; }
+.algo-vars { display: flex; flex-wrap: wrap; gap: 5px; color: var(--ink-2); }
+.algo-vars code { padding: 3px 6px; font: 13px/1.45 ui-monospace, monospace; border-radius: 5px; background: var(--surface-sunken); border: 1px solid var(--line); }
+.algo-vars b { color: var(--lesson-ink); white-space: pre-wrap; }
+.algo-code-head { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-2); padding: 9px 11px; border-bottom: 1px solid var(--line); }
+.algo-code-head b { font-weight: 600; color: var(--lesson-ink); }
+.algo-code { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
+/* 用固定的 flex-basis，避免网格按整段代码的自然高度撑开滚动区。 */
+.algo-lines { flex: 1 1 0px; min-height: 300px; max-height: 395px; position: relative; overflow: auto; scrollbar-width: thin; background: var(--surface); }
+.algo-lines .algo-line {
+  display: grid; grid-template-columns: 31px minmax(0, 1fr); border-left: 3px solid transparent;
+  padding: 4px 6px 4px 0; width: 100%; align-items: start; text-align: left;
+  font: 13px/1.55 ui-monospace, 'SFMono-Regular', Consolas, monospace; color: var(--ink-2);
+}
+.algo-line code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.algo-number { text-align: right; padding-right: 9px; user-select: none; color: var(--ink-3); font-size: 12px; line-height: 20px; }
+.algo-lines .algo-line[data-blank] { padding: 0; height: 13px; }
+.algo-line[data-blank] .algo-number { visibility: hidden; }
+.algo-lines button.algo-line { min-height: 34px; padding-block: 7px; }
+.algo-lines button:hover { background: var(--hover); }
+.algo-lines button:hover .algo-number { text-decoration: underline; }
+.algo-lines button[aria-current] { border-left-color: var(--lesson-ink); background: var(--lesson-tint); color: var(--ink-1); }
+.algo-line[aria-current] .algo-number { font-weight: 700; color: var(--lesson-ink); }
+.algo-lines button:focus-visible { outline: 2px solid var(--lesson-ink); outline-offset: -2px; }
+@container (max-width: 640px) {
+  .algo-stage { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .algo-state .algo-diagram { min-height: 132px; padding: 7px; }
+  .algo-state .algo-cell { height: 32px; font-size: 15px; }
+  .algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 32px; }
+  .algo-state .answer-text { line-height: 1.55; }
+  .algo-lines { min-height: 144px; max-height: 144px; }
+  .algo-state.mantine-Stack-root { gap: 7px; }
+  .algo-vars { gap: 3px; }
+  .algo-vars code { font-size: 12px; padding: 2px 4px; }
+  .algo-code-head { padding-block: 6px; }
+  .algo-controls .mantine-Button-root { padding-inline: 6px; }
+  .algo-controls .mantine-Button-section { margin: 0 2px; }
+  .algo-seek { margin-bottom: 0; }
+}
+@container (max-width: 342px) {
+  .algo-controls .mantine-Button-section { display: none; }
+  .algo-controls .mantine-Button-label { font-size: 13px; }
+  .algo-state .algo-diagram { --slot-gap: 3px; }
+  .algo-state .algo-cell { font-size: 13px; }
+  .algo-state .algo-tag { font-size: 11px; }
+  .algo-lines .algo-line { font-size: 12px; grid-template-columns: 25px minmax(0, 1fr); }
+  .algo-number { padding-right: 6px; }
 }

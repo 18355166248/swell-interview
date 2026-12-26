@@ -1,3 +1,5 @@
+import { runInNewContext } from 'node:vm';
+import { buildTrace, exampleError } from '../src/domain/algorithmTrace';
 import { describe, expect, it } from 'vitest';
 import { createReviewQueue, defaultStore, parseStore, updateEntry } from '../src/domain/model';
 import { questions } from '../src/data';
@@ -87,9 +89,80 @@ describe('算法专题和旧题共用学习记录', () => {
   it('通过知识点或题号找到同一份带图解的题目，支持收藏筛选和复习', () => {
     const matches = filterQuestions(questions, {}, new URLSearchParams({ topic: '算法刷题', q: '滑动窗口' }));
     expect(matches.map(q => q.id)).toContain('lc-3');
-    expect(filterQuestions(matches, {}, new URLSearchParams('q=LC3'))[0].lesson?.steps.length).toBeGreaterThan(1);
+    expect(filterQuestions(matches, {}, new URLSearchParams('q=LC3'))[0].lesson?.demo.examples.length).toBeGreaterThan(1);
     const progress = updateEntry({ ...defaultStore.progress }, 'lc-3', { favorite: true, mastery: 'review' });
     expect(createReviewQueue(questions, progress, 5)).toEqual(['lc-3']);
     expect(createReviewQueue(matches, progress, 5, true)).toEqual(['lc-3']);
+  });
+});
+
+describe('图解和 JS 代码联动', () => {
+  const demos = questions.filter(q => q.lesson);
+  const find = (id: string) => demos.find(q => q.id === id)!;
+  const extra: Record<string, string[][]> = {
+    'lc-3': [[''], ['a'], ['abcabc'], ['pwwkew'], ['abcdefg']],
+    'lc-88': [['1,2', ''], ['-9,0,2', '0,2,99'], ['3', '2,2']],
+    'lc-20': [[']'], ['({[]})'], ['()[]'], ['(((((((']],
+    'lc-165': [['0.0.1', '0.0'], ['1.2.2', '2.0.1'], ['999.099', '999.99']],
+    'lc-206': [[''], ['-1,0,0,99']],
+  };
+  for (const q of demos) {
+    it(q.id + ' 所有示例和边界输入与真实 JS 结果一致，图示标注不越界', () => {
+      for (const inputs of [...q.lesson!.demo.examples, ...extra[q.id]]) {
+        const { frames, result, lines } = buildTrace(q, inputs);
+        const [a, b] = inputs;
+        // 只在测试里运行已入库的固定 JS，输入通过上下文传递。
+        const calls: Record<string, string> = {
+          'lc-3': 'lengthOfLongestSubstring(a)',
+          'lc-20': 'isValid(a)',
+          'lc-165': 'compareVersion(a, b)',
+          'lc-88': 'const out = A.concat(B.map(() => 0)); merge(out, A.length, B, B.length); out.join(",")',
+          'lc-206': 'let p = reverseList(A.reduceRight((next, val) => ({ next, val }), null)); const out = []; while (p) { out.push(p.val); p = p.next } out.join(",")',
+        };
+        const parse = (v: string) => v ? v.split(',').map(Number) : [];
+        const expected = runInNewContext(q.code + '\n' + calls[q.id], { a, b, A: parse(a), B: parse(b) }, { timeout: 1000 });
+        expect(result).toBe(String(expected));
+        expect(frames.length).toBeGreaterThan(1);
+        for (const frame of frames) {
+          expect(frame.first).toBeGreaterThan(0);
+          expect(frame.last).toBeGreaterThanOrEqual(frame.first);
+          expect(frame.last).toBeLessThanOrEqual(lines.length);
+          expect(frame.why.length).toBeGreaterThan(5);
+          for (const row of frame.rows) {
+            if (row.tags) expect(row.tags).toHaveLength(row.cells.length);
+            for (const i of [...(row.focus ?? []), ...(row.marked ?? [])]) expect(row.cells[i]).toBeTruthy();
+          }
+        }
+      }
+    });
+  }
+  it('abba 不回退，链表先保存再改箭头，两个指针各自移动', () => {
+    const { frames } = buildTrace(find('lc-3'), ['abba']);
+    expect(frames.find(f => f.first === 9 && f.variables.right === 3)?.variables).toMatchObject({ left: 2, prev: 0 });
+    const change = frames.findIndex(f => f.first === 10);
+    expect(frames[change - 1]).toMatchObject({ first: 9, last: 9, variables: { left: 0, prev: 1 } });
+    expect(frames[change]).toMatchObject({ first: 10, variables: { left: 2, prev: 1 } });
+    const reverse = buildTrace(find('lc-206'), ['1,2,3']).frames;
+    expect(reverse.slice(1, 5).map(f => f.last)).toEqual([7, 8, 9, 10]);
+    expect(reverse[1].rows[1].cells).toEqual(['1', '2', '3', '∅']);
+    expect(reverse[2].rows.map(r => r.cells)).toEqual([['1', '∅'], ['2', '3', '∅']]);
+    expect(reverse[2].variables).toEqual({ prev: '∅', curr: '1', next: '2' });
+    expect(reverse[3].variables).toEqual({ prev: '1', curr: '1', next: '2' });
+    expect(reverse[4].variables).toEqual({ prev: '1', curr: '2', next: '2' });
+  });
+  it('覆盖先写后移、错配立即返回、缺段补 0', () => {
+    const merge = buildTrace(find('lc-88'), ['2,5', '1,4']).frames;
+    expect(merge[2].rows[0].cells).toEqual(['2', '5', '·', '5']);
+    expect(merge.slice(2, 5).map(f => [f.first, f.variables.i, f.variables.write])).toEqual([[8, 1, 3], [9, 0, 3], [14, 0, 2]]);
+    const brackets = buildTrace(find('lc-20'), ['([)]']).frames;
+    expect(brackets.at(-1)).toMatchObject({ first: 10, variables: { need: '(', '弹出': '[' } });
+    const versions = buildTrace(find('lc-165'), ['1.02', '1.2.1']).frames;
+    expect(versions.at(-1)).toMatchObject({ first: 10, variables: { i: 2, x: 0, y: 1 } });
+  });
+  it('拒绝无序数组、越界输入和失效的语句定位', () => {
+    for (const [id, inputs] of Object.entries({
+      'lc-3': ['abcdefgh'], 'lc-88': ['2,1', '3'], 'lc-20': ['[a]'], 'lc-165': ['1..2', '1'], 'lc-206': ['1,,2'],
+    })) expect(exampleError(id, inputs)).toBeTruthy();
+    expect(() => buildTrace({ ...find('lc-3'), code: 'return 0' }, ['a'])).toThrow('无法定位语句');
   });
 });
