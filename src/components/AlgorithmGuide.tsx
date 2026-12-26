@@ -38,7 +38,7 @@ export function AlgorithmGuide({ question, lesson, review, children }: Props) {
   const selected = choiceIndex === undefined ? undefined : quiz.choices[choiceIndex];
 
   return (
-    <Stack gap={10} className="algo-guide">
+    <Stack gap={10} className="algo-guide" data-view={view}>
       {!review && <Text className="answer-text">{question.prompt}</Text>}
       <Tabs value={view} onChange={showPanel}>
         <Group ref={header} justify="space-between" gap={4} className="algo-head">

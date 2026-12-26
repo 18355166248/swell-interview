@@ -453,3 +453,37 @@ body { background: var(--canvas); color: var(--ink-2); }
   .algo-lines .algo-line { font-size: 12px; grid-template-columns: 25px minmax(0, 1fr); }
   .algo-number { padding-right: 6px; }
 }
+
+/* 内置浏览器有时只有 600px 高。把当前代码紧挨图示放置，避免被底部翻题栏遮住。 */
+@media (max-height: 740px) {
+  @container (max-width: 640px) {
+    .algo-stage { gap: 5px; }
+    .algo-stage .algo-state { display: contents; }
+    .algo-state .answer-text { grid-row: 5; line-height: 1.45; }
+    .algo-stage .algo-code { grid-row: 4; }
+    .algo-code-head { padding-block: 4px; }
+    .algo-lines { min-height: 112px; max-height: 112px; }
+    .algo-state .algo-diagram { min-height: 0; padding: 5px; gap: 4px; }
+    .algo-state .algo-slot { gap: 2px; }
+    .algo-state .algo-cell { height: 28px; }
+    .algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 28px; }
+    .algo-state .algo-strip[data-linked] .algo-cell { width: 28px; }
+  }
+}
+@media (max-height: 660px) and (max-width: 47.99em) {
+  .algo-head { margin-bottom: 4px; }
+  /* 只在矮屏推演时让翻题栏随文档滚动，给“为什么”留出最后两行。 */
+  .question-accordion:has(.algo-guide[data-view='steps']) + .question-pager {
+    position: static; transform: none; width: 100%;
+  }
+  @container (max-width: 640px) {
+    .algo-stage { gap: 4px; }
+    .algo-code-head { display: none; }
+    .algo-lines { min-height: 102px; max-height: 102px; }
+    .algo-lines:has([aria-current] + [aria-current] + [aria-current]) { min-height: 134px; max-height: 134px; }
+    .algo-state .algo-diagram { padding-block: 3px; gap: 2px; }
+    .algo-state .algo-cell { height: 25px; }
+    .algo-state .algo-strip[data-linked] .algo-cell { width: 25px; }
+    .algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 25px; }
+  }
+}
