@@ -1,3 +1,4 @@
+import { IntervalDiagram, PointerDiagram, PrefixTable, RainDiagram } from './WalkDiagrams';
 import type { DiagramRow } from '../domain/model';
 
 // 演示最多三层，以完全二叉树的位置放节点，缺孩子时仍保留左右关系。
@@ -55,6 +56,17 @@ function GridDiagram({ rows, mistake }: { rows: DiagramRow[]; mistake: boolean }
 }
 
 export function Diagram({ rows, mistake = false }: { rows: DiagramRow[]; mistake?: boolean }) {
+  const kind = rows[0]?.kind;
+  if (kind === 'cycle' || kind === 'join' || kind === 'rain' || kind === 'dp' || kind === 'interval') {
+    return (
+      <div className="algo-diagram algo-walk" data-mistake={mistake || undefined}>
+        {kind === 'dp' && <PrefixTable rows={rows} />}
+        {kind === 'rain' && <RainDiagram row={rows[0]} />}
+        {kind === 'interval' && <IntervalDiagram rows={rows} />}
+        {(kind === 'cycle' || kind === 'join') && <PointerDiagram rows={rows} />}
+      </div>
+    );
+  }
   if (rows[0]?.kind === 'tree') return <TreeDiagram row={rows[0]} mistake={mistake} />;
   if (rows[0]?.kind === 'land' || rows[0]?.kind === 'matrix') return <GridDiagram rows={rows} mistake={mistake} />;
   // 同一张图中的数组、链表用同样宽度的格子，短行不会把单个节点拉长。

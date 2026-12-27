@@ -635,6 +635,29 @@ body { background: var(--canvas); color: var(--ink-2); }
   }
 }
 
+/* 回边和共用节点要画在同一张图上，数字仍沿用题卡的深浅色令牌。 */
+.algo-walk .walk-graph { width: min(100%, 350px); max-height: 142px; display: block; }
+.walk-graph text { text-anchor: middle; fill: var(--ink-1); font: 600 14px var(--mono); }
+.walk-graph .walk-note { fill: var(--mark); font-size: 13px; }
+.walk-graph .walk-index { font-size: 12px; fill: var(--ink-2); }
+.walk-edge { fill: none; stroke: var(--ink-2); stroke-width: 1.45; }
+.walk-node circle { stroke: var(--line-strong); fill: var(--key); }
+.walk-node[data-active] circle { stroke: var(--focus); fill: var(--focus); }
+.walk-node[data-active] text { fill: white; }
+.walk-table { border-spacing: 3px; table-layout: fixed; width: min(100%, 282px); text-align: center; font: 600 14px var(--mono); }
+.walk-table :is(th,td) { padding: 0; height: 22px; }
+.walk-table th { color: var(--ink-2); font-size: 13px; }
+.walk-table td { border: 1px solid var(--edge); border-radius: 5px; background: var(--key); color: var(--ink-1); }
+.walk-table td[data-marked] { color: var(--mark); border-color: var(--mark); background: var(--lesson-tint); }
+.walk-table td[data-focus] { color: white; background: var(--focus); }
+@media (max-height: 740px) {
+  @container (max-width: 640px) {
+    .algo-state .walk-graph { max-height: 106px; }
+    .algo-state .walk-table { border-spacing: 2px; font-size: 13px; }
+    .algo-state .walk-table :is(th,td) { height: 17px; }
+  }
+}
+
 /* 树保留缺失节点的位置，网格的形状与输入逐行对应。 */
 .algo-tree svg { width: min(100%, 320px); height: auto; display: block; }
 .algo-tree line { stroke: var(--ink-3); stroke-width: 1.3; }

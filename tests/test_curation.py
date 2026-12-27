@@ -25,6 +25,15 @@ class CurationTests(unittest.TestCase):
     def test_current_bank_has_valid_sources_and_ids(self):
         curate.validate(self.questions, self.sources)
 
+    def test_trace_diagrams_check_shape_and_values(self):
+        for ident, update in [('lc-141', {'marked': [0, 1]}), ('lc-160', {'cells': ['2'] * 6}),
+                              ('lc-56', {'cells': ['8','3']}),
+                              ('lc-42', {'tags': ['0','7','0']}), ('lc-72', {'tags': []})]:
+            q = copy.deepcopy(next(q for q in self.questions if q['id'] == ident))
+            q['lesson']['quiz']['rows'][0].update(update)
+            with self.assertRaises(ValueError):
+                curate.validate_lesson(q)
+
     def test_matrix_requires_equal_width_and_integer_cells(self):
         q = copy.deepcopy(next(q for q in self.questions if q['id'] == 'lc-54'))
         row = q['lesson']['quiz']['rows'][0]

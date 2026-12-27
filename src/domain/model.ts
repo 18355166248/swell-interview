@@ -14,7 +14,7 @@ export interface InterviewSource {
 }
 export interface InterviewEvidence { sourceId: string; locator: string }
 export interface DiagramRow {
-  kind?: 'tree' | 'land' | 'matrix';
+  kind?: 'tree' | 'land' | 'matrix' | 'dp' | 'cycle' | 'join' | 'rain' | 'interval';
   label: string;
   cells: string[];
   focus?: number[];

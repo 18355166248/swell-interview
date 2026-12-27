@@ -1,0 +1,1711 @@
+{
+  "version": 1,
+  "id": "2026-12-27-codetop-03",
+  "checkedAt": "2026-12-27",
+  "baseSha256": "e6f2813e9d7be5015ac32a3cb2203b6257cc0d93ef874c9a57b6577217995624",
+  "changes": [
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-141",
+        "topic": "算法刷题",
+        "title": "141. 环形链表",
+        "difficulty": "基础",
+        "prompt": "沿着 next 一直走，会不会再次走到同一个节点？有环返回 true，否则返回 false。pos 只用来搭图，函数拿到的只有头节点。",
+        "answer": [
+          "让两个人从同一格出发。慢指针每次走一步，快指针走两步。先走再比，刚出发时站在一起说明不了什么。",
+          "如果有尽头，快指针会先遇到空位。走两步前要确认脚下和下一格都存在，所以循环要检查 fast 和 fast.next。",
+          "如果有环，两个指针最终都在环里。每轮快指针多追一格，绕一圈之内必定追上。比较的是同一个节点对象，数值相同也可能隔了好几格。"
+        ],
+        "points": [
+          "只有一个节点也可能有环，关键看它的 next 是否指回自己。",
+          "判环只需要知道会不会相遇。相遇的位置未必是环的入口。"
+        ],
+        "code": "function hasCycle(head) {\n  let slow = head, fast = head\n  while (fast && fast.next) {\n    slow = slow.next\n    fast = fast.next.next\n    if (slow === fast) return true\n  }\n  return false\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "头尾都写着 4，尾巴指向空。它有环吗？",
+            "hint": "沿着箭头走。能从后一个 4 回到前面吗？",
+            "rows": [
+              {
+                "label": "环",
+                "cells": [
+                  "4",
+                  "1",
+                  "4"
+                ],
+                "focus": [],
+                "marked": [],
+                "tags": [
+                  "",
+                  "",
+                  ""
+                ],
+                "kind": "cycle"
+              }
+            ],
+            "choices": [
+              {
+                "text": "有，4 已经见过了",
+                "correct": false,
+                "why": "相同的数字可以写在两个节点上。比较 val 会把这条直链误判成环。",
+                "rows": [
+                  {
+                    "label": "环",
+                    "cells": [
+                      "4",
+                      "1",
+                      "4"
+                    ],
+                    "focus": [
+                      0,
+                      2
+                    ],
+                    "marked": [],
+                    "tags": [
+                      "头",
+                      "",
+                      "尾"
+                    ],
+                    "kind": "cycle"
+                  }
+                ]
+              },
+              {
+                "text": "没有，走到尾部就停了",
+                "correct": true,
+                "why": "尾节点的 next 是空。只有沿着箭头能回到已经走过的节点，才算有环。",
+                "rows": [
+                  {
+                    "label": "环",
+                    "cells": [
+                      "4",
+                      "1",
+                      "4"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [],
+                    "tags": [
+                      "",
+                      "",
+                      "尾"
+                    ],
+                    "kind": "cycle"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表",
+              "尾部接回的下标 pos"
+            ],
+            "hint": "最多 5 个节点，填 -9 到 99 的整数，用逗号隔开。下标从 0 开始，-1 表示不接回。空链留空并填 -1。",
+            "examples": [
+              [
+                "3,2,0,-4",
+                "1"
+              ],
+              [
+                "4,1,4",
+                "-1"
+              ],
+              [
+                "7",
+                "0"
+              ]
+            ],
+            "comparison": "用 Set 记下走过的节点也能判环，要多存至多 n 个节点。若把检查放到移动前，任何非空直链也会被误判。"
+          },
+          "cost": "时间 O(n)，空间 O(1)。n 是不同节点数，只移动两个指针，不改链表。",
+          "summary": "我让快慢指针先移动再比较。直链会遇到空，有环时每轮多追一步，最终会在同一个节点碰面。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/linked-list-cycle/solutions/440042/huan-xing-lian-biao-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 141 · 环形链表",
+          "url": "https://leetcode.cn/problems/linked-list-cycle/"
+        },
+        "canonicalKey": "lc-141",
+        "aliases": [
+          "快慢指针判环",
+          "Floyd 判环",
+          "Linked List Cycle",
+          "LC141",
+          "力扣141"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-56",
+        "topic": "算法刷题",
+        "title": "56. 合并区间",
+        "difficulty": "进阶",
+        "prompt": "给出一组闭区间，合并所有重叠的部分。两个区间只要共用一个端点也要合并。返回按起点排好的互不重叠的区间。",
+        "answer": [
+          "先把每段按左端点排好。这样从左往右看，新来的区间只需要和答案的最后一段比较。",
+          "比如最后一段是 [1,4]。下一段从 4 开始，两段都包含 4，可以连起来。只有新起点大于 4，才真的隔开了。",
+          "合并时要保留两个右端点中更远的那个。比如 [1,8] 遇到 [2,3]，小段被完全包住，原来的 8 不能丢。"
+        ],
+        "points": [
+          "为什么不用回头找？一旦新起点超过上一段的最右端，后面的起点只会更大，已经留下的空隙再也补不上。",
+          "代码按数字比较起点，并把新区间复制进答案。更新答案时不会改到输入里的那一对数。"
+        ],
+        "code": "function merge(intervals) {\n  const sorted = intervals.slice()\n  sorted.sort((a, b) => a[0] - b[0])\n  const ans = []\n  for (const [start, end] of sorted) {\n    const last = ans[ans.length - 1]\n    if (!last || start > last[1]) {\n      ans.push([start, end])\n    } else {\n      last[1] = Math.max(last[1], end)\n    }\n  }\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "[1,4] 和 [4,6] 在 4 接触，要合并吗？",
+            "hint": "方括号表示左右两端都包含在内。",
+            "rows": [
+              {
+                "kind": "interval",
+                "label": "1",
+                "cells": [
+                  "1",
+                  "4"
+                ]
+              },
+              {
+                "kind": "interval",
+                "label": "2",
+                "cells": [
+                  "4",
+                  "6"
+                ],
+                "focus": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "kind": "interval",
+                "label": "结果",
+                "cells": [
+                  "·"
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "合并成 [1,6]",
+                "correct": true,
+                "why": "两个区间都覆盖 4。中间没有空隙，最右端延长到 6。",
+                "rows": [
+                  {
+                    "kind": "interval",
+                    "label": "1",
+                    "cells": [
+                      "1",
+                      "4"
+                    ]
+                  },
+                  {
+                    "kind": "interval",
+                    "label": "2",
+                    "cells": [
+                      "4",
+                      "6"
+                    ],
+                    "focus": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "interval",
+                    "label": "结果",
+                    "cells": [
+                      "1",
+                      "6"
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "保留两段",
+                "correct": false,
+                "why": "两段都出现了 4。把判断写成大于等于，就会把这种相接的区间误分开。",
+                "rows": [
+                  {
+                    "kind": "interval",
+                    "label": "1",
+                    "cells": [
+                      "1",
+                      "4"
+                    ]
+                  },
+                  {
+                    "kind": "interval",
+                    "label": "2",
+                    "cells": [
+                      "4",
+                      "6"
+                    ],
+                    "focus": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "interval",
+                    "label": "结果",
+                    "cells": [
+                      "·"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "区间列表"
+            ],
+            "hint": "填 1～4 段，用 / 分隔。每段写 起点,终点，端点为 0～9，起点不能大于终点。",
+            "examples": [
+              [
+                "4,6/1,3/2,4/8,9"
+              ],
+              [
+                "1,8/2,3"
+              ],
+              [
+                "1,4/4,6"
+              ]
+            ],
+            "comparison": "若不排序，先看 [1,2] 和 [5,6] 会分成两段。后到的 [2,5] 又能把它们连起来，只看最后一段就不够了。"
+          },
+          "cost": "按常用比较排序计算，时间 O(n log n)，扫描 O(n)。排序副本和结果占 O(n) 空间，原数组不变。",
+          "summary": "我按起点排序。新起点超过最后一段右端就另开一段，否则只把右端推到更远处。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/merge-intervals/solutions/203562/he-bing-qu-jian-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 56 · 合并区间",
+          "url": "https://leetcode.cn/problems/merge-intervals/"
+        },
+        "canonicalKey": "lc-56",
+        "aliases": [
+          "重叠区间合并",
+          "Merge Intervals",
+          "LC56",
+          "力扣56"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-415",
+        "topic": "算法刷题",
+        "title": "415. 字符串相加",
+        "difficulty": "基础",
+        "prompt": "两个非负整数都用十进制字符串给出。不能把整串转成数，也不能用大整数库。返回它们的和，仍用字符串表示。",
+        "answer": [
+          "像写竖式一样把个位对齐，从右往左加。两串长度不同，短的那边读完以后，空位就当 0。",
+          "例如 95 + 7。个位 5 + 7 = 12，写下 2，把 1 带到十位。十位再算 9 + 0 + 1 = 10，写下 0，又要进 1。",
+          "两个串都读完了，还要把剩下的 1 写出来。写入顺序是 2、0、1，最后反过来读就是 102。"
+        ],
+        "points": [
+          "每次只把一个字符转成数字。单列最大是 9 + 9 + 1 = 19，所以进位只可能是 0 或 1。",
+          "对 0 + 0 也要处理个位，不能因为数字为 0 就当成没有输入。"
+        ],
+        "code": "function addStrings(a, b) {\n  let i = a.length - 1, j = b.length - 1\n  let carry = 0\n  const out = []\n  while (i >= 0 || j >= 0 || carry) {\n    const x = i >= 0 ? Number(a[i]) : 0\n    const y = j >= 0 ? Number(b[j]) : 0\n    const sum = x + y + carry\n    out.push(sum % 10)\n    carry = Math.floor(sum / 10)\n    i--\n    j--\n  }\n  return out.reverse().join('')\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "99 + 1，个位和十位都写下 0 了。现在能结束吗？",
+            "hint": "十位的 9 加上上一次进的 1，最左边还欠什么？",
+            "rows": [
+              {
+                "label": "甲",
+                "cells": [
+                  "·",
+                  "9",
+                  "9"
+                ],
+                "focus": []
+              },
+              {
+                "label": "乙",
+                "cells": [
+                  "·",
+                  "·",
+                  "1"
+                ],
+                "focus": []
+              },
+              {
+                "label": "和",
+                "cells": [
+                  "·",
+                  "0",
+                  "0"
+                ],
+                "focus": [
+                  0
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "可以，已经读完两个串",
+                "correct": false,
+                "why": "十位刚算出 10，写完 0 还剩一个进位。如果这时停下，最后会得到 00。",
+                "rows": [
+                  {
+                    "label": "甲",
+                    "cells": [
+                      "·",
+                      "9",
+                      "9"
+                    ],
+                    "focus": []
+                  },
+                  {
+                    "label": "乙",
+                    "cells": [
+                      "·",
+                      "·",
+                      "1"
+                    ],
+                    "focus": []
+                  },
+                  {
+                    "label": "和",
+                    "cells": [
+                      "·",
+                      "0",
+                      "0"
+                    ],
+                    "focus": [
+                      1,
+                      2
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "还要补最左边的 1",
+                "correct": true,
+                "why": "进位也参与循环。最后一轮两边都取 0，算出 0 + 0 + 1，得到 100。",
+                "rows": [
+                  {
+                    "label": "甲",
+                    "cells": [
+                      "·",
+                      "9",
+                      "9"
+                    ],
+                    "focus": []
+                  },
+                  {
+                    "label": "乙",
+                    "cells": [
+                      "·",
+                      "·",
+                      "1"
+                    ],
+                    "focus": []
+                  },
+                  {
+                    "label": "和",
+                    "cells": [
+                      "1",
+                      "0",
+                      "0"
+                    ],
+                    "focus": [
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "加数 a",
+              "加数 b"
+            ],
+            "hint": "各填 1～5 位十进制数字。除了 0 本身，开头不能为 0。",
+            "examples": [
+              [
+                "95",
+                "7"
+              ],
+              [
+                "99",
+                "1"
+              ],
+              [
+                "0",
+                "0"
+              ]
+            ],
+            "comparison": "把整串转成 Number，大整数可能丢精度。逐位加法只处理很小的和。数组末尾追加再反转，也省去反复在开头插入。"
+          },
+          "cost": "令 k 为较长串长度。时间 O(k)，保存各位的数组占 O(k) 空间，不改输入。",
+          "summary": "从个位往左，把两个数字和进位相加。余数写到本位，商带到下一位。两串和进位都用尽后反转结果。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/add-strings/solutions/357938/zi-fu-chuan-xiang-jia-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 415 · 字符串相加",
+          "url": "https://leetcode.cn/problems/add-strings/"
+        },
+        "canonicalKey": "lc-415",
+        "aliases": [
+          "竖式加法",
+          "大整数相加",
+          "Add Strings",
+          "LC415",
+          "力扣415"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-72",
+        "topic": "算法刷题",
+        "title": "72. 编辑距离",
+        "difficulty": "进阶",
+        "prompt": "把字符串 a 变成 b。每次可以插入、删除或替换一个字符，每次都算一步。最少需要几步？",
+        "answer": [
+          "先看更短的词。表格往下多读 a 的一个字母，往右多读 b 的一个字母。第 i 行第 j 列记录把 a 的前 i 个字母变成 b 的前 j 个字母，最少要几步。",
+          "看 ab → ac。末尾 b 和 c 不同。换掉 b，只需要先解决 a → a，看左上。删掉 b，剩下 a → ac，看上方。最后补 c，先解决 ab → a，看左边。三条路各多做一次，选最少的。",
+          "末尾相同时可以原样保留，两边同时去掉末尾，直接沿用左上格。空串那一行和一列靠插入或删除填好，整张表就能从左上推到右下。"
+        ],
+        "points": [
+          "表格的 0 代表空前缀。长度是 i 的前缀，最后一个字母在下标 i − 1。",
+          "看左边表示最后插入目标末尾。看上面表示先删掉原串末尾。两者对应的前缀长度变化不同。"
+        ],
+        "code": "function minDistance(a, b) {\n  const m = a.length, n = b.length\n  const dp = Array.from({ length: m + 1 },\n    () => Array(n + 1).fill(0))\n  for (let i = 0; i <= m; i++) dp[i][0] = i\n  for (let j = 0; j <= n; j++) dp[0][j] = j\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      if (a[i - 1] === b[j - 1]) {\n        dp[i][j] = dp[i - 1][j - 1]\n      } else {\n        const remove = dp[i - 1][j]\n        const insert = dp[i][j - 1]\n        const replace = dp[i - 1][j - 1]\n        dp[i][j] = 1 + Math.min(\n          remove, insert, replace)\n      }\n    }\n  }\n  return dp[m][n]\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "把 ab 变成 ac，右下角应该填几？",
+            "hint": "三个浅色格记录更短的词已经花了几步。试试只动最后一个字母。",
+            "rows": [
+              {
+                "kind": "dp",
+                "label": "∅",
+                "cells": [
+                  "0",
+                  "1",
+                  "2"
+                ],
+                "tags": [
+                  "∅",
+                  "a",
+                  "c"
+                ],
+                "focus": [],
+                "marked": []
+              },
+              {
+                "kind": "dp",
+                "label": "a",
+                "cells": [
+                  "1",
+                  "0",
+                  "1"
+                ],
+                "focus": [],
+                "marked": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "kind": "dp",
+                "label": "b",
+                "cells": [
+                  "2",
+                  "1",
+                  "?"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  1
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "2，先删 b 再加 c",
+                "correct": false,
+                "why": "这条路走得通，但替换算一次。看左上，a 变成 a 已经花了 0 步。",
+                "rows": [
+                  {
+                    "kind": "dp",
+                    "label": "∅",
+                    "cells": [
+                      "0",
+                      "1",
+                      "2"
+                    ],
+                    "tags": [
+                      "∅",
+                      "a",
+                      "c"
+                    ],
+                    "focus": [],
+                    "marked": []
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "a",
+                    "cells": [
+                      "1",
+                      "0",
+                      "1"
+                    ],
+                    "focus": [],
+                    "marked": [
+                      2
+                    ]
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "b",
+                    "cells": [
+                      "2",
+                      "1",
+                      "2"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "1，把 b 换成 c",
+                "correct": true,
+                "why": "左上格是 0，因为前面的 a 完全相同。再替换末尾一次就够了。",
+                "rows": [
+                  {
+                    "kind": "dp",
+                    "label": "∅",
+                    "cells": [
+                      "0",
+                      "1",
+                      "2"
+                    ],
+                    "tags": [
+                      "∅",
+                      "a",
+                      "c"
+                    ],
+                    "focus": [],
+                    "marked": []
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "a",
+                    "cells": [
+                      "1",
+                      "0",
+                      "1"
+                    ],
+                    "focus": [],
+                    "marked": [
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "b",
+                    "cells": [
+                      "2",
+                      "1",
+                      "1"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": []
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "原串 a",
+              "目标 b"
+            ],
+            "hint": "每串最多 4 个小写英文字母。可以留空，表头的 ∅ 表示空串。",
+            "examples": [
+              [
+                "cat",
+                "cut"
+              ],
+              [
+                "ab",
+                "cab"
+              ],
+              [
+                "abc",
+                ""
+              ]
+            ],
+            "comparison": "只数同一位置有多少个字母不同，会把 ab → cab 算得太贵。开头插入一个 c，剩下的 ab 整体对齐，只需一步。"
+          },
+          "cost": "时间和空间都是 O((m+1)(n+1))。m、n 是两串长度，保留整张表便于回看，输入不变。",
+          "summary": "我把每格看成两个前缀的最小代价。末尾相同就沿用左上，否则从删、插、换三条路里选最便宜的，再加一步。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/edit-distance/solutions/188223/bian-ji-ju-chi-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 72 · 编辑距离",
+          "url": "https://leetcode.cn/problems/edit-distance/"
+        },
+        "canonicalKey": "lc-72",
+        "aliases": [
+          "最少编辑次数",
+          "Levenshtein 距离",
+          "Edit Distance",
+          "LC72",
+          "力扣72"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-42",
+        "topic": "算法刷题",
+        "title": "42. 接雨水",
+        "difficulty": "进阶",
+        "prompt": "每根柱子宽 1，高度是非负整数。下完雨后，柱子之间总共能留下多少单位的水？",
+        "answer": [
+          "先只盯住一格。左边最高 4，右边最高 3，水涨到 3 就会从右边流走。如果这一格本身高 1，它能装的水就是 3 − 1 = 2。",
+          "用两个指针从两端往里走。leftMax 是从最左边到 L 的最高柱子，rightMax 是从 R 到最右边的最高柱子，都包含脚下。",
+          "如果 leftMax 更低或一样高，右边已经有一堵足够高的墙。中间即使藏着更高的墙，L 处水面也越不过 leftMax。因此可以算完 L 再右移。右边更低时同理。"
+        ],
+        "points": [
+          "先把脚下的高度算进最高墙，再做减法。遇到新高柱子，水量自然是 0。",
+          "L 和 R 重合时，最后一格还没算。每轮只结算一格，恰好算完所有位置。"
+        ],
+        "code": "function trap(height) {\n  let L = 0, R = height.length - 1\n  let leftMax = 0, rightMax = 0\n  let water = 0\n  while (L <= R) {\n    leftMax = Math.max(leftMax, height[L])\n    rightMax = Math.max(rightMax, height[R])\n    if (leftMax <= rightMax) {\n      water += leftMax - height[L]\n      L++\n    } else {\n      water += rightMax - height[R]\n      R--\n    }\n  }\n  return water\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "中间的柱子高 1，两侧分别高 4 和 3。中间能留下多少水？",
+            "hint": "水涨到哪一边的顶端就会流走？",
+            "rows": [
+              {
+                "label": "柱高",
+                "cells": [
+                  "4",
+                  "1",
+                  "3"
+                ],
+                "focus": [
+                  1
+                ],
+                "marked": [
+                  0,
+                  2
+                ],
+                "tags": [
+                  "0",
+                  "·",
+                  "0"
+                ],
+                "kind": "rain"
+              }
+            ],
+            "choices": [
+              {
+                "text": "3，按高墙算",
+                "correct": false,
+                "why": "如果再装第 3 份水，水面就会高过右墙。多出来的那一份会流走。",
+                "rows": [
+                  {
+                    "label": "柱高",
+                    "cells": [
+                      "4",
+                      "1",
+                      "3"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      0,
+                      2
+                    ],
+                    "tags": [
+                      "0",
+                      "3",
+                      "0"
+                    ],
+                    "kind": "rain"
+                  }
+                ]
+              },
+              {
+                "text": "2，按矮墙算",
+                "correct": true,
+                "why": "最多涨到右墙的高度 3，去掉中间柱子占掉的 1，还能装 2。",
+                "rows": [
+                  {
+                    "label": "柱高",
+                    "cells": [
+                      "4",
+                      "1",
+                      "3"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      0,
+                      2
+                    ],
+                    "tags": [
+                      "0",
+                      "2",
+                      "0"
+                    ],
+                    "kind": "rain"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "柱高 height"
+            ],
+            "hint": "填 1～7 根柱子，每根高度 0～6，用逗号隔开。数字是柱高，柱子上方的色块是已算出的水。",
+            "examples": [
+              [
+                "4,2,0,3,2,5"
+              ],
+              [
+                "4,1,3"
+              ],
+              [
+                "1,2,3"
+              ]
+            ],
+            "comparison": "每格都向两边重新找最高墙，最坏会用 O(n²) 时间。只算已经确定水位的那一侧，就能省下反复向回找的过程。"
+          },
+          "cost": "时间 O(n)，额外空间 O(1)。两指针合计移动 n 次。只读柱高，图中分格水量用于演示。",
+          "summary": "我从两端往中间走。哪边的最高墙更低，哪边的水位就已确定，减掉脚下柱高后只移动这一边。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/trapping-rain-water/solutions/692342/jie-yu-shui-by-leetcode-solution-tuvc/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 42 · 接雨水",
+          "url": "https://leetcode.cn/problems/trapping-rain-water/"
+        },
+        "canonicalKey": "lc-42",
+        "aliases": [
+          "柱子接水",
+          "左右最高墙",
+          "Trapping Rain Water",
+          "LC42",
+          "力扣42"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-1143",
+        "topic": "算法刷题",
+        "title": "1143. 最长公共子序列",
+        "difficulty": "进阶",
+        "prompt": "从两个字符串中各删去若干字符，可以一个也不删。留下的字符要相同，顺序不能变。最长能留下多少个？",
+        "answer": [
+          "比如 abc 和 ac。第一个串可以跳过 b，留下 a、c，长度就是 2。只要相对顺序不变，中间可以隔开。",
+          "用 dp[i][j] 记两串前 i 个、前 j 个字母最多能配几对。如果末尾一样，可以把它们配成最后一对。前面已经配好的都能保留，所以左上格加 1。",
+          "末尾不同，两边的最后一个字母无法同时作为最后一对。至少要放弃一边。跳过原串末尾看上格，跳过另一串末尾看左格，保留更多的一条路。"
+        ],
+        "points": [
+          "有一边是空串就配不出任何一对，所以第一行和第一列都是 0。",
+          "上格和左格是两种选择，可能用了同一个字母。把它们相加会重复计算。"
+        ],
+        "code": "function longestCommonSubsequence(a, b) {\n  const m = a.length, n = b.length\n  const dp = Array.from({ length: m + 1 },\n    () => Array(n + 1).fill(0))\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      if (a[i - 1] === b[j - 1]) {\n        dp[i][j] = dp[i - 1][j - 1] + 1\n      } else {\n        const skipA = dp[i - 1][j]\n        const skipB = dp[i][j - 1]\n        dp[i][j] = Math.max(skipA, skipB)\n      }\n    }\n  }\n  return dp[m][n]\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "ab 和 ax 的尾字母不同，右下格要清零吗？",
+            "hint": "想想已经配好的那个 a 还能不能留下。",
+            "rows": [
+              {
+                "kind": "dp",
+                "label": "∅",
+                "cells": [
+                  "0",
+                  "0",
+                  "0"
+                ],
+                "tags": [
+                  "∅",
+                  "a",
+                  "x"
+                ],
+                "focus": [],
+                "marked": []
+              },
+              {
+                "kind": "dp",
+                "label": "a",
+                "cells": [
+                  "0",
+                  "1",
+                  "1"
+                ],
+                "focus": [],
+                "marked": [
+                  2
+                ]
+              },
+              {
+                "kind": "dp",
+                "label": "b",
+                "cells": [
+                  "0",
+                  "1",
+                  "?"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  1
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "保留 1",
+                "correct": true,
+                "why": "可以跳过 b 和 x，两边仍有 a。上格和左格各有一个 1，取较大值即可。",
+                "rows": [
+                  {
+                    "kind": "dp",
+                    "label": "∅",
+                    "cells": [
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    "tags": [
+                      "∅",
+                      "a",
+                      "x"
+                    ],
+                    "focus": [],
+                    "marked": []
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "a",
+                    "cells": [
+                      "0",
+                      "1",
+                      "1"
+                    ],
+                    "focus": [],
+                    "marked": [
+                      2
+                    ]
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "b",
+                    "cells": [
+                      "0",
+                      "1",
+                      "1"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "清零，连续匹配断了",
+                "correct": false,
+                "why": "子序列允许跳过字符。末尾不同，前面已经配好的 a 仍然算数。",
+                "rows": [
+                  {
+                    "kind": "dp",
+                    "label": "∅",
+                    "cells": [
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    "tags": [
+                      "∅",
+                      "a",
+                      "x"
+                    ],
+                    "focus": [],
+                    "marked": []
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "a",
+                    "cells": [
+                      "0",
+                      "1",
+                      "1"
+                    ],
+                    "focus": [],
+                    "marked": []
+                  },
+                  {
+                    "kind": "dp",
+                    "label": "b",
+                    "cells": [
+                      "0",
+                      "1",
+                      "0"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": []
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "字符串 a",
+              "字符串 b"
+            ],
+            "hint": "各填 1～4 个小写英文字母。表头的 ∅ 表示还没读任何字母。",
+            "examples": [
+              [
+                "abc",
+                "ac"
+              ],
+              [
+                "ab",
+                "ba"
+              ],
+              [
+                "aaa",
+                "a"
+              ]
+            ],
+            "comparison": "若末尾不同就清零，算到 abc 和 ac 的最后只会记住连续的一段 c，漏掉可以跨过 b 接上的 a。"
+          },
+          "cost": "时间 O(mn)，空间 O(mn)。m、n 是两串长度，输入不变。这里保留完整表格便于观察。",
+          "summary": "我让每一格记录两个前缀最多能配几对。末尾一样就接在左上后面，否则任选一边跳过，保留更长的结果。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/longest-common-subsequence/solutions/696763/zui-chang-gong-gong-zi-xu-lie-by-leetcod-y7u0/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 1143 · 最长公共子序列",
+          "url": "https://leetcode.cn/problems/longest-common-subsequence/"
+        },
+        "canonicalKey": "lc-1143",
+        "aliases": [
+          "LCS",
+          "不要求连续的公共序列",
+          "Longest Common Subsequence",
+          "LC1143",
+          "力扣1143"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-160",
+        "topic": "算法刷题",
+        "title": "160. 相交链表",
+        "difficulty": "基础",
+        "prompt": "两条无环链表可能从某个节点开始共用后半段。返回第一个共用的节点对象，没有就返回 null。保持两条链表不变。",
+        "answer": [
+          "把两条路分成 A 独有的一段、B 独有的一段和共用的一段。起点到交点的路长不一样，直接齐步走就可能错过。",
+          "让 p 走完 A 再走 B，q 走完 B 再走 A。两人换路后，到交点前都走过两段独有部分和一段公共部分，长短差刚好抵消。",
+          "如果根本没有共用节点，走过的两条路加起来也一样长，两个指针会在空位相等。直接返回 p 就同时处理了两种结局。"
+        ],
+        "points": [
+          "只有走到 null 后才换头，尾节点也需要参与比较。",
+          "交点一旦相同，后面的 next 也是同一条。不要拿两个节点的 val 判断相交。"
+        ],
+        "code": "function getIntersectionNode(headA, headB) {\n  let p = headA, q = headB\n  while (p !== q) {\n    p = p ? p.next : headB\n    q = q ? q.next : headA\n  }\n  return p\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "两条路上都出现了 8，交点是哪个？",
+            "hint": "看两条箭头从哪一格开始共用后面的路。",
+            "rows": [
+              {
+                "kind": "join",
+                "label": "A",
+                "cells": [
+                  "4",
+                  "8"
+                ],
+                "focus": []
+              },
+              {
+                "kind": "join",
+                "label": "B",
+                "cells": [
+                  "8"
+                ],
+                "focus": []
+              },
+              {
+                "kind": "join",
+                "label": "共用",
+                "cells": [
+                  "5",
+                  "7"
+                ],
+                "focus": []
+              }
+            ],
+            "choices": [
+              {
+                "text": "交点是 5",
+                "correct": true,
+                "why": "两条箭头都指向同一个 5，后面也共用同一个 7。",
+                "rows": [
+                  {
+                    "kind": "join",
+                    "label": "A",
+                    "cells": [
+                      "4",
+                      "8"
+                    ],
+                    "focus": []
+                  },
+                  {
+                    "kind": "join",
+                    "label": "B",
+                    "cells": [
+                      "8"
+                    ],
+                    "focus": []
+                  },
+                  {
+                    "kind": "join",
+                    "label": "共用",
+                    "cells": [
+                      "5",
+                      "7"
+                    ],
+                    "focus": [
+                      0
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "交点是 8",
+                "correct": false,
+                "why": "图里有两个独立的 8。它们的下一站相同，自己仍是不同的节点。",
+                "rows": [
+                  {
+                    "kind": "join",
+                    "label": "A",
+                    "cells": [
+                      "4",
+                      "8"
+                    ],
+                    "focus": [
+                      1
+                    ]
+                  },
+                  {
+                    "kind": "join",
+                    "label": "B",
+                    "cells": [
+                      "8"
+                    ],
+                    "focus": [
+                      0
+                    ]
+                  },
+                  {
+                    "kind": "join",
+                    "label": "共用",
+                    "cells": [
+                      "5",
+                      "7"
+                    ],
+                    "focus": []
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "A 独有部分",
+              "B 独有部分",
+              "共用尾段"
+            ],
+            "hint": "每段用逗号隔开 1～99 的整数，可留空。每条完整链要有 1～5 个节点。共用尾段留空表示不相交。",
+            "examples": [
+              [
+                "4,8",
+                "8",
+                "5,7"
+              ],
+              [
+                "1,2",
+                "2",
+                ""
+              ],
+              [
+                "",
+                "9",
+                "3,6"
+              ]
+            ],
+            "comparison": "把 A 的节点放入集合再扫描 B 也可行，需要额外空间。只比较值的话，两条各自只有 2 的独立链表也会被误判。"
+          },
+          "cost": "时间 O(m+n)，空间 O(1)。两指针各走至多两条链，只读 next。",
+          "summary": "两个指针到空位就换到另一条链的开头。路长差被抵消，第一次相等时拿到交点，或者同时为空。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/intersection-of-two-linked-lists/solutions/811625/xiang-jiao-lian-biao-by-leetcode-solutio-a8jn/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 160 · 相交链表",
+          "url": "https://leetcode.cn/problems/intersection-of-two-linked-lists/"
+        },
+        "canonicalKey": "lc-160",
+        "aliases": [
+          "链表交点",
+          "双指针换头",
+          "Intersection of Two Linked Lists",
+          "LC160",
+          "力扣160"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-19",
+        "topic": "算法刷题",
+        "title": "19. 删除链表的倒数第 N 个结点",
+        "difficulty": "进阶",
+        "prompt": "给你一条非空链表和合法的 n。删去从尾部数第 n 个节点，返回删除后的头节点。最后一个算倒数第 1 个。",
+        "answer": [
+          "删节点时要改的是它前面那个人的 next。比如删掉 4，要让 3 直接指向 5。所以慢指针最后得站在 3 上。",
+          "先在头前面放一个临时节点 dummy，让慢指针从这里出发。快指针从真正的头开始，先走 n 步。两者之间刚好隔着 n 个节点。",
+          "两人再同步向右。快指针到空位时，慢指针后面刚好还剩 n 个节点。第一个就是目标，让慢指针跨过它即可。"
+        ],
+        "points": [
+          "删的是头节点时，dummy.next 会变成新的头。返回原 head 会把删掉的节点带回来。",
+          "这里快指针从 head 起步，停在 null。起点换成 dummy 就要调整步数。"
+        ],
+        "code": "function removeNthFromEnd(head, n) {\n  const dummy = { next: head }\n  let slow = dummy, fast = head\n  for (let i = 0; i < n; i++) {\n    fast = fast.next // 先走 n 步\n  }\n  while (fast) {\n    slow = slow.next\n    fast = fast.next\n  }\n  slow.next = slow.next.next\n  return dummy.next\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "要删倒数第 2 个，也就是 4。慢指针应该停在哪？",
+            "hint": "哪一个 next 必须改成指向 5？",
+            "rows": [
+              {
+                "label": "链表",
+                "cells": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "focus": [
+                  3
+                ],
+                "marked": [],
+                "linked": true
+              }
+            ],
+            "choices": [
+              {
+                "text": "停在 4",
+                "correct": false,
+                "why": "改 4 的 next 会改变它后面的连接，3 仍然指向 4。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ],
+                    "focus": [
+                      3
+                    ],
+                    "marked": [],
+                    "tags": [
+                      "",
+                      "",
+                      "",
+                      "慢",
+                      ""
+                    ],
+                    "linked": true
+                  }
+                ]
+              },
+              {
+                "text": "停在 3",
+                "correct": true,
+                "why": "让 3 的 next 指向 4 的下一站 5，走这条链就不会再碰到 4。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "5"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [],
+                    "tags": [
+                      "",
+                      "",
+                      "慢",
+                      ""
+                    ],
+                    "linked": true
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表",
+              "倒数第 n 个"
+            ],
+            "hint": "填 1～5 个 0 到 99 的整数，用逗号隔开。n 从 1 开始，不超过节点总数。",
+            "examples": [
+              [
+                "1,2,3,4,5",
+                "2"
+              ],
+              [
+                "1,2",
+                "2"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "comparison": "先数长度再找前驱也能做。固定间距能省去重新从头出发的那一趟。若 slow 停在目标本身，单链表没法退一步。"
+          },
+          "cost": "时间 O(L)，额外空间 O(1)。L 是链长。复用原来的节点，可能改动前驱的 next。",
+          "summary": "我在链表前放一个临时节点，让快慢指针中间隔着 n 个节点。快指针到空时，慢指针刚好能跳过目标。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/remove-nth-node-from-end-of-list/solutions/450350/shan-chu-lian-biao-de-dao-shu-di-nge-jie-dian-b-61/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 19 · 删除链表的倒数第 N 个结点",
+          "url": "https://leetcode.cn/problems/remove-nth-node-from-end-of-list/"
+        },
+        "canonicalKey": "lc-19",
+        "aliases": [
+          "删除倒数节点",
+          "双指针固定间距",
+          "Remove Nth Node From End of List",
+          "LC19",
+          "力扣19"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-82",
+        "topic": "算法刷题",
+        "title": "82. 删除排序链表中的重复元素 II",
+        "difficulty": "进阶",
+        "prompt": "给一条按从小到大排序的链表。只保留恰好出现一次的值，返回新表头。某个值出现多次时，这一整组都要删除。",
+        "answer": [
+          "排过序之后，相同的值一定挨在一起。只要看待检查的前两个节点，就知道第一组能不能留下。",
+          "让 pre 停在已保留部分的末尾。发现两个 2 连在一起，就先记下数字 2，再把 pre 后面所有等于 2 的节点逐个跳过。",
+          "删完一组，pre 先别动。新接上来的第一个值可能又重复。只有确认下一格是单独的，才把 pre 往前挪。"
+        ],
+        "points": [
+          "头部也可能整组被删，先放一个临时头 dummy，让删除头部和中间的写法一致。",
+          "剩下一个节点时，它已经没有同值邻居。前面的重复组已经删干净，可以直接留下。"
+        ],
+        "code": "function deleteDuplicates(head) {\n  const dummy = { next: head }\n  let pre = dummy\n  while (pre.next && pre.next.next) {\n    if (pre.next.val === pre.next.next.val) {\n      const bad = pre.next.val\n      while (pre.next && pre.next.val === bad) {\n        pre.next = pre.next.next\n      }\n    } else {\n      pre = pre.next\n    }\n  }\n  return dummy.next\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "删完两个 1，临时头后面接着 2、2、3。能把第一个 2 留下吗？",
+            "hint": "刚接回来的这一组检查过了吗？",
+            "rows": [
+              {
+                "label": "链表",
+                "cells": [
+                  "1",
+                  "1",
+                  "2",
+                  "2",
+                  "3"
+                ],
+                "focus": [
+                  0,
+                  1
+                ],
+                "marked": [],
+                "linked": true
+              }
+            ],
+            "choices": [
+              {
+                "text": "还要检查两个 2",
+                "correct": true,
+                "why": "这一组也重复。前驱留在原位，再删掉两个 2，最后只剩 3。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "3"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": [],
+                    "linked": true
+                  }
+                ]
+              },
+              {
+                "text": "可以，前一组已删完",
+                "correct": false,
+                "why": "如果此时把前驱移到第一个 2，下一轮就看不到完整的两个 2 了。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "2",
+                      "2",
+                      "3"
+                    ],
+                    "focus": [
+                      0,
+                      1
+                    ],
+                    "marked": [],
+                    "linked": true
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "升序链表"
+            ],
+            "hint": "最多 5 个 -9 到 99 的整数，按非递减顺序用逗号隔开。留空表示空链。",
+            "examples": [
+              [
+                "1,1,2,2,3"
+              ],
+              [
+                "1,2,2,2,4"
+              ],
+              [
+                "7,7"
+              ]
+            ],
+            "comparison": "常见的去重写法会把 1、1、2 变成 1、2。这道题连第一个 1 也要删，正确结果只有 2。"
+          },
+          "cost": "时间 O(n)，额外空间 O(1)。每个节点至多被确认或跳过一次，直接改动链表连接。",
+          "summary": "我只移动已经确认安全的前驱。相邻两个值重复就记住这个值，删掉整组，留下前驱继续检查。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/solutions/678122/shan-chu-pai-xu-lian-biao-zhong-de-zhong-oayn/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 82 · 删除排序链表中的重复元素 II",
+          "url": "https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/"
+        },
+        "canonicalKey": "lc-82",
+        "aliases": [
+          "去除整组重复值",
+          "只保留出现一次的节点",
+          "Remove Duplicates from Sorted List II",
+          "LC82",
+          "力扣82"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-93",
+        "topic": "算法刷题",
+        "title": "93. 复原 IP 地址",
+        "difficulty": "进阶",
+        "prompt": "在一串数字中插入三个点，列出所有合法的 IPv4 地址。数字不能重排或丢弃。每段必须是 0～255 的整数，不能有多余的前导零。",
+        "answer": [
+          "把问题想成填四个格子。每格从剩下的开头取 1、2 或 3 位。选一段就向后走，四格填满时必须刚好用完数字。",
+          "先数够不够分。还剩 k 格时，至少要有 k 位，最多能装 3k 位。少了会有空格，多了会有数字剩下，整条路可以提前停。",
+          "开头是 0 时，只能单独取 0。读到 256 后继续加数字只会更大。试完一个合法选择后，要拿掉刚放的那段，才能回到同一位置换一种切法。"
+        ],
+        "points": [
+          "把 01 转成数字会变成 1，丢掉前导零的线索。所以要在转换之前看原串。",
+          "每次递归只确定一段。返回后执行 pop，上一层挑好的段仍在，其他切法才不会串到一起。",
+          "快速对比不同切法时，连续点代码里的 ans.push，每次都能跳到下一个找到的地址。"
+        ],
+        "code": "function restoreIpAddresses(s) {\n  const ans = [], path = []\n  function cut(start) {\n    const slots = 4 - path.length\n    const left = s.length - start\n    if (left < slots || left > 3 * slots) return\n    if (slots === 0) {\n      ans.push(path.join('.'))\n      return\n    }\n    for (let len = 1; len <= 3 && len <= left; len++) {\n      if (len > 1 && s[start] === '0') break\n      const part = s.slice(start, start + len)\n      if (Number(part) > 255) break\n      path.push(part)\n      cut(start + len)\n      path.pop()\n    }\n  }\n  cut(0)\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "数字串 010010，第一段能直接取 01 吗？",
+            "hint": "分段之前和之后，原来的每个数字都得在。",
+            "rows": [
+              {
+                "label": "四段",
+                "cells": [
+                  "01",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "focus": [
+                  0
+                ],
+                "marked": []
+              }
+            ],
+            "choices": [
+              {
+                "text": "不能，只能取一个 0",
+                "correct": true,
+                "why": "0 本身合法，01 多了前导零。第一段取 0，后面可以切成 10、0、10。",
+                "rows": [
+                  {
+                    "label": "四段",
+                    "cells": [
+                      "0",
+                      "10",
+                      "0",
+                      "10"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": []
+                  }
+                ]
+              },
+              {
+                "text": "可以，01 的值也是 1",
+                "correct": false,
+                "why": "题目检查原来的写法。把 01 读成 1 相当于删掉了一个数字，不符合规则。",
+                "rows": [
+                  {
+                    "label": "四段",
+                    "cells": [
+                      "01",
+                      "·",
+                      "·",
+                      "·"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": []
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "数字串 s"
+            ],
+            "hint": "输入 1～20 位数字。少于 4 位或超过 12 位也可以试，看看为什么第一步就返回。",
+            "examples": [
+              [
+                "010010"
+              ],
+              [
+                "25525511135"
+              ],
+              [
+                "0000"
+              ]
+            ],
+            "comparison": "只检查每段是否小于 256 会误收 01。只检查段数又可能漏掉没用完的尾巴。两类条件都要满足。"
+          },
+          "cost": "每层最多试 3 种长度，深度最多 4，搜索规模有 O(3⁴) 的固定上界。除结果外，路径和调用栈占 O(4) 空间，原串不变。",
+          "summary": "我按顺序试四段。剩余长度不够分或装不下就退回，遇到前导零或超过 255 就停止加长。四段正好用完数字时保存。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/restore-ip-addresses/solutions/366426/fu-yuan-ipdi-zhi-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 93 · 复原 IP 地址",
+          "url": "https://leetcode.cn/problems/restore-ip-addresses/"
+        },
+        "canonicalKey": "lc-93",
+        "aliases": [
+          "IPv4 分段回溯",
+          "Restore IP Addresses",
+          "LC93",
+          "力扣93"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    }
+  ]
+}

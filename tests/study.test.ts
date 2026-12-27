@@ -100,6 +100,16 @@ describe('图解和 JS 代码联动', () => {
   const demos = questions.filter(q => q.lesson);
   const find = (id: string) => demos.find(q => q.id === id)!;
   const extra: Record<string, string[][]> = {
+    'lc-141': [['','-1'], ['9,9','-1'], ['9,9','0'], ['1,2,3,4,5','4']],
+    'lc-56': [['1,1'], ['3,3/1,3/0,0'], ['9,9/0,1/3,4/5,7']],
+    'lc-415': [['7','98'], ['99999','99999'], ['0','10']],
+    'lc-72': [['',''], ['','abc'], ['abba','baab'], ['a','b']],
+    'lc-42': [['0'], ['0,6,0,6,0,6,0'], ['3,0,1,2'], ['2,1,0']],
+    'lc-1143': [['abcd','dcba'], ['ab','cd'], ['ab','aa']],
+    'lc-160': [['1','1',''], ['','','2,3'], ['1,1,1,1','1','1'], ['2,2','','2']],
+    'lc-19': [['0,0','1'], ['0,1,2,3,4','5']],
+    'lc-82': [[''], ['-2,-2,1,1,3'], ['1,2,3'], ['0,0,0']],
+    'lc-93': [['0'], ['256256256256'], ['12345678901234567890'], ['11111111'], ['255255255255']],
     'lc-1': [['0,4,9', '4'], ['-9,-8', '-17'], ['1,1,2,3','5']],
     'lc-46': [['-9,0,99'], ['9,4']],
     'lc-121': [['0'], ['0,0,9,1'], ['1,2']],
@@ -146,6 +156,22 @@ describe('图解和 JS 代码联动', () => {
           }
           const root = tree(0);`;
         const calls: Record<string, string> = {
+          'lc-141': `const nodes = A.map(val => ({ val }))
+            nodes.forEach((node,i) => { node.next = nodes[i+1] ?? nodes[Number(b)] ?? null })
+            hasCycle(nodes[0] ?? null)`,
+          'lc-56': "JSON.stringify(merge(a.split('/').map(row => row.split(',').map(Number))))",
+          'lc-415': 'addStrings(a,b)',
+          'lc-72': 'minDistance(a,b)',
+          'lc-42': 'trap(A)',
+          'lc-1143': 'longestCommonSubsequence(a,b)',
+          'lc-160': `const cons = (xs, tail) => xs.reduceRight((next, val) => ({next, val}), tail)
+            const common = cons(c ? c.split(',').map(Number) : [], null)
+            const node = getIntersectionNode(cons(A, common), cons(B, common))
+            if (node !== common) throw new Error('返回值必须是共用节点本身或 null')
+            node?.val ?? null`,
+          'lc-19': links('removeNthFromEnd(list(A), Number(b))'),
+          'lc-82': links('deleteDuplicates(list(A))'),
+          'lc-93': 'JSON.stringify(restoreIpAddresses(a))',
           'lc-1': 'JSON.stringify(twoSum(A, Number(b)))',
           'lc-46': 'JSON.stringify(permute(A))',
           'lc-121': 'maxProfit(A)',
@@ -252,6 +278,55 @@ describe('图解和 JS 代码联动', () => {
     const versions = buildTrace(find('lc-165'), ['1.02', '1.2.1']).frames;
     expect(versions.at(-1)).toMatchObject({ first: 10, variables: { i: 2, x: 0, y: 1 } });
   });
+  it('判环先走再比，相交要共用对象，即使值一样也不合并', () => {
+    const single = buildTrace(find('lc-141'), ['2', '0']);
+    expect(single.frames[0].rows[0]).toMatchObject({ marked: [0], tags: ['慢快'] });
+    expect(single.frames.at(-1)?.title).toContain('追上');
+    expect(buildTrace(find('lc-141'), ['1,2,2', '-1']).result).toBe('false');
+    const cross = buildTrace(find('lc-160'), ['4,8', '8', '5,7']);
+    expect(cross.frames.at(-1)?.rows[2].tags).toEqual(['pq','']);
+    expect(buildTrace(find('lc-160'), ['8','8','']).result).toBe('null');
+  });
+
+  it('删除目标时前驱位置正确，连续重复组不会漏掉', () => {
+    const tail = buildTrace(find('lc-19'), ['1,2,3,4,5','2']);
+    expect(tail.frames.at(-3)?.rows[0].tags).toEqual(['','','','慢','删','']);
+    const dup = buildTrace(find('lc-82'), ['1,1,2,2,3']);
+    expect(dup.frames.filter(f => f.title.includes('跳过一个')).map(f => f.variables.pre)).toEqual(['虚','虚','虚','虚']);
+    expect(dup.result).toBe('3');
+  });
+
+  it('编辑距离取更小的代价，公共子序列保留较长的一边', () => {
+    const edit = buildTrace(find('lc-72'), ['ab','ac']);
+    expect(edit.frames.at(-2)?.rows[1].marked).toEqual([1]);
+    expect(edit.frames.at(-1)?.rows.map(r => r.cells.join(''))).toEqual(['012','101','211']);
+    expect(buildTrace(find('lc-72'), ['abc','']).result).toBe('3');
+    const sub = buildTrace(find('lc-1143'), ['abc','ac']);
+    expect(sub.frames.at(-2)?.rows[2].marked).toEqual([1]);
+    expect(sub.result).toBe('2');
+  });
+
+  it('区间相接不分开、嵌套不缩短，水量按低墙算，进位不漏', () => {
+    const ranges = buildTrace(find('lc-56'), ['4,9/1,5/2,3/0,1']);
+    expect(ranges.result).toBe('[[0,9]]');
+    expect(ranges.frames.at(-1)?.rows.at(-1)?.cells).toEqual(['0','9']);
+    expect(ranges.frames[0].rows[0].cells).toEqual(['4','9']);
+    const rain = buildTrace(find('lc-42'), ['4,2,0,3,2,5']);
+    expect(rain.frames.at(-1)?.rows[0].tags).toEqual(['0','2','4','1','2','0']);
+    expect(rain.result).toBe('9');
+    const sum = buildTrace(find('lc-415'), ['99','1']);
+    expect(sum.frames.some(f => f.variables.x === 0 && f.variables.y === 0 && f.variables.carry === 1)).toBe(true);
+    expect(sum.result).toBe('100');
+  });
+
+  it('每次放段后向下递归，撤销后还可以改走另一条路', () => {
+    const ip = buildTrace(find('lc-93'), ['010010']);
+    expect(JSON.parse(ip.result)).toEqual(['0.10.0.10', '0.100.1.0']);
+    expect(ip.frames.filter(f => f.title.includes('找到第')).map(f => f.rows[0].cells.join('.'))).toEqual(JSON.parse(ip.result));
+    expect(ip.frames.at(-1)?.rows[0].cells).toEqual(['·','·','·','·']);
+    expect(buildTrace(find('lc-93'), ['256256256256']).result).toBe('[]');
+  });
+
   it('先查再存、拍照再撤销，展示的历史状态不被后续改写', () => {
     const pair = buildTrace(find('lc-1'), ['3,2,4','6']);
     expect(pair.frames.find(f => f.title.includes('还没有'))?.rows[1].cells).toEqual(['·','·','·']);
@@ -312,6 +387,9 @@ describe('图解和 JS 代码联动', () => {
 
   it('拒绝无序数组、越界输入和失效的语句定位', () => {
     for (const [id, inputs] of Object.entries({
+      'lc-141': ['1','1'], 'lc-56': ['3,2/4,5'], 'lc-415': ['02','3'], 'lc-72': ['abcde','ab'],
+      'lc-42': ['1,-1,2'], 'lc-1143': ['','b'], 'lc-160': ['','1',''], 'lc-19': ['1,2','3'],
+      'lc-82': ['3,2,1'], 'lc-93': ['1.2.3.4'],
       'lc-1': ['3,2','6'], 'lc-46': ['1,1'], 'lc-121': ['2,-1'], 'lc-300': [''],
       'lc-92': ['1,2','2','1'], 'lc-103': ['1,#,2,3'], 'lc-236': ['1,2,3','1','4'],
       'lc-23': ['1,2/4,3'], 'lc-54': ['1,2/3'], 'lc-143': ['0,1'],

@@ -32,3 +32,5 @@
 - lesson.demo 保存输入字段 labels、限制说明 hint、示例 examples（每组与字段等长，第一组为默认输入）和解法对比 comparison。summary 为面试复述，cost 为复杂度与副作用。
 - src/domain/algorithmTrace.ts 注册推演，arrayWalks.ts 和 structureWalks.ts 分别维护数组与数据结构题，demoInputs.ts 约束演示输入。按 ID 和输入生成每步状态，通过 code 的语句定位高亮行。修改代码时同步检查演示，npm test 覆盖示例和分支。
 - rows 每行用 label 和字符串数组 cells 表示，预留位置用 ·。focus 和 marked 是从 0 开始的下标，分别突出当前操作、已确定的元素。tags 与各格一一对应，linked 为真时显示 next 箭头。kind 为 tree 时用一行最多 7 个完全二叉树槽位，· 表示空。kind 为 land 时每行表示网格的一行，0 是水，1 是陆地，✓ 是已标记的陆地。kind 为 matrix 时每行是数字矩阵的一行，最多 3 行 4 列，等宽，数值为 -9 到 99，0 仍是数字。界面只渲染数据，不执行题库脚本。
+- kind 为 interval 时，前几行各是一个闭区间的左右端点，最后一行依次列出合并后的端点对，· 表示尚无结果。
+- kind 为 dp 时每行对应一个前缀，第一行 tags 标出列头，marked 为依赖格，focus 为当前格。cycle 用 marked 的唯一位置表示尾部回接点，空数组表示无环。join 的三行依次为 A 独有、B 独有和共用的节点，· 代表空段。rain 的 cells 是柱高，tags 是每格水量或待计算的 ·，marked 表示左右边界。

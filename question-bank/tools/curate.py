@@ -49,12 +49,31 @@ def validate_lesson(q):
         require(part.get('rows'), f'{ident}: 图示缺失')
         rows = part['rows']
         kind = rows[0].get('kind')
-        require(kind in (None, 'land', 'tree', 'matrix') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
+        require(kind in (None, 'land', 'tree', 'matrix', 'dp', 'cycle', 'join', 'rain', 'interval') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
         for row in rows:
             cells = row.get('cells')
             require(row.get('label') and isinstance(cells, list) and cells and all(isinstance(c, str) and c for c in cells), f'{ident}: 图示内容无效')
             if kind == 'tree':
                 require(len(rows) == 1 and len(cells) <= 7 and all(i == 0 or v == '·' or cells[(i - 1) // 2] != '·' for i, v in enumerate(cells)), f'{ident}: 树形图无效')
+            if kind == 'interval':
+                result = row is rows[-1]
+                size_ok = len(cells) in (2, 4, 6, 8) if result else len(cells) == 2
+                endpoints = size_ok and all(re.fullmatch('[0-9]', v) for v in cells)
+                ordered = endpoints and all(l <= r for l, r in zip(cells[::2], cells[1::2]))
+                require(2 <= len(rows) <= 5 and (ordered or (result and cells == ['·'])), f'{ident}: 区间端点无效')
+            if kind == 'cycle':
+                require(len(rows) == 1 and len(cells) <= 5 and len(row.get('marked', [])) <= 1, f'{ident}: 环形链表无效')
+            if kind == 'join' and row is rows[-1]:
+                sizes = [len(r['cells']) if r['cells'] != ['·'] else 0 for r in rows]
+                require(len(rows) == 3 and all(1 <= n + sizes[2] <= 5 for n in sizes[:2]), f'{ident}: 相交链表无效')
+            if kind == 'rain':
+                tags = row.get('tags', [])
+                require(len(rows) == 1 and len(cells) <= 7 and len(tags) == len(cells) and
+                        all(v in set('0123456') for v in cells) and all(t in set('·0123456') for t in tags),
+                        f'{ident}: 柱高或水量无效')
+            if kind == 'dp':
+                require(len(rows) <= 5 and len(cells) == len(rows[0]['cells']) <= 5 and
+                        len(rows[0].get('tags', [])) == len(cells), f'{ident}: 前缀表无效')
             if kind == 'matrix':
                 require(len(rows) <= 3 and len(cells) == len(rows[0]['cells']) <= 4 and
                         all(re.fullmatch(r'-?[0-9]{1,2}', c) and -9 <= int(c) <= 99 for c in cells),

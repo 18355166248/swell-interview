@@ -14,6 +14,42 @@ export function chainGroups(text: string) {
 }
 
 export function checkNewExample(id: string, [a, b, c]: string[]): string | null {
+  if (id === 'lc-72' || id === 'lc-1143') {
+    if (![a, b].every(s => /^[a-z]{0,4}$/.test(s))) return '每串最多 4 个小写英文字母。';
+    return id === 'lc-1143' && (!a || !b) ? '两串都需要至少一个字母。' : null;
+  }
+  if (id === 'lc-415') {
+    return [a, b].every(s => /^(0|[1-9][0-9]{0,4})$/.test(s)) ? null : '每串填 1～5 位数字，除 0 本身外不能以 0 开头。';
+  }
+  if (id === 'lc-93') return /^[0-9]{1,20}$/.test(a) ? null : '填入 1～20 位数字，不用加点。';
+  if (id === 'lc-42') {
+    const heights = a.split(/[,，]/);
+    return heights.length <= 7 && heights.every(h => /^[0-6]$/.test(h.trim())) ? null : '请用逗号隔开 1～7 个 0 到 6 的整数。';
+  }
+  if (id === 'lc-56') {
+    const pairs = a.split('/').map(s => s.split(/[,，]/));
+    if (pairs.length > 4 || !pairs.every(pair => pair.length === 2 && pair.every(v => /^[0-9]$/.test(v.trim())))) {
+      return '最多 4 段，每段填两个 0～9 的端点。用 / 分隔，例如 1,4/4,6。';
+    }
+    return pairs.some(([l, r]) => Number(l) > Number(r)) ? '每段的起点不能大于终点。' : null;
+  }
+  if (id === 'lc-160') {
+    if (![a, b, c].every(s => !s.trim() || s.split(/[,，]/).every(x => integer(x) && Number(x) > 0))) return '每段用逗号隔开 1～99 的整数，空段留空。';
+    const tail = numbers(c).length;
+    return [a, b].every(s => numbers(s).length + tail >= 1 && numbers(s).length + tail <= 5)
+      ? null : '加上共用尾段后，每条链都要有 1～5 个节点。';
+  }
+  if (id === 'lc-141' || id === 'lc-19' || id === 'lc-82') {
+    if (a.trim() && !a.split(/[,，]/).every(integer)) return '请用逗号隔开 -9 到 99 的整数。';
+    const xs = numbers(a);
+    if (xs.length > 5) return '最多演示 5 个节点。';
+    if (id === 'lc-141') return /^(?:-1|[0-4])$/.test(b) && Number(b) < xs.length ? null : 'pos 请填现有节点的下标，或填 -1 表示无环。';
+    if (id === 'lc-19') {
+      if (!xs.length || xs.some(v => v < 0)) return '请填 1～5 个 0 到 99 的整数。';
+      return /^[1-5]$/.test(b) && Number(b) <= xs.length ? null : 'n 必须在 1 和链长之间。';
+    }
+    return xs.some((v, i) => i > 0 && xs[i - 1] > v) ? '请把节点按从小到大排列。' : null;
+  }
   if (id === 'lc-146') {
     if (!/^[1-4]$/.test(a)) return '容量请填 1 到 4。';
     const ops = b.trim().split(/\s+/);
