@@ -26,6 +26,7 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 
 - 工程名称为 swell-interview，项目目录为 /Users/xmly/Swell/code/swell-interview。
 
+- 刷题界面参考用户指定的 [Nero 组件演示](https://x.com/neropursue/status/2136770507726872718)。按键微凸、轨道微凹，主操作和当前步骤用主题色关联，保留正文和代码的清晰对比。
 - 算法刷题用通俗中文讲清为什么要这样写。先让读者猜关键一步，给出反例和可前后切换的图解，每步对应实际 JavaScript 代码。参考力扣题解独立讲解，图、当前变量和高亮代码行同步变化，说明关键操作的原因。
 
 ## 题库维护

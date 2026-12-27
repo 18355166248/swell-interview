@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Anchor, Button, Group, Stack, Tabs, Text, Title } from '@mantine/core';
-import { IconArrowRight, IconBulb, IconCheck, IconExternalLink, IconX } from '@tabler/icons-react';
+import { IconArrowRight, IconBulb, IconCheck, IconCircle, IconCode, IconSchema, IconExternalLink, IconX } from '@tabler/icons-react';
 import type { AlgorithmLesson, Question } from '../domain/model';
 import { Diagram } from './Diagram';
 import { AlgorithmPlayer } from './AlgorithmPlayer';
@@ -43,9 +43,9 @@ export function AlgorithmGuide({ question, lesson, review, children }: Props) {
       <Tabs value={view} onChange={showPanel}>
         <Group ref={header} justify="space-between" gap={4} className="algo-head">
           <Tabs.List aria-label="题解方式">
-            <Tabs.Tab value="try">先想一想</Tabs.Tab>
-            <Tabs.Tab value="steps">分步图解</Tabs.Tab>
-            <Tabs.Tab value="code">JS 题解</Tabs.Tab>
+            <Tabs.Tab value="try" leftSection={<IconBulb size={16} />}>先想一想</Tabs.Tab>
+            <Tabs.Tab value="steps" leftSection={<IconSchema size={16} />}>分步图解</Tabs.Tab>
+            <Tabs.Tab value="code" leftSection={<IconCode size={16} />}>JS 题解</Tabs.Tab>
           </Tabs.List>
           <Anchor href={question.origin.url} target="_blank" rel="noreferrer" size="xs" className="algo-link">
             去力扣<IconExternalLink size={14} />
@@ -58,12 +58,12 @@ export function AlgorithmGuide({ question, lesson, review, children }: Props) {
             <div className="algo-options">
               {quiz.choices.map((choice, i) => {
                 const active = i === choiceIndex;
-                const Icon = choice.correct ? IconCheck : IconX;
+                const Icon = active ? (choice.correct ? IconCheck : IconX) : IconCircle;
                 return (
                   <Button
                     key={choice.text} variant="default" aria-pressed={active}
                     data-result={active ? (choice.correct ? 'right' : 'wrong') : undefined}
-                    leftSection={active ? <Icon size={16} /> : undefined}
+                    leftSection={<Icon size={17} stroke={active ? 2 : 1.6} />}
                     onClick={() => { setChoiceIndex(active ? undefined : i); setHint(false); }}
                   >
                     {choice.text}
@@ -80,7 +80,7 @@ export function AlgorithmGuide({ question, lesson, review, children }: Props) {
                 aria-expanded={hint} aria-controls={hint ? hintId : undefined} onClick={() => setHint(!hint)}>
                 {hint ? '收起提示' : '看提示'}
               </Button>
-              <Button variant="light" size="compact-sm" rightSection={<IconArrowRight size={15} />}
+              <Button variant="filled" size="compact-sm" rightSection={<IconArrowRight size={15} />}
                 onClick={() => showPanel('steps')}>
                 看图解和代码
               </Button>

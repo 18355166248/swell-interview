@@ -5,22 +5,39 @@ body { margin: 0; }
    统一色板、圆角与字阶，避免逐处调参导致界面“拼凑感”。
    所有前景色都按 WCAG AA（≥4.5:1）挑过，浅色/深色两套同时成立。 */
 :root {
-  --canvas: light-dark(#f7f8fb, #15161b);
-  --surface: light-dark(#ffffff, #1f2028);
-  --surface-sunken: light-dark(#f8f9fc, #20222b);
-  --line: light-dark(#e6e9f0, #2e303a);
-  --line-strong: light-dark(#d8dce6, #3b3e49);
-  --ink-1: light-dark(#101828, #eef0f5);
-  --ink-2: light-dark(#374151, #c9cedb);
-  --ink-3: light-dark(#667085, #98a0b3);
-  --hover: light-dark(#f4f6fa, #262832);
-  --lesson-ink: light-dark(color-mix(in srgb, var(--mantine-primary-color-filled) 69%, black), color-mix(in srgb, var(--mantine-primary-color-filled) 44%, white));
-  --lesson-tint: color-mix(in srgb, var(--mantine-primary-color-filled) 10%, var(--surface));
-  --lesson-wrong: light-dark(#9d3b20, #ffb29b);
-  --lesson-right: light-dark(#10664e, #88e1c1);
+  --canvas: light-dark(#f6f7f9, #14161a);
+  --surface: light-dark(#fff, #202329);
+  --surface-sunken: light-dark(#f4f5f7, #191c21);
+  --key: light-dark(#fdfdfe, #30343c);
+  --rim: light-dark(#fff, #ffffff24);
+  --edge: light-dark(#1821391a, #0005);
+  --shade: light-dark(#1821390d, #0003);
+  --line: light-dark(#e6e8ec, #32353c);
+  --line-strong: light-dark(#d0d4dc, #484e59);
+  --ink-1: light-dark(#171a21, #f4f5f7);
+  --ink-2: light-dark(#393e48, #d1d6df);
+  --ink-3: light-dark(#5e6572, #a4acba);
+  --hover: light-dark(#edeff3, #2a2e36);
+  --accent: var(--mantine-primary-color-6);
+  --action: color-mix(in srgb, var(--mantine-primary-color-8) 66%, #166cf4);
+  --danger: #ab3b28;
+  --code-keyword: light-dark(#b32b3f, var(--mantine-color-red-3));
+  --code-builtin: light-dark(#9a4500, var(--mantine-color-blue-2));
+  --lesson-ink: light-dark(color-mix(in srgb, var(--accent) 68%, black), color-mix(in srgb, var(--accent) 43%, white));
+  --lesson-tint: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --lesson-wrong: light-dark(#a23923, #ffb49e);
+  --lesson-right: light-dark(#086649, #7de0b8);
   --radius-card: 12px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-raised: 0 2px 12px rgba(76, 110, 245, 0.08);
+  --shadow-card: 0 1px 2px var(--shade), 0 4px 10px -4px var(--shade);
+  --shadow-raised: 0 2px 4px -1px var(--shade), 0 10px 28px -8px var(--edge);
+  /* 同一束顶光。底边给按键厚度，凹槽只留浅内影。 */
+  --shadow-key: inset 0 1px 0 var(--rim), inset 0 -2px 3px var(--shade),
+    0 1px 2px var(--edge), 0 3px 6px -2px var(--edge);
+  --shadow-well: inset 0 1px 3px var(--shade), 0 1px 0 var(--rim);
+  --shadow-action: inset 0 1px 0 #ffffff63, inset 0 6px 9px -7px #fff9, inset 0 -3px 4px #00194c21,
+    0 1px 2px var(--edge), 0 4px 9px -3px color-mix(in srgb, var(--action) 44%, transparent);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
 }
 
 body { background: var(--canvas); color: var(--ink-2); }
@@ -32,50 +49,72 @@ body { background: var(--canvas); color: var(--ink-2); }
 :root:root {
   --mantine-primary-color-light: color-mix(in srgb, var(--mantine-primary-color-filled) 10%, var(--mantine-color-body));
   --mantine-primary-color-light-hover: color-mix(in srgb, var(--mantine-primary-color-filled) 16%, var(--mantine-color-body));
-  /* 浅底上的文字用深一档主题色，保证 ≥4.5:1 的对比度（7 档在淡化底上只有 4.39）。 */
-  --mantine-primary-color-light-color: var(--mantine-primary-color-8);
+  --mantine-primary-color-light-color: var(--lesson-ink);
+  --mantine-color-dimmed: var(--ink-3);
 }
 
-/* 主色系浅底（侧栏选中项、底部 tab、浅色按钮）统一由主题色淡化生成：
-   Mantine 自带的 indigo-1 偏重，且换主题色时不会跟着走。
-   文字用同色系加深/提亮，浅色 4.7~5.5:1、深色 7:1 以上。 */
-.primary-nav[data-active],
-.mobile-tab[data-variant='light'],
-.answer-actions .mantine-Button-root[data-variant='light'],
-.page-head .mantine-Button-root[data-variant='light'],
-.empty-state .mantine-Button-root[data-variant='light'],
-.review-page .mantine-Button-root[data-variant='light'] {
-  background: color-mix(in srgb, var(--mantine-primary-color-filled) 12%, var(--mantine-color-body));
-  color: light-dark(
-    color-mix(in srgb, var(--mantine-primary-color-filled) 78%, black),
-    color-mix(in srgb, var(--mantine-primary-color-filled) 50%, white)
-  );
+.mantine-Button-root {
+  min-height: 34px;
+  border-radius: 11px;
+  transition: background-color 150ms, color 150ms, box-shadow 150ms, transform 150ms;
 }
-.primary-nav[data-active]:hover,
-.mobile-tab[data-variant='light']:hover {
-  background: color-mix(in srgb, var(--mantine-primary-color-filled) 18%, var(--mantine-color-body));
+.mantine-Button-root[data-variant='default']:not(:disabled) {
+  color: var(--ink-1); background: var(--key); border-color: var(--edge); box-shadow: var(--shadow-key);
 }
+.mantine-Button-root[data-variant='filled']:not(:disabled) {
+  color: white; background: var(--action); border-color: var(--edge);
+  text-shadow: 0 1px 2px #00135030; box-shadow: var(--shadow-action);
+}
+.mantine-Button-root[data-variant='light']:not(:disabled) {
+  color: var(--lesson-ink); background: var(--lesson-tint);
+}
+.mantine-Button-root:disabled {
+  background: var(--surface-sunken); border-color: var(--line); color: var(--ink-3); opacity: 0.72;
+}
+@media (hover: hover) {
+  .mantine-Button-root:is([data-variant='default'], [data-variant='filled']):not(:disabled):hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--edge));
+  }
+  .mantine-Button-root[data-variant='light']:not(:disabled):hover { background: var(--mantine-primary-color-light-hover); }
+}
+.mantine-Button-root:is([data-variant='default'], [data-variant='filled']):not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+  box-shadow: inset 0 2px 5px var(--edge); transition-duration: 70ms;
+}
+.mantine-Input-input {
+  border-radius: 10px; border-color: var(--line);
+  color: var(--ink-1); background: var(--surface-sunken); box-shadow: var(--shadow-well);
+}
+.mantine-Input-input:focus { border-color: var(--accent); box-shadow: var(--ring); background: var(--surface); }
 
 /* ---------- 侧边栏 ---------- */
-.sidebar { background: light-dark(#fbfcfe, #191a20); border-right: 1px solid var(--line); }
-.brand { padding: 18px 8px 14px; }
-.brand h4 { font-size: 17px; letter-spacing: -0.2px; }
-.search-trigger { width: 100%; height: 36px; font-size: 13.5px; font-weight: 400; color: var(--ink-3); border-color: var(--line); background: var(--surface); transition: border-color 0.16s, background-color 0.16s; }
-.search-trigger:hover { border-color: var(--line-strong); background: var(--hover); }
-.primary-nav { min-height: 38px; padding-inline: 12px; border-radius: 9px; margin-bottom: 2px; color: var(--ink-2); transition: background-color 0.16s, color 0.16s; }
-.primary-nav .mantine-NavLink-label { font-size: 14.5px; font-weight: 500; }
-.primary-nav:hover { background: var(--hover); }
-.nav-group { padding-inline: 8px; margin-bottom: 6px; }
-.nav-group .mantine-Text-root { font-size: 11.5px; letter-spacing: 0.04em; color: var(--ink-3); }
-.topic-nav { position: relative; padding: 6px 8px 6px 30px; border-radius: 8px; min-height: 32px; color: var(--ink-2); transition: background-color 0.16s, color 0.16s; }
-.topic-nav .mantine-NavLink-label { font-size: 13.5px; }
-.topic-nav:hover { background: var(--hover); }
-/* 专题项左侧的细引导线，让分组层次不靠加粗字号也能读出来 */
-.topic-nav::before { content: ''; position: absolute; left: 16px; top: 50%; width: 1px; height: 12px; transform: translateY(-50%); background: var(--line-strong); }
+.sidebar { background: var(--surface-sunken); border-right: 1px solid var(--line); }
+.brand { padding: 12px 10px 20px; }
+.brand-icon { border-radius: 26%; box-shadow: var(--shadow-card); }
+.brand h4 { font-size: 18px; letter-spacing: -0.25px; }
+.search-trigger { width: 100%; height: 38px; font-size: 14px; font-weight: 400; }
+.search-trigger .mantine-Button-label { flex: 1; color: var(--ink-3); }
+.search-trigger kbd { font: 12px var(--mantine-font-family); color: var(--ink-3); }
+.primary-nav, .topic-nav {
+  min-height: 38px; padding: 7px 12px; border-radius: 10px;
+  color: var(--ink-2); transition: background-color 150ms, color 150ms;
+}
+.primary-nav .mantine-NavLink-label { font-size: 14px; font-weight: 500; }
+.topic-nav .mantine-NavLink-label { font-size: 14px; }
+.primary-nav:hover, .topic-nav:hover { background: var(--hover); }
+.primary-nav[data-active], .primary-nav[data-active]:hover {
+  color: var(--lesson-ink); background: var(--key); box-shadow: var(--shadow-key);
+}
+.nav-group { padding-inline: 12px; margin-bottom: 5px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.topic-nav[data-active], .topic-nav[data-active]:hover {
+  color: var(--lesson-ink); background: var(--lesson-tint); box-shadow: inset 2px 0 var(--accent);
+}
+.topic-nav[data-active] .mantine-NavLink-label { font-weight: 600; }
 
 /* ---------- 页面骨架 ---------- */
-.page-content { max-width: 880px; margin: 0 auto; padding: 26px 32px 56px; }
-.page-title { font-size: 19px; line-height: 1.3; }
+.page-content { max-width: 968px; margin: 0 auto; padding: 20px 32px 56px; }
+.page-title { font-size: 21px; line-height: 1.3; }
 .page-count { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- 状态筛选：无框下划线 tab ----------
@@ -84,11 +123,12 @@ body { background: var(--canvas); color: var(--ink-2); }
    只用颜色 + 2px 下划线表示选中，页面顶部因此更干净。 */
 .status-filter { width: auto; padding: 0; border: 0; border-radius: 0; background: transparent; }
 /* 原生指示块是实心色块，这里不用它，改由激活标签的下划线表达 */
-.status-filter .mantine-SegmentedControl-indicator { display: none; }
+.status-filter .mantine-SegmentedControl-indicator,
+.status-filter .mantine-SegmentedControl-control::before { display: none; }
 .status-filter .mantine-SegmentedControl-label {
   flex: 0 0 auto;
   position: relative;
-  padding: 6px 10px;
+  min-height: 34px; padding: 7px 10px;
   border-radius: 6px;
   font-size: 12.5px;
   font-weight: 500;
@@ -118,21 +158,27 @@ body { background: var(--canvas); color: var(--ink-2); }
   transition: border-color 0.16s, box-shadow 0.16s;
 }
 .question-accordion .mantine-Accordion-item + .mantine-Accordion-item { margin-top: 8px; }
-.question-accordion .mantine-Accordion-control { min-height: 50px; padding: 13px 14px; color: var(--ink-1); }
-.question-accordion .mantine-Accordion-control:hover { background: var(--hover); }
-/* 激活态用左侧主色细条 + 极浅底纹，替代整块主色填充，避免一屏出现大色块 */
-.question-accordion > .mantine-Accordion-item[data-active] {
-  border-color: light-dark(#c7d2fe, #3b4270);
-  box-shadow: inset 3px 0 0 0 var(--mantine-primary-color-6), var(--shadow-raised);
+.question-accordion > .mantine-Accordion-item > .mantine-Accordion-control {
+  min-height: 54px; padding: 10px 22px; color: var(--ink-1);
 }
-.question-accordion > .mantine-Accordion-item[data-active] > .mantine-Accordion-control { background: light-dark(#f7f9ff, #232636); }
-.question-accordion > .mantine-Accordion-item[data-active] > .mantine-Accordion-control:hover { background: light-dark(#f1f5ff, #262a3c); }
+.question-accordion .mantine-Accordion-label { padding: 0; }
+.question-accordion .mantine-Accordion-control:hover { background: var(--hover); }
+/* 标题和正文对齐，只在题头标记选中，避免长色线干扰图解和代码。 */
+.question-accordion > .mantine-Accordion-item[data-active] { box-shadow: var(--shadow-raised); }
+.question-accordion > .mantine-Accordion-item[data-active] > .mantine-Accordion-control {
+  box-shadow: inset 3px 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 3%, var(--surface));
+  border-bottom: 1px solid var(--line); min-height: 58px;
+}
+.question-accordion > .mantine-Accordion-item[data-active] > .mantine-Accordion-control:hover { background: var(--lesson-tint); }
 .question-accordion .mantine-Accordion-chevron { color: var(--ink-3); }
-.question-accordion .mantine-Accordion-panel { padding-top: 2px; }
-.question-accordion .mantine-Accordion-content { padding: 2px 18px 16px; }
-.question-title { font-size: 15px; font-weight: 500; line-height: 1.55; color: var(--ink-1); }
-.question-accordion > .mantine-Accordion-item[data-active] .question-title { color: light-dark(var(--mantine-primary-color-8), #a5b4fc); }
-.question-badge { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; }
+.question-accordion > .mantine-Accordion-item > .mantine-Accordion-control .mantine-Accordion-chevron { margin-inline-start: 14px; }
+.question-accordion .mantine-Accordion-content { padding: 12px 22px 16px; }
+.question-title { font-size: 16px; line-height: 1.5; color: var(--ink-1); text-wrap: pretty; }
+.question-number { font-family: var(--mono); font-size: 0.95em; color: var(--ink-3); }
+.question-accordion > .mantine-Accordion-item[data-active] .question-title { font-size: 19px; font-weight: 650; }
+.question-accordion > .mantine-Accordion-item[data-active] .question-number { color: var(--lesson-ink); }
+.question-badge { font-size: 12px; font-weight: 500; letter-spacing: 0.01em; }
 
 /* ---------- 答案正文 ---------- */
 .answer-text { font-size: var(--reading-size, 16px); line-height: 1.85; color: var(--ink-2); text-wrap: pretty; }
@@ -144,7 +190,8 @@ body { background: var(--canvas); color: var(--ink-2); }
 .code-block .mantine-CodeHighlight-code { padding: 14px 16px; font-size: 13.5px; line-height: 1.8; overflow-x: auto; }
 .code-block .mantine-CodeHighlight-control { min-width: 32px; min-height: 32px; }
 .code-block .hljs { background: transparent; color: inherit; }
-[data-mantine-color-scheme='dark'] .code-block .hljs-keyword { color: var(--mantine-color-red-3); }
+.code-block .hljs-keyword { color: var(--code-keyword); }
+.code-block .hljs-built_in { color: var(--code-builtin); }
 [data-mantine-color-scheme='dark'] .code-block .hljs-title { color: var(--mantine-color-violet-3); }
 [data-mantine-color-scheme='dark'] .code-block .hljs-number { color: var(--mantine-color-blue-3); }
 [data-mantine-color-scheme='dark'] .code-block .hljs-string { color: var(--mantine-color-teal-3); }
@@ -153,25 +200,25 @@ body { background: var(--canvas); color: var(--ink-2); }
    选择器比 .question-accordion 那条多一级，避免被题目行高度规则覆盖；
    Mantine 给折叠标题加了 12px 上下内边距，这里一并收紧。 */
 .answer .answer-extras { margin-top: 2px; border-top: 1px solid var(--line); }
-.answer .answer-extras .mantine-Accordion-item { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.answer .answer-extras .mantine-Accordion-item { box-shadow: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.answer .answer-extras .mantine-Accordion-item + .mantine-Accordion-item { margin: 0; }
 .answer .answer-extras .mantine-Accordion-item:last-child { border-bottom: 0; }
 .answer .answer-extras .mantine-Accordion-control { min-height: 32px; padding: 2px 2px; }
 .answer .answer-extras .mantine-Accordion-control:hover { background: transparent; }
-.answer .answer-extras .mantine-Accordion-control:hover .mantine-Accordion-label { color: var(--mantine-primary-color-8); }
+.answer .answer-extras .mantine-Accordion-control:hover .mantine-Accordion-label { color: var(--lesson-ink); }
 .answer .answer-extras .mantine-Accordion-label { padding-block: 2px; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
 .answer .answer-extras .mantine-Accordion-content { padding: 4px 2px 10px; }
 
 /* 收藏与自评合并为一行操作，用上边框和正文分开 */
 .answer-actions { margin-top: 2px; padding-top: 12px; border-top: 1px solid var(--line); }
-.answer-actions .mantine-Button-root { min-height: 32px; font-size: 13px; border-radius: 8px; }
+.answer-actions .mantine-Button-root { font-size: 13px; padding-inline: 10px; }
 
 /* ---------- 空状态 ---------- */
 .empty-state { padding: 56px 16px; }
 .empty-state .mantine-ThemeIcon-root { background: var(--surface-sunken); border: 1px solid var(--line); color: var(--ink-3); }
 
 /* ---------- 上一题 / 下一题 ---------- */
-.question-pager .mantine-Button-root { min-height: 32px; font-size: 12.5px; border-radius: 8px; }
-.question-pager .mantine-Text-root { font-variant-numeric: tabular-nums; }
+.question-pager .mantine-Text-root { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 13px; }
 
 /* ---------- 复习 ---------- */
 .review-page { min-height: calc(100dvh - 72px); }
@@ -182,8 +229,14 @@ body { background: var(--canvas); color: var(--ink-2); }
 .settings-row { min-height: 56px; padding-block: 12px; border-bottom: 1px solid var(--line); }
 .settings-row:last-of-type { border-bottom: 0; }
 .settings-row .mantine-Text-root { font-size: 14px; font-weight: 500; color: var(--ink-1); }
-.settings-row .mantine-SegmentedControl-label { font-size: 12.5px; }
-.settings-note { padding-top: 16px; }
+.settings-list { padding: 6px 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.settings-row .mantine-SegmentedControl-root { background: var(--surface-sunken); border-radius: 11px; box-shadow: var(--shadow-well); }
+.settings-row .mantine-SegmentedControl-indicator { background: var(--key); border-radius: 8px; box-shadow: var(--shadow-key); }
+.settings-row .mantine-SegmentedControl-label { font-size: 13px; color: var(--ink-2); min-height: 34px; padding-block: 7px; }
+.settings-row .mantine-SegmentedControl-label[data-active] { color: var(--lesson-ink); }
+.settings-row .mantine-SegmentedControl-control::before { display: none; }
+.settings-row .mantine-Input-input { min-height: 34px; }
+.settings-note { padding-block: 16px; }
 
 /* ---------- 安全区适配 ----------
    WKWebView 在 viewport-fit=cover 下会铺满整屏，env() 才是真实安全区。
@@ -197,7 +250,9 @@ body { background: var(--canvas); color: var(--ink-2); }
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
-.mobile-header .mantine-ActionIcon-root { color: var(--ink-3); }
+.mobile-header .brand-icon { width: 26px; height: 26px; }
+.mobile-header .mantine-ActionIcon-root { color: var(--ink-2); border-radius: 10px; }
+.mobile-header .mantine-ActionIcon-root:hover { background: var(--hover); }
 .mobile-tabs {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
   padding: 6px 8px max(6px, env(safe-area-inset-bottom));
@@ -208,15 +263,23 @@ body { background: var(--canvas); color: var(--ink-2); }
 .mobile-tab .mantine-Text-root { font-size: 11px; letter-spacing: 0.01em; }
 
 @media (max-width: 47.99em) {
-  .page-content { padding: 14px 14px calc(76px + env(safe-area-inset-bottom)); }
+  .page-content { padding: 5px 14px calc(76px + env(safe-area-inset-bottom)); }
   .page-title { font-size: 18px; }
+  /* 手机顶栏已有专题名，筛选行只放数量与状态。 */
+  .library-page { gap: 6px; }
+  .library-page .page-head .page-title {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .page-head { gap: 4px; padding-inline: 3px; }
   .status-filter { width: auto; }
   /* 手机上标签等宽铺开，下划线随内容走，不再挤成 2px 内边距 */
   .status-filter .mantine-SegmentedControl-label { flex: 1 1 auto; padding: 7px 8px; font-size: 12.5px; }
-  .question-accordion .mantine-Accordion-control { min-height: 52px; padding: 12px 12px; }
-  .question-accordion .mantine-Accordion-content { padding: 2px 14px 16px; }
-  .question-title { font-size: 14.5px; }
-  .answer-actions .mantine-Button-root { min-height: 34px; }
+  .question-accordion > .mantine-Accordion-item > .mantine-Accordion-control { min-height: 48px; padding: 10px 14px; }
+  .question-accordion > .mantine-Accordion-item[data-active] > .mantine-Accordion-control { min-height: 50px; }
+  .question-accordion > .mantine-Accordion-item[data-active] .question-title { font-size: 17px; }
+  .question-accordion .mantine-Accordion-content { padding: 10px 14px 14px; }
+  .question-title { font-size: 15px; }
+  .answer-actions .mantine-Button-root { padding-inline: 6px; }
   .review-question { font-size: 19px; }
   .review-page { min-height: calc(100dvh - 150px); }
   .recall-space { min-height: 160px; }
@@ -231,7 +294,6 @@ body { background: var(--canvas); color: var(--ink-2); }
   .favorites-filters .mantine-Input-input { min-height: 34px; }
   .code-block .mantine-CodeHighlight-control { min-width: 34px; min-height: 34px; }
   .mantine-NativeSelect-input { min-height: 34px; }
-  .question-pager .mantine-Button-root { min-height: 34px; }
 }
 
 /* ---------- 触控适配 ----------
@@ -271,20 +333,33 @@ body { background: var(--canvas); color: var(--ink-2); }
 
 /* 连续刷题工具栏固定在可触达的位置，列表预留同等空间；抽屉层级仍高于工具栏。 */
 :root { --study-toolbar-bottom: 16px; }
-.library-page { padding-bottom: 66px; }
+/* 题库独立滚动。翻题栏占自己的空间，长题末尾的收藏和自评始终能完整露出。 */
+.mantine-AppShell-main:has(.question-pager) {
+  min-height: 0; height: calc(100dvh - var(--study-toolbar-bottom) - 64px);
+  overflow-y: auto; scrollbar-width: thin;
+}
+.page-content:has(.question-pager) { padding-bottom: 14px; }
 .study-toolbar {
   position: fixed; z-index: 95;
   left: calc(252px + (100% - 252px) / 2);
   transform: translateX(-50%);
   bottom: var(--study-toolbar-bottom);
-  width: min(816px, calc(100% - 316px));
+  width: min(904px, calc(100% - 316px));
   padding: 10px 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-raised);
 }
+.study-toolbar.question-pager {
+  width: min(304px, calc(100% - 20px)); padding: 7px; gap: 6px; border-radius: 17px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border-color: var(--edge); backdrop-filter: blur(18px);
+  box-shadow: 0 3px 8px -3px var(--edge), 0 12px 26px -7px var(--edge), inset 0 1px var(--rim);
+}
 .study-toolbar .mantine-Button-root { min-height: 36px; }
+.question-pager .mantine-Button-root { padding-inline: 12px; font-size: 13px; border-radius: 11px; }
+.question-pager .mantine-Button-root:disabled { background: transparent; border-color: transparent; }
 .review-page { padding-bottom: 112px; }
 .review-toolbar .answer-actions { border: 0; margin: 0; padding: 0; }
 .question-accordion > .mantine-Accordion-item > .mantine-Accordion-control,
@@ -294,7 +369,11 @@ body { background: var(--canvas); color: var(--ink-2); }
 .answer .answer-extras .mantine-Accordion-control { min-height: 34px; }
 .mantine-Notifications-root[data-position^='bottom'] { bottom: 138px !important; }
 @media (max-width: 47.99em) {
-  :root { --study-toolbar-bottom: calc(64px + max(6px, env(safe-area-inset-bottom))); }
+  :root {
+    /* 底栏由 50px 按钮、1px 分隔线和上下安全留白组成，翻题栏与其再隔 7px。 */
+    --mobile-tabs-height: calc(57px + max(6px, env(safe-area-inset-bottom)));
+    --study-toolbar-bottom: calc(var(--mobile-tabs-height) + 7px);
+  }
   .study-toolbar {
     left: max(8px, env(safe-area-inset-left));
     right: max(8px, env(safe-area-inset-right));
@@ -306,31 +385,45 @@ body { background: var(--canvas); color: var(--ink-2); }
   .mobile-header, .mobile-tabs, .mantine-Drawer-content {
     padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right));
   }
+  .study-toolbar.question-pager { margin-inline: auto; max-width: calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
   .review-toolbar .mantine-Button-root { font-size: 12px; }
   .mantine-Notifications-root[data-position^='bottom'] { bottom: calc(192px + env(safe-area-inset-bottom)) !important; }
 }
 
 /* 算法题共用学习、收藏和复习页。画图只取当前一步，窄屏下等宽收缩。 */
-.algo-guide { min-width: 0; padding-top: 10px; }
+.algo-guide { min-width: 0; }
 .algo-guide h3 { font-size: var(--reading-size, 16px); line-height: 1.55; }
-.algo-head { scroll-margin-top: 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.algo-guide .answer-text { line-height: 1.72; }
+.algo-head { scroll-margin-top: 18px; margin-block: 3px 14px; }
+.algo-head .mantine-Tabs-list, .algo-controls {
+  padding: 4px; background: var(--surface-sunken); border-radius: 14px;
+  border: 1px solid var(--line); box-shadow: var(--shadow-well);
+}
 .algo-head .mantine-Tabs-list::before { border: 0; }
 .algo-head .mantine-Tabs-tab {
-  min-height: 38px; padding: 8px 12px; font-weight: 500; color: var(--ink-2);
-  font-size: 14px; border-bottom-color: transparent;
+  min-height: 34px; padding: 7px 14px; font-weight: 500; color: var(--ink-3);
+  font-size: 14px; border: 1px solid transparent; border-radius: 10px;
+  transition: background-color 150ms, box-shadow 150ms, color 150ms;
 }
-.algo-head .mantine-Tabs-tab[data-active] { color: var(--lesson-ink); border-bottom-color: var(--mantine-primary-color-6); }
-.algo-link { display: inline-flex; gap: 3px; align-items: center; min-height: 36px; color: var(--lesson-ink); }
-.algo-guide .mantine-Button-root { min-height: 36px; border-radius: 8px; }
-.algo-guide .mantine-Button-root[data-variant='light']:not(:disabled) { color: var(--lesson-ink); background: var(--lesson-tint); }
+.algo-head .mantine-Tabs-tab:hover { background: var(--hover); color: var(--ink-1); }
+.algo-head .mantine-Tabs-tab[data-active] {
+  background: var(--key); box-shadow: var(--shadow-key); color: var(--lesson-ink); border-color: var(--edge);
+}
+.algo-link { display: inline-flex; gap: 4px; align-items: center; min-height: 36px; color: var(--ink-3); font-size: 13px; }
+.algo-link:hover { color: var(--lesson-ink); }
+.algo-guide .mantine-Button-root { min-height: 36px; }
+.algo-guide .mantine-Button-root[data-variant='filled'] { padding-inline: 14px; }
 .algo-guide .mantine-Button-root[data-variant='subtle'] { color: var(--lesson-ink); }
+.algo-guide .mantine-Button-root[data-variant='subtle']:hover { background: var(--lesson-tint); }
 .algo-diagram {
   --slot-gap: clamp(6px, 1vw, 12px);
+  --mark: var(--lesson-ink);
+  --focus: var(--action);
   display: grid; gap: 12px; justify-items: center; align-content: center;
-  background: var(--surface-sunken); border-radius: 10px; padding: 20px 12px;
+  background: var(--surface-sunken); border-radius: var(--radius-card); padding: 20px 12px; box-shadow: var(--shadow-well);
   min-height: 130px; border: 1px solid var(--line);
 }
-.algo-row { width: min(100%, 406px); display: grid; align-items: start; grid-template-columns: 36px minmax(0,1fr); gap: 8px; }
+.algo-row { width: min(100%, 430px); display: grid; align-items: start; grid-template-columns: 36px minmax(0,1fr); gap: 8px; }
 .algo-label { line-height: 46px; font-size: 13px; color: var(--ink-2); font-weight: 500; text-align: center; }
 .algo-strip { display: grid; gap: var(--slot-gap); max-width: 100%; }
 .algo-strip[data-linked] { --slot-gap: 24px; }
@@ -339,31 +432,49 @@ body { background: var(--canvas); color: var(--ink-2); }
   content: '→'; position: absolute; top: 0; left: 100%; width: var(--slot-gap);
   line-height: 46px; text-align: center; color: var(--ink-2); font-size: 18px;
 }
+.algo-diagram[data-mistake] { --mark: var(--lesson-wrong); --focus: var(--danger); }
 .algo-cell {
-  display: grid; place-items: center; height: 46px; background: var(--surface);
-  border: 1px solid var(--line-strong); border-radius: 9px; color: var(--ink-1);
-  font: 600 20px/1.2 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  display: grid; place-items: center; height: 46px; background: var(--key);
+  border: 1px solid var(--edge); border-radius: 11px; box-shadow: var(--shadow-key);
+  font: 600 20px/1.2 var(--mono); color: var(--ink-1);
+  transition: box-shadow 180ms, background-color 180ms, color 180ms, transform 180ms;
 }
-.algo-cell[data-empty] { border-style: dashed; background: transparent; color: var(--ink-3); }
-.algo-cell[data-marked], .algo-cell[data-focus] { color: var(--lesson-ink); background: var(--lesson-tint); border-color: currentColor; }
-.algo-cell[data-focus] { box-shadow: inset 0 -3px 0 currentColor; }
-.algo-diagram[data-mistake] .algo-cell:is([data-focus], [data-marked]) { color: var(--lesson-wrong); background: color-mix(in srgb, var(--lesson-wrong) 8%, var(--surface)); }
-.algo-tag { font-size: 12px; line-height: 1.4; font-weight: 500; min-height: 1.4em; text-align: center; color: var(--ink-2); }
-.algo-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.algo-options .mantine-Button-root { font-size: 14px; font-weight: 500; height: auto; padding: 9px 6px; min-height: 42px; }
-.algo-options .mantine-Button-label { white-space: normal; line-height: 1.55; }
-.algo-options .mantine-Button-section { margin-inline-end: 4px; }
-.algo-options [data-result] { color: var(--lesson-right); border-color: currentColor; background: color-mix(in srgb, currentColor 7%, var(--surface)); }
-.algo-options [data-result='wrong'] { color: var(--lesson-wrong); }
+.algo-cell:is([data-empty], [data-water]) {
+  border: 1px dashed var(--line-strong); box-shadow: none; background: transparent; color: var(--ink-3);
+}
+.algo-cell[data-marked] {
+  color: var(--mark); background: color-mix(in srgb, var(--mark) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--mark) 32%, var(--surface));
+}
+.algo-cell[data-focus] {
+  color: white; background: var(--focus); border-color: var(--edge);
+  box-shadow: var(--shadow-action); transform: translateY(-2px);
+}
+.algo-tag { font-size: 12px; line-height: 1.4; font-weight: 500; min-height: 1.4em; text-align: center; color: var(--ink-3); }
+.algo-slot:has([data-focus]) .algo-tag { font-weight: 650; color: var(--mark); }
+.algo-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.algo-options .mantine-Button-root { font-size: 14px; font-weight: 500; height: auto; padding: 10px 16px; min-height: 46px; }
+.algo-options .mantine-Button-inner { justify-content: flex-start; }
+.algo-options .mantine-Button-label { white-space: normal; line-height: 1.55; text-align: left; }
+.algo-options .mantine-Button-section { margin-inline-end: 9px; color: var(--ink-3); }
+.algo-options .mantine-Button-root[data-result]:not(:disabled) {
+  color: var(--lesson-right); border-color: currentColor;
+  background: color-mix(in srgb, currentColor 7%, var(--surface)); box-shadow: var(--shadow-well);
+}
+.algo-options .mantine-Button-root[data-result='wrong']:not(:disabled) { color: var(--lesson-wrong); }
+.algo-options [data-result] .mantine-Button-section { color: inherit; }
 .algo-feedback:empty { display: none; }
-.algo-feedback .algo-hint { color: var(--lesson-ink); }
+.algo-feedback .answer-text { padding: 10px 14px; border-radius: 10px; background: var(--surface-sunken); }
+.algo-options:has([data-result='right']) + .algo-feedback b { color: var(--lesson-right); }
+.algo-options:has([data-result='wrong']) + .algo-feedback b { color: var(--lesson-wrong); }
+.algo-feedback .algo-hint { color: var(--lesson-ink); background: var(--lesson-tint); }
 /* 代码第一行给复制按钮留出高度，长行在代码区内换行。 */
 .algo-guide .code-block { min-width: 0; }
 .algo-guide .code-block .mantine-CodeHighlight-code {
   width: 100%; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .algo-guide .code-block .hljs-comment { color: var(--ink-2); }
-[data-mantine-color-scheme='dark'] .algo-guide .code-block :is(.hljs-built_in,.hljs-variable,.hljs-literal,.hljs-attr) { color: var(--mantine-color-blue-2); }
+[data-mantine-color-scheme='dark'] .code-block :is(.hljs-variable,.hljs-literal,.hljs-attr,.hljs-operator) { color: var(--mantine-color-blue-2); }
 @media (max-width: 47.99em) {
   .algo-head { scroll-margin-top: calc(60px + env(safe-area-inset-top)); }
   .algo-guide .code-block .mantine-CodeHighlight-code { padding: 38px 10px 12px; }
@@ -371,12 +482,18 @@ body { background: var(--canvas); color: var(--ink-2); }
 .algo-guide .mantine-CodeHighlight-control { min-width: 34px; min-height: 34px; }
 @media (max-width: 35em) {
   .algo-head .mantine-Tabs-tab { padding-inline: 7px; font-size: 13px; }
+  .algo-head .mantine-Tabs-tabSection { display: none; }
+  .algo-link { font-size: 12px; }
+  .algo-head { margin-bottom: 10px; }
+  .algo-head .mantine-Tabs-list { padding: 3px; }
+  .algo-guide .mantine-Button-root[data-variant='filled'] { padding-inline: 10px; }
   .algo-diagram { padding: 16px 8px; min-height: 116px; gap: 9px; }
   .algo-row { grid-template-columns: 28px minmax(0,1fr); gap: 5px; }
   .algo-strip[data-linked] { --slot-gap: 18px; }
   .algo-label, .algo-tag { font-size: 12px; }
   .algo-options { gap: 7px; }
-  .algo-options .mantine-Button-root { font-size: 13px; }
+  .algo-options .mantine-Button-root { font-size: 13px; padding: 8px; }
+  .algo-options .mantine-Button-section { margin-inline-end: 5px; }
   .algo-controls .mantine-Button-root { padding-inline: 5px; }
   .algo-controls .mantine-Button-section { margin: 0 2px; }
 }
@@ -388,30 +505,46 @@ body { background: var(--canvas); color: var(--ink-2); }
 
 /* 分步推演在学习页和复习页的可用宽度不同，按题解实际宽度切换布局。 */
 .algo-player { container-type: inline-size; width: 100%; min-width: 0; }
-.algo-controls, .algo-seek { font-variant-numeric: tabular-nums; }
-.algo-seek { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
-.algo-seek input { margin: 0; min-width: 0; flex: 1; height: 34px; cursor: pointer; accent-color: var(--mantine-primary-color-filled); color-scheme: var(--mantine-color-scheme); }
-.algo-examples { display: grid; gap: 10px; background: var(--surface-sunken); border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; padding: 12px; color: var(--ink-2); }
+.algo-controls {
+  display: flex; justify-content: space-between; gap: 20px; align-items: center;
+  padding: 7px; margin-bottom: 16px; font-variant-numeric: tabular-nums;
+}
+.algo-seek { display: flex; flex: 1; align-items: center; gap: 18px; font-size: 13px; color: var(--ink-3); }
+.algo-seek b { font-weight: 650; color: var(--ink-1); }
+.algo-seek .mantine-Slider-root { flex: 1; min-height: 34px; }
+.algo-seek .mantine-Slider-trackContainer { min-height: 34px; }
+.algo-seek .mantine-Slider-track::before { background: var(--line-strong); box-shadow: var(--shadow-well); }
+.algo-seek .mantine-Slider-bar { background: var(--accent); box-shadow: inset 0 1px 2px var(--edge); }
+.algo-seek .mantine-Slider-thumb {
+  background: #fff; border: 1px solid #10182021; box-shadow: var(--shadow-key); transition: box-shadow 150ms;
+}
+.algo-seek .mantine-Slider-thumb:is(:focus-visible, :hover, [data-dragging]) { box-shadow: var(--ring), var(--shadow-key); }
+.algo-examples { display: grid; gap: 10px; background: var(--surface-sunken); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; padding: 12px; color: var(--ink-2); }
 .algo-examples .mantine-TextInput-root { min-width: 105px; flex: 1; }
 .algo-examples [role='alert'] { color: var(--lesson-wrong); }
-.algo-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 16px; }
+.algo-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 20px; }
 .algo-state { min-width: 0; }
-.algo-state h3 { color: var(--ink-1); overflow-wrap: anywhere; }
+.algo-state h3 { display: flex; align-items: center; gap: 9px; min-height: 32px; overflow-wrap: anywhere; }
+.step-index {
+  flex: none; display: grid; place-items: center; min-width: 24px; height: 24px;
+  padding-inline: 4px; border-radius: 8px; color: var(--lesson-ink); background: var(--lesson-tint);
+  font: 650 13px var(--mono);
+}
 .algo-state .answer-text { line-height: 1.65; }
 .algo-state .algo-diagram { --slot-gap: 5px; gap: 7px; padding: 12px 9px; min-height: 154px; }
 .algo-state .algo-row { grid-template-columns: 28px minmax(0, 1fr); gap: 5px; }
 .algo-state .algo-strip[data-linked] { --slot-gap: 16px; }
-.algo-state .algo-cell { font-size: 16px; height: 36px; }
+.algo-state .algo-cell { border-radius: 9px; font-size: 16px; height: 36px; }
 .algo-state .algo-label, .algo-state .algo-strip[data-linked] .algo-slot:not(:last-child)::after { line-height: 36px; }
 .algo-state .algo-tag { font: 500 12px/1.3 ui-monospace, monospace; min-height: 16px; white-space: pre-line; }
-.algo-state .algo-slot:has([data-focus]) .algo-tag { color: var(--lesson-ink); font-weight: 700; }
 .algo-state .algo-strip[data-linked] .algo-cell { border-radius: 50%; width: min(100%, 36px); justify-self: center; }
 .algo-vars { display: flex; flex-wrap: wrap; gap: 5px; color: var(--ink-2); }
-.algo-vars code { padding: 3px 6px; font: 13px/1.45 ui-monospace, monospace; border-radius: 5px; background: var(--surface-sunken); border: 1px solid var(--line); }
+.algo-vars code { padding: 4px 8px; font: 13px/1.45 var(--mono); border-radius: 7px; background: var(--surface-sunken); border: 1px solid var(--line); }
 .algo-vars b { color: var(--lesson-ink); white-space: pre-wrap; }
 .algo-code-head { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-2); padding: 9px 11px; border-bottom: 1px solid var(--line); }
-.algo-code-head b { font-weight: 600; color: var(--lesson-ink); }
-.algo-code { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
+.algo-code-head b { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--lesson-ink); }
+.algo-code-head span { color: var(--ink-3); }
+.algo-code { border-radius: var(--radius-card); box-shadow: var(--shadow-card); display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
 /* 用固定的 flex-basis，避免网格按整段代码的自然高度撑开滚动区。 */
 .algo-lines { flex: 1 1 0px; min-height: max(300px, var(--active-code-height, 0px)); max-height: 395px; position: relative; overflow: auto; scrollbar-width: thin; background: var(--surface); }
 .algo-lines .algo-line {
@@ -426,7 +559,7 @@ body { background: var(--canvas); color: var(--ink-2); }
 .algo-lines button.algo-line { min-height: 34px; padding-block: 7px; }
 .algo-lines button:hover { background: var(--hover); }
 .algo-lines button:hover .algo-number { text-decoration: underline; }
-.algo-lines button[aria-current] { border-left-color: var(--lesson-ink); background: var(--lesson-tint); color: var(--ink-1); }
+.algo-lines button[aria-current] { border-left-color: var(--accent); background: var(--lesson-tint); color: var(--ink-1); }
 .algo-line[aria-current] .algo-number { font-weight: 700; color: var(--lesson-ink); }
 .algo-lines button:focus-visible { outline: 2px solid var(--lesson-ink); outline-offset: -2px; }
 @container (max-width: 640px) {
@@ -440,13 +573,16 @@ body { background: var(--canvas); color: var(--ink-2); }
   .algo-vars { gap: 3px; }
   .algo-vars code { font-size: 12px; padding: 2px 4px; }
   .algo-code-head { padding-block: 6px; }
+  .algo-controls { display: grid; grid-template-columns: 1fr auto; gap: 0 4px; margin-bottom: 7px; padding: 6px 6px 0; }
   .algo-controls .mantine-Button-root { padding-inline: 6px; }
+  .algo-seek { grid-row: 2; grid-column: 1 / -1; padding-inline: 10px 4px; }
+  .algo-state h3 { min-height: 26px; }
   .algo-controls .mantine-Button-section { margin: 0 2px; }
-  .algo-seek { margin-bottom: 0; }
 }
 @container (max-width: 342px) {
   .algo-controls .mantine-Button-section { display: none; }
   .algo-controls .mantine-Button-label { font-size: 13px; }
+  .algo-controls { padding: 4px 4px 0; }
   .algo-state .algo-diagram { --slot-gap: 3px; }
   .algo-state .algo-cell { font-size: 13px; }
   .algo-state .algo-tag { font-size: 11px; }
@@ -471,13 +607,25 @@ body { background: var(--canvas); color: var(--ink-2); }
   }
 }
 @media (max-height: 660px) and (max-width: 47.99em) {
-  .algo-head { margin-bottom: 4px; }
-  /* 只在矮屏推演时让翻题栏随文档滚动，给“为什么”留出最后两行。 */
+  .algo-head {
+    margin-block: 0 4px;
+    scroll-margin-top: calc(48px + max(9px, env(safe-area-inset-top)));
+  }
+  .algo-head .mantine-Tabs-list { padding-block: 2px; }
+  .algo-controls { margin-bottom: 4px; }
+  .algo-controls .mantine-Button-root { min-height: 34px; }
+  /* 矮屏播放时翻题与复习自评栏随正文滚动，让出最后两行解释。 */
+  .mantine-AppShell-main:has(.question-pager):has(.algo-guide[data-view='steps']) {
+    height: calc(100dvh - var(--mobile-tabs-height));
+  }
+  .review-page:has(.algo-guide[data-view='steps']) { padding-bottom: 0; }
+  .review-page:has(.algo-guide[data-view='steps']) .review-toolbar,
   .question-accordion:has(.algo-guide[data-view='steps']) + .question-pager {
     position: static; transform: none; width: 100%;
   }
   @container (max-width: 640px) {
     .algo-stage { gap: 4px; }
+    .algo-vars code { padding-block: 1px; }
     .algo-code-head { display: none; }
     .algo-lines { min-height: max(102px, var(--active-code-height, 0px)); max-height: 102px; }
     .algo-state .algo-diagram { padding-block: 3px; gap: 2px; }
@@ -489,22 +637,29 @@ body { background: var(--canvas); color: var(--ink-2); }
 
 /* 树保留缺失节点的位置，网格的形状与输入逐行对应。 */
 .algo-tree svg { width: min(100%, 320px); height: auto; display: block; }
-.algo-tree line { stroke: var(--ink-3); stroke-width: 1.5; }
-.algo-tree g { color: var(--ink-2); fill: var(--surface); }
-.algo-tree circle { stroke: currentColor; }
-.algo-tree text { fill: currentColor; font: 600 13px ui-monospace, monospace; }
-.algo-tree :is([data-marked], [data-focus]) { color: var(--lesson-ink); fill: var(--lesson-tint); stroke-width: 2px; }
-.algo-tree path { stroke: currentColor; stroke-width: 2.5px; }
-.algo-tree[data-mistake] [data-focus] { color: var(--lesson-wrong); }
-.algo-guide .algo-land { gap: 3px; }
-.algo-land-row { display: flex; justify-content: center; gap: 3px; }
-.algo-land .algo-cell { width: 38px; height: 38px; border-radius: 6px; font-size: 16px; }
-.algo-land .algo-cell[data-water] { background: transparent; color: var(--ink-2); border-style: dashed; }
-.algo-land .algo-cell[data-focus] { outline: 2px solid currentColor; outline-offset: -2px; }
+.algo-tree line { stroke: var(--ink-3); stroke-width: 1.3; }
+.algo-tree g { color: var(--ink-1); fill: var(--key); }
+.algo-tree circle { stroke: var(--line-strong); filter: drop-shadow(0 1px 1px var(--edge)); transition: fill 180ms; }
+.algo-tree text { fill: currentColor; font: 600 13px var(--mono); }
+.algo-tree [data-marked] { color: var(--mark); fill: var(--lesson-tint); }
+.algo-tree [data-marked] circle { stroke: var(--mark); }
+.algo-tree [data-focus] { color: white; fill: var(--focus); }
+.algo-tree [data-focus] circle { stroke: var(--focus); }
+.algo-tree path { stroke: currentColor; stroke-width: 1.5px; }
+.algo-guide .algo-land { gap: 4px; }
+.algo-land-row { display: flex; justify-content: center; gap: 4px; }
+.algo-land .algo-cell { width: 38px; height: 38px; border-radius: 7px; font-size: 16px; }
+.algo-land .algo-cell[data-focus] { transform: none; }
 .algo-state .algo-land .algo-cell { width: 32px; height: 29px; }
 .algo-state .algo-tree svg { max-height: 132px; }
 .algo-state .answer-text, .algo-vars code { overflow-wrap: anywhere; }
 @media (max-height: 740px) and (max-width: 47.99em) {
   .algo-state .algo-tree svg { max-height: 100px; }
   .algo-state .algo-land .algo-cell { height: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mantine-Button-root, .algo-head .mantine-Tabs-tab, .algo-cell, .algo-tree circle,
+  .algo-seek .mantine-Slider-thumb, .primary-nav, .topic-nav { transition: none; }
+  .mantine-Button-root:is([data-variant]):not(:disabled):is(:hover, :active), .algo-cell[data-focus] { transform: none; }
 }

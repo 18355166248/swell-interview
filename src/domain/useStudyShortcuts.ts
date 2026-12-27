@@ -7,7 +7,7 @@ export function useStudyShortcuts(actions: Record<string, () => void>) {
       const target = event.target instanceof Element ? event.target : null;
       if (event.defaultPrevented || event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey
         || document.querySelector('[role="dialog"]')
-        || target?.closest('input, textarea, select, [contenteditable="true"], [role="radio"], [role="tab"]')) return;
+        || target?.closest('input, textarea, select, [contenteditable="true"], [role="radio"], [role="tab"], [role="slider"]')) return;
       if (event.key === ' ' && target?.closest('button, a')) return;
       const action = actions[event.key];
       if (action) { event.preventDefault(); action(); }

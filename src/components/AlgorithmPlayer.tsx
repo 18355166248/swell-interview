@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button, Group, Stack, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
-import { IconArrowLeft, IconArrowRight, IconAdjustmentsHorizontal, IconPlayerPause, IconPlayerPlay, IconRotate } from '@tabler/icons-react';
+import { Button, Group, Slider, Stack, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
+import { IconArrowLeft, IconArrowRight, IconAdjustmentsHorizontal, IconCode, IconPlayerPauseFilled, IconPlayerPlayFilled, IconRotate } from '@tabler/icons-react';
 import hljs from 'highlight.js/lib/core';
 import { buildTrace, exampleError, type Frame } from '../domain/algorithmTrace';
 import type { AlgorithmLesson, Question } from '../domain/model';
@@ -33,7 +33,7 @@ function ExampleForm({ id, demo, inputs, apply }: {
           <TextInput key={label} label={label} value={values[i]} autoComplete="off"
             onChange={event => { setError(null); setValues(values.map((v, k) => k === i ? event.currentTarget.value : v)); }} />
         ))}
-        <Button size="sm" variant="light" type="submit">开始演示</Button>
+        <Button size="sm" variant="filled" type="submit">开始演示</Button>
       </Group>
       {error && <Text role="alert" size="sm">{error}</Text>}
     </form>
@@ -73,7 +73,7 @@ function CodeWalk({ lines, frames, index, active, seek }: {
   return (
     <div className="algo-code code-block">
       <div className="algo-code-head">
-        <b>JS · 第 {first}{first !== last && '–' + last} 行</b>
+        <b><IconCode size={16} /> JS · 第 {first}{first !== last && '–' + last} 行</b>
         <span>点行定位 · 再点看下次</span>
       </div>
       <div ref={box} className="algo-lines" aria-label="JavaScript 代码">
@@ -127,23 +127,28 @@ export function AlgorithmPlayer({ question, demo, active, onLocate, onFinish }: 
 
   return (
     <div className="algo-player">
-      <Group className="algo-controls" justify="space-between" wrap="nowrap" gap={4}>
+      <div className="algo-controls">
         <Group gap={6} wrap="nowrap">
           <Button size="compact-sm" variant="default" leftSection={<IconArrowLeft size={15} />}
             disabled={index === 0} onClick={() => seek(index - 1)}>上一步</Button>
-          <Button size="compact-sm" variant="light"
-            leftSection={playing ? <IconPlayerPause size={15} /> : last ? <IconRotate size={15} /> : <IconPlayerPlay size={15} />}
+          <Button size="compact-sm" variant="filled"
+            leftSection={playing ? <IconPlayerPauseFilled size={14} /> : last ? <IconRotate size={15} /> : <IconPlayerPlayFilled size={14} />}
             onClick={() => { if (last) setIndex(0); setPlaying(!playing); onLocate(); }}>
             {playing ? '暂停' : last ? '重播' : '播放'}
           </Button>
           <Button size="compact-sm" variant="default" rightSection={<IconArrowRight size={15} />}
             onClick={() => last ? onFinish() : seek(index + 1)}>{last ? '看题解' : '下一步'}</Button>
         </Group>
+        <div className="algo-seek">
+          <Slider min={1} max={frames.length} value={index + 1} thumbLabel="演示进度"
+            label={null} size={6} thumbSize={18} onChange={step => seek(step - 1)} />
+          <span><b>{index + 1}</b> / {frames.length}</span>
+        </div>
         <Button size="compact-sm" variant="subtle" aria-expanded={editing} aria-controls={editing ? editorId : undefined}
           leftSection={<IconAdjustmentsHorizontal size={16} />} onClick={() => { setPlaying(false); setEditing(!editing); }}>
           {editing ? '收起' : '换输入'}
         </Button>
-      </Group>
+      </div>
       {editing && <div id={editorId}>
         <ExampleForm id={question.id} demo={demo} inputs={inputs} apply={values => {
           setInputs(values);
@@ -151,14 +156,9 @@ export function AlgorithmPlayer({ question, demo, active, onLocate, onFinish }: 
           setEditing(false);
         }} />
       </div>}
-      <div className="algo-seek">
-        <input type="range" aria-label="演示进度" min={1} max={frames.length} value={index + 1}
-          onChange={event => seek(event.currentTarget.valueAsNumber - 1)} />
-        <span>{index + 1} / {frames.length}</span>
-      </div>
       <div className="algo-stage">
         <Stack gap={10} className="algo-state" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
-          <Title order={3}>{frame.title}</Title>
+          <Title order={3}><span className="step-index">{index + 1}</span>{frame.title}</Title>
           <Diagram rows={frame.rows} />
           <div className="algo-vars">
             {Object.entries(frame.variables).map(([name, value]) => (

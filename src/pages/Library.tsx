@@ -46,6 +46,7 @@ export function Library({ study, favorites = false }: { study: StudyStore; favor
     if (value) next.set(key, value); else next.delete(key);
     next.delete('question');
     setParams(next, { replace: true });
+    list.current?.closest('main')?.scrollTo(0, 0);
     window.scrollTo(0, 0);
   }
   function select(id: string | null) { const next = new URLSearchParams(params); next.set('question', id ?? ''); setParams(next, { replace: true }); }
@@ -72,12 +73,22 @@ export function Library({ study, favorites = false }: { study: StudyStore; favor
       <NativeSelect size="xs" aria-label="分类" value={favoriteTopic} onChange={e => updateFilter('topic', e.currentTarget.value)} data={['全部分类', ...new Set(questions.map(q => q.topic))]} className="category-select" />
       <NativeSelect size="xs" aria-label="难度" value={difficulty} onChange={e => updateFilter('difficulty', e.currentTarget.value)} data={['全部难度', '基础', '进阶']} className="difficulty-select" />
     </Group> : null}
-    {visible.length ? <Accordion ref={list} transitionDuration={0} value={visible.some(q => q.id === open) ? open : null} onChange={select} variant="separated" radius="sm" chevronPosition="left" className="question-accordion">
+    {visible.length ? <Accordion ref={list} transitionDuration={0} value={visible.some(q => q.id === open) ? open : null} onChange={select} variant="separated" radius="sm" chevronPosition="right" className="question-accordion">
       {visible.map(q => {
         const entry = study.store.progress[q.id] ?? emptyEntry;
+        const number = q.lesson && q.title.match(/^\d+\.\s*/)?.[0];
         return <Accordion.Item value={q.id} key={q.id}>
           {/* 题目行只留标题与状态：难度用弱化纯文本，待复习/已掌握才用徽标 */}
-          <Accordion.Control><Group justify="space-between" wrap="nowrap" gap="xs"><Text fw={500} className="question-title">{q.title}</Text>{entry.mastery === 'review' ? <Badge variant="light" color="orange" size="xs" className="question-badge">待复习</Badge> : entry.mastery === 'mastered' ? <Badge variant="light" color="teal" size="xs" className="question-badge">已掌握</Badge> : <Text size="xs" c="dimmed" className="question-badge">{q.difficulty}</Text>}</Group></Accordion.Control>
+          <Accordion.Control>
+            <Group justify="space-between" wrap="nowrap" gap="xs">
+              <Text fw={500} className="question-title">
+                {number ? <><span className="question-number">{number}</span>{q.title.slice(number.length)}</> : q.title}
+              </Text>
+              {entry.mastery === 'review' ? <Badge variant="light" color="orange" size="xs" className="question-badge">待复习</Badge>
+                : entry.mastery === 'mastered' ? <Badge variant="light" color="teal" size="xs" className="question-badge">已掌握</Badge>
+                : <Text size="xs" c="dimmed" className="question-badge">{q.difficulty}</Text>}
+            </Group>
+          </Accordion.Control>
           <Accordion.Panel>
             {/* 收起算法题时卸载演示，避免切题后计时器继续播放。 */}
             {(!q.lesson || q.id === open) && <Answer question={q} entry={entry} onRate={v => rate(q.id, v)} onToggleFavorite={() => study.toggleFavorite(q.id)} />}
