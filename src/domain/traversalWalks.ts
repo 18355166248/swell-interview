@@ -135,6 +135,92 @@ const spiralWalk: Walk = ([a], step) => {
   return JSON.stringify(ans);
 };
 
+const maxPathWalk: Walk = ([a], step) => {
+  const { cells, rows } = treeView(a);
+  let best = -Infinity, winner: number[] = [];
+  const view = (at: number, path: number[]) => [{ ...rows(path, at)[0], path }];
+  const status = () => Number.isFinite(best) ? best : '−∞';
+  step('let best', '先不选任何一条路', '路径至少包含一个节点。用负无穷作起点，连负数也有机会成为最佳答案。', rows([]), { best: status() });
+  step('gain(root)', '从根出发，先问孩子', '每个孩子都要回答同一个问题。从它出发，沿一条路往下走，最多能带回多少？', rows([], 0), { root: cells[0] });
+  // 子调用交回单边路径。只有参加全局比较时才把左右两条路接起来。
+  function gain(at: number): { sum: number; path: number[] } {
+    const value = Number(cells[at]);
+    function branch(child: number, leftSide: boolean) {
+      const side = leftSide ? '左' : '右';
+      const exists = cells[child] && cells[child] !== '·';
+      if (exists) {
+        step(leftSide ? 'const left' : 'const right', '先走到' + side + '孩子 ' + cells[child],
+          '要知道 ' + value + ' 能接上多少，先去算 ' + cells[child] + ' 往下的单边和。算完再回到这里。', view(child, [at, child]), { '等待': value, '当前': cells[child] });
+      }
+      const candidate = exists ? gain(child) : { sum: 0, path: [] };
+      const use = candidate.sum > 0;
+      const path = use ? candidate.path : [];
+      if (!exists) {
+        step('if (!node)', value + ' 的' + side + '边为空', '没有节点就没有可接的路，这一边返回 0。', rows([], at), { '空分支': 0 });
+      }
+      const sum = use ? candidate.sum : 0;
+      step(leftSide ? 'const left' : 'const right', value + ' 的' + side + '边取 ' + sum,
+        use ? '这条路能多带回 ' + sum + '，就把它接到 ' + value + ' 上。'
+          : exists ? '接上这边只能多出 ' + candidate.sum + '，没有变好。可以舍掉这段，保留当前节点。'
+            : '空分支贡献 0，当前节点本身还会单独计算。', view(at, [at, ...path]), { '返回值': candidate.sum, '采用': sum });
+      return { sum, path };
+    }
+    const left = branch(2 * at + 1, true), right = branch(2 * at + 2, false);
+    const through = left.sum + value + right.sum;
+    const path = [...left.path].reverse().concat(at, right.path);
+    step('const through', '在 ' + value + ' 把两边连起来', '这次让 ' + value + ' 当最高点。两边可以一起算，' + left.sum + ' + (' + value + ') + ' + right.sum + ' = ' + through + '。', view(at, path), { through, best: status() });
+    const improves = through > best;
+    if (improves) { best = through; winner = path; }
+    step('best = Math', improves ? '最高分更新到 ' + best : '仍然保留 ' + best,
+      improves ? '这条路径比之前的都好，先记下来。以后即使绕过它，也不会丢掉这个答案。' : '这条路没有超过已经记下的分数。保留此前的最佳路径。',
+      view(at, path), { through, best });
+    const side = left.sum >= right.sum ? left : right;
+    const sum = value + side.sum, single = [at, ...side.path];
+    step('return node.val', at === 0 ? '根的单边和是 ' + sum : '往上只交 ' + sum,
+      at === 0 ? '根上面没有父节点。这个返回值不会覆盖 best，最后要看整条路的最高分。'
+        : '还要给父节点留一条边，向下只能选一侧。' + value + ' 加上更好的 ' + side.sum + '，得到 ' + sum + '。', view(at, single), { gain: sum, best });
+    return { sum, path: single };
+  }
+  gain(0);
+  step('return best', '最大路径和是 ' + best, '每个节点都试过当最高点。图上留下的是得分最高的那条完整路径。', [{ ...rows(winner)[0], path: winner }], { '路径': winner.map(i => cells[i]).join('→'), best });
+  return String(best);
+};
+
+const rightViewWalk: Walk = ([a], step) => {
+  const { cells, rows, values } = treeView(a);
+  const seen: number[] = [];
+  const exists = (i: number) => Boolean(cells[i] && cells[i] !== '·');
+  const vars = (depth: number) => ({ depth, '已有层数': seen.length, ans: values(seen) });
+  step('const ans', '先站在树的右边看', '根的深度是 0。优先去右边，同一深度第一次遇到的节点就是这一层最靠右的。', rows([]), { ans: '[]' });
+  function visit(i: number, depth: number) {
+    if (!exists(i)) {
+      step('if (!node)', '这里是空位', '空位不会挡住任何节点，退回去看看另一边。', rows(seen), vars(depth));
+      return;
+    }
+    const first = depth === seen.length;
+    step('if (depth', '走到深度 ' + depth + ' 的 ' + cells[i],
+      first ? '答案里已有 ' + seen.length + ' 层，还没有这一层。先走右边保证了它最靠右。'
+        : '这一层已经被右边的 ' + cells[seen[depth]] + ' 占了。这里不记录，但更深的孩子仍可能露出来。', rows(seen, i), vars(depth));
+    if (first) {
+      seen.push(i);
+      step('ans.push', '记下 ' + cells[i], '给这一层留一个位置，之后再见到同层节点就不覆盖它。', rows(seen, i), vars(depth));
+    }
+    for (const right of [true, false]) {
+      const child = i * 2 + (right ? 2 : 1);
+      const side = right ? '右' : '左';
+      step(right ? 'visit(node.right' : 'visit(node.left', cells[i] + ' 的' + side + '边' + (exists(child) ? '是 ' + cells[child] : '为空'),
+        exists(child) ? right ? '先去右边，这样更靠右的节点先获得记录机会。' : '右边已经看完，左边可以补上右边没有到达的层。'
+          : '没有' + side + '孩子，调用会直接返回。', rows(seen, i), vars(depth));
+      if (exists(child)) visit(child, depth + 1);
+    }
+  }
+  step('visit(root', '从深度 0 开始', '每次走向孩子，深度增加一层。回到父节点，就回到原来的深度。', rows([], exists(0) ? 0 : undefined), vars(0));
+  visit(0, 0);
+  step('return ans', '从上往下读出右视图', '每层只保留最先遇到的一个节点。空树没有任何一层。', rows(seen), { ans: values(seen) });
+  return values(seen);
+};
+
 export const traversalWalks: Record<string, Walk> = {
+  'lc-124': maxPathWalk, 'lc-199': rightViewWalk,
   'lc-103': zigzagWalk, 'lc-236': ancestorWalk, 'lc-54': spiralWalk,
 };

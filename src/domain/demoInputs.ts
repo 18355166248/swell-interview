@@ -14,6 +14,9 @@ export function chainGroups(text: string) {
 }
 
 export function checkNewExample(id: string, [a, b, c]: string[]): string | null {
+  if (id === 'lc-22') return /^[1-3]$/.test(a) ? null : '演示请填 1～3 对括号。';
+  if (id === 'lc-32') return /^[()]{0,7}$/.test(a) ? null : '请填最多 7 个英文圆括号，或留空。';
+  if (id === 'lc-69') return /^(0|[1-9][0-9]?)$/.test(a) && Number(a) <= 36 ? null : '演示请填 0～36 的整数。';
   if (id === 'lc-72' || id === 'lc-1143') {
     if (![a, b].every(s => /^[a-z]{0,4}$/.test(s))) return '每串最多 4 个小写英文字母。';
     return id === 'lc-1143' && (!a || !b) ? '两串都需要至少一个字母。' : null;
@@ -39,11 +42,12 @@ export function checkNewExample(id: string, [a, b, c]: string[]): string | null 
     return [a, b].every(s => numbers(s).length + tail >= 1 && numbers(s).length + tail <= 5)
       ? null : '加上共用尾段后，每条链都要有 1～5 个节点。';
   }
-  if (id === 'lc-141' || id === 'lc-19' || id === 'lc-82') {
+  if (id === 'lc-141' || id === 'lc-142' || id === 'lc-148' || id === 'lc-19' || id === 'lc-82') {
     if (a.trim() && !a.split(/[,，]/).every(integer)) return '请用逗号隔开 -9 到 99 的整数。';
     const xs = numbers(a);
     if (xs.length > 5) return '最多演示 5 个节点。';
-    if (id === 'lc-141') return /^(?:-1|[0-4])$/.test(b) && Number(b) < xs.length ? null : 'pos 请填现有节点的下标，或填 -1 表示无环。';
+    if (id === 'lc-148') return null;
+    if (id === 'lc-141' || id === 'lc-142') return /^(?:-1|[0-4])$/.test(b) && Number(b) < xs.length ? null : 'pos 请填现有节点的下标，或填 -1 表示无环。';
     if (id === 'lc-19') {
       if (!xs.length || xs.some(v => v < 0)) return '请填 1～5 个 0 到 99 的整数。';
       return /^[1-5]$/.test(b) && Number(b) <= xs.length ? null : 'n 必须在 1 和链长之间。';
@@ -77,8 +81,9 @@ export function checkNewExample(id: string, [a, b, c]: string[]): string | null 
     if (chains.flat().length > 5) return '合计最多 5 个节点。';
     return chains.some(xs => xs.some((v, i) => i && v < xs[i - 1])) ? '每条链都要从小到大排列。' : null;
   }
-  if (id === 'lc-102' || id === 'lc-103' || id === 'lc-236') {
+  if (['lc-102', 'lc-103', 'lc-236', 'lc-124', 'lc-199'].includes(id)) {
     const slots = treeSlots(a);
+    if (id === 'lc-124' && (!slots.length || slots[0] === '#')) return '路径至少要经过一个节点，请填入树根。';
     if (slots.length > 7 || slots.some(v => v !== '#' && !integer(v))) return '最多 7 个位置，填 -9 到 99 或 #。';
     if (slots.some((v, i) => i && v !== '#' && slots[Math.floor((i - 1) / 2)] === '#')) return '空节点下不能挂孩子，请检查 # 的位置。';
     if (id === 'lc-236') {
@@ -90,10 +95,16 @@ export function checkNewExample(id: string, [a, b, c]: string[]): string | null 
     }
     return null;
   }
-  if (!['lc-1', 'lc-46', 'lc-121', 'lc-300', 'lc-92', 'lc-143', 'lc-15', 'lc-21', 'lc-25', 'lc-33', 'lc-53', 'lc-215'].includes(id)) return '这道题还没有分步演示。';
-  const lists = id === 'lc-21' ? [a, b] : [a];
+  if (!['lc-4', 'lc-239', 'lc-704', 'lc-1', 'lc-46', 'lc-121', 'lc-300', 'lc-92', 'lc-143', 'lc-15', 'lc-21', 'lc-25', 'lc-33', 'lc-53', 'lc-215'].includes(id)) return '这道题还没有分步演示。';
+  const lists = id === 'lc-21' || id === 'lc-4' ? [a, b] : [a];
   if (lists.some(v => v.trim() && !v.split(/[,，]/).every(integer))) return '请用逗号隔开 -9 到 99 的整数。';
   const arr = numbers(a);
+  if (id === 'lc-4') {
+    const other = numbers(b);
+    const total = arr.length + other.length;
+    if (!total || total > 7 || Math.max(arr.length, other.length) > 5) return '每排最多 5 个数，合计 1～7 个。';
+    return [arr, other].some(xs => xs.some((v, i) => i > 0 && xs[i - 1] > v)) ? '两排都要从小到大排列，可以有重复值。' : null;
+  }
   if (id === 'lc-21') {
     if (arr.length + numbers(b).length > 5) return '两条链合计最多 5 个节点。';
     return lists.some(v => numbers(v).some((x, i, values) => i > 0 && values[i - 1] > x)) ? '请将每条链从小到大排列。' : null;
@@ -116,7 +127,11 @@ export function checkNewExample(id: string, [a, b, c]: string[]): string | null 
   if (id === 'lc-92' && (!/^[1-5]$/.test(b) || !/^[1-5]$/.test(c) || Number(b) > Number(c) || Number(c) > arr.length)) {
     return '请检查区间，要求 1 ≤ left ≤ right ≤ 节点个数。';
   }
-  if (id === 'lc-215' || id === 'lc-25') {
+  if (id === 'lc-704') {
+    if (!integer(b)) return '目标请填 -9 到 99 的整数。';
+    if (arr.some((v, i) => i > 0 && v <= arr[i - 1])) return '数组必须严格递增，数字不能重复。';
+  }
+  if (id === 'lc-239' || id === 'lc-215' || id === 'lc-25') {
     if (!/^[1-7]$/.test(b) || Number(b) > arr.length) return 'k 必须在 1 到 ' + arr.length + ' 之间。';
   }
   if (id === 'lc-33') {

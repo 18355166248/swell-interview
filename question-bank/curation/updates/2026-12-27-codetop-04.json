@@ -1,0 +1,1513 @@
+{
+  "version": 1,
+  "id": "2026-12-27-codetop-04",
+  "checkedAt": "2026-12-27",
+  "baseSha256": "6a68513c5a40648515e8e938d1f117ab3cf9339fc8ac12fbc4cea236516d36eb",
+  "changes": [
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-124",
+        "topic": "算法刷题",
+        "title": "124. 二叉树中的最大路径和",
+        "difficulty": "进阶",
+        "prompt": "在二叉树里选一条不重复经过节点的路，把路上的值相加，最大能得到多少？至少选一个节点，起点和终点都可以不在根上。",
+        "answer": [
+          "先看 20，左边是 15，右边是 7。把 20 当成这条路的最高点，可以从 15 走到 20 再到 7，合计 42。这个数可以拿来更新全局答案。",
+          "如果上面的父节点也要接过来，20 已经连着父节点了，只剩一个方向能往下走。选较大的 15，向上报告 20 + 15 = 35。把 42 直接交上去，会画出三条岔路。",
+          "每个节点都做一次这两种计算。孩子那段总和为负，接上反而少，宁可不接。当前节点本身必须算，所以全是负数时也能选出最大的单个节点。"
+        ],
+        "points": [
+          "任意一条路径都有唯一的最高点。挨个尝试这个位置，就不会漏掉完全藏在某棵子树里的答案。",
+          "best 从负无穷开始。如果从 0 开始，只有一个 −3 的树会错误地返回 0。"
+        ],
+        "code": "function maxPathSum(root) {\n  let best = -Infinity\n  function gain(node) {\n    if (!node) return 0\n    const left = Math.max(0, gain(node.left))\n    const right = Math.max(0, gain(node.right))\n    const through = left + node.val + right\n    best = Math.max(best, through)\n    return node.val + Math.max(left, right)\n  }\n  gain(root)\n  return best\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "经过 20 的路能拿到 42。要继续接到父节点，20 应该往上交多少？",
+            "hint": "试着把父节点也连上。20 能同时往三个方向走吗？",
+            "rows": [
+              {
+                "kind": "tree",
+                "label": "树",
+                "cells": [
+                  "-3",
+                  "9",
+                  "20",
+                  "·",
+                  "·",
+                  "15",
+                  "7"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  5,
+                  2,
+                  6
+                ],
+                "path": [
+                  5,
+                  2,
+                  6
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "交 42，把两边都带上",
+                "correct": false,
+                "why": "再接上父节点，20 就有三条边。一条不重复走的路在中间只能有一进一出。42 可以留作全局答案。",
+                "rows": [
+                  {
+                    "kind": "tree",
+                    "label": "树",
+                    "cells": [
+                      "-3",
+                      "9",
+                      "20",
+                      "·",
+                      "·",
+                      "15",
+                      "7"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      5,
+                      2,
+                      6
+                    ],
+                    "path": [
+                      5,
+                      2,
+                      6
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "交 35，只带 15 这一边",
+                "correct": true,
+                "why": "20 用一条边接父节点，另一条边接 15。往上最多带 20 + 15 = 35，之前的 42 仍记在 best 里。",
+                "rows": [
+                  {
+                    "kind": "tree",
+                    "label": "树",
+                    "cells": [
+                      "-3",
+                      "9",
+                      "20",
+                      "·",
+                      "·",
+                      "15",
+                      "7"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      2,
+                      5
+                    ],
+                    "path": [
+                      2,
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "二叉树"
+            ],
+            "hint": "按层写最多 7 个位置，数值 -9～99，用逗号隔开，空位填 #。根不能为空，空位的孩子也要留空。",
+            "examples": [
+              [
+                "-3,9,20,#,#,15,7"
+              ],
+              [
+                "-4,-2,-6"
+              ],
+              [
+                "1,2,3"
+              ]
+            ],
+            "comparison": "只算从根出发的路，会错过 15 → 20 → 7。只返回最大的单边和，也会把这条能穿过 20 的路径算短。"
+          },
+          "cost": "时间 O(n)，递归栈 O(h)。h 为树高，输入不变。树很深时 JavaScript 调用栈可能溢出，可改用显式栈做后序遍历。",
+          "summary": "我先算完左右孩子。当前节点当最高点时可同时接两边，用来更新答案。交给父节点时只能接一边，负贡献直接舍弃。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/binary-tree-maximum-path-sum/solutions/297005/er-cha-shu-zhong-de-zui-da-lu-jing-he-by-leetcode-/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 124 · 二叉树中的最大路径和",
+          "url": "https://leetcode.cn/problems/binary-tree-maximum-path-sum/"
+        },
+        "canonicalKey": "lc-124",
+        "aliases": [
+          "二叉树最大贡献值",
+          "树上路径和",
+          "Binary Tree Maximum Path Sum",
+          "LC124",
+          "力扣124"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-4",
+        "topic": "算法刷题",
+        "title": "4. 寻找两个正序数组的中位数",
+        "difficulty": "进阶",
+        "prompt": "给两个从小到大排列的数组，合起来至少有一个数。求整体的中位数。奇数个取正中间，偶数个取中间两数的平均值。要求在对数时间内完成。",
+        "answer": [
+          "想象把两排数字各切一刀。总共 4 个数，就让左边合计放 2 个。总共 5 个数，就让左边放 3 个，把正中间那个也放在左边。",
+          "数量对了，再看两边有没有放反。A=[1,2]、B=[3,4,5]，如果 A 拿 1 个、B 拿 2 个，左边最大是 4，右边最小却是 2。说明 B 多拿了，A 应该多拿一个。",
+          "只在短数组 A 上二分。A 左边拿 i 个，B 就得拿 half − i 个。切对以后，左边最大的数和右边最小的数挨在一起。奇数取前者，偶数取两者平均。"
+        ],
+        "points": [
+          "切点是左边的元素个数，范围含 0 和数组长度。某一边为空时，用 −∞ 当左侧最大值，用 +∞ 当右侧最小值，不影响比较。",
+          "为什么切短数组？短数组哪怕一个都不拿，长数组也够填左边。短数组全拿时也不会超出左边的名额。",
+          "两排各自已经排好，同行两边天然有序。只要 A 左端最大值不超过 B 右端最小值，B 左端最大值也不超过 A 右端最小值，所有跨排的大小关系就对了。"
+        ],
+        "code": "function findMedianSortedArrays(a, b) {\n  if (a.length > b.length) {\n    return findMedianSortedArrays(b, a)\n  }\n  const total = a.length + b.length\n  const half = Math.ceil(total / 2)\n  let lo = 0, hi = a.length\n  while (lo <= hi) {\n    const i = Math.floor((lo + hi) / 2)\n    const j = half - i\n    const aL = a[i - 1] ?? -Infinity\n    const aR = a[i] ?? Infinity\n    const bL = b[j - 1] ?? -Infinity\n    const bR = b[j] ?? Infinity\n    if (aL > bR) {\n      hi = i - 1\n    } else if (bL > aR) {\n      lo = i + 1\n    } else {\n      const left = Math.max(aL, bL)\n      if (total % 2) return left\n      const right = Math.min(aR, bR)\n      return (left + right) / 2\n    }\n  }\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "左边放了 1、3、4，右边是 2、5。左边已经够 3 个，切对了吗？",
+            "hint": "左边最大的数和右边最小的数，顺序对吗？",
+            "rows": [
+              {
+                "kind": "partition",
+                "label": "A",
+                "cells": [
+                  "1",
+                  "2"
+                ],
+                "cut": 1
+              },
+              {
+                "kind": "partition",
+                "label": "B",
+                "cells": [
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "cut": 2
+              }
+            ],
+            "choices": [
+              {
+                "text": "对，左边恰好多一个",
+                "correct": false,
+                "why": "光数个数会错把 4 当成中位数。左边的 4 比右边的 2 大，它们放反了。",
+                "rows": [
+                  {
+                    "kind": "partition",
+                    "label": "A",
+                    "cells": [
+                      "1",
+                      "2"
+                    ],
+                    "cut": 1
+                  },
+                  {
+                    "kind": "partition",
+                    "label": "B",
+                    "cells": [
+                      "3",
+                      "4",
+                      "5"
+                    ],
+                    "cut": 2
+                  }
+                ]
+              },
+              {
+                "text": "还没，A 左边要多拿一个",
+                "correct": true,
+                "why": "把 2 拿到左边，4 退回右边。现在左边是 1、2、3，右边是 4、5，中位数就是左边最大的 3。",
+                "rows": [
+                  {
+                    "kind": "partition",
+                    "label": "A",
+                    "cells": [
+                      "1",
+                      "2"
+                    ],
+                    "cut": 2
+                  },
+                  {
+                    "kind": "partition",
+                    "label": "B",
+                    "cells": [
+                      "3",
+                      "4",
+                      "5"
+                    ],
+                    "cut": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "有序数组 A",
+              "有序数组 B"
+            ],
+            "hint": "每排最多 5 个数，两排合计 1～7 个，值为 -9 到 99，用逗号隔开。允许重复或留空一排。",
+            "examples": [
+              [
+                "1,2",
+                "3,4,5"
+              ],
+              [
+                "5,7",
+                "1,2,3,4"
+              ],
+              [
+                "",
+                "4,8"
+              ]
+            ],
+            "comparison": "先合并再取中间值容易理解，但要走过线性数量的元素。二分只移动切点，每次排除约一半候选位置。"
+          },
+          "cost": "时间 O(log(min(m,n)+2))，额外空间 O(1)。最多交换一次参数，不生成合并数组，也不改原数组。",
+          "summary": "我在短数组上试切点，用左边总数反推另一刀。交叉比较两边的边界值，切对后就能直接读出中位数。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/median-of-two-sorted-arrays/solutions/258842/xun-zhao-liang-ge-you-xu-shu-zu-de-zhong-wei-s-114/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 4 · 寻找两个正序数组的中位数",
+          "url": "https://leetcode.cn/problems/median-of-two-sorted-arrays/"
+        },
+        "canonicalKey": "lc-4",
+        "aliases": [
+          "两个有序数组的中位数",
+          "二分分割线",
+          "Median of Two Sorted Arrays",
+          "LC4",
+          "力扣4"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-142",
+        "topic": "算法刷题",
+        "title": "142. 环形链表 II",
+        "difficulty": "进阶",
+        "prompt": "如果沿 next 一直走会绕圈，返回第一次进入环的那个节点对象。没有环就返回 null。不能改动链表。pos 只用于画出尾部接回的位置。",
+        "answer": [
+          "先让慢指针每轮走 1 步，快指针走 2 步。比如 3 → 2 → 0 → −4 再回到 2，第一次追上是在 −4，真正的入口却是 2。",
+          "相遇时慢指针走了 t 步，快指针走了 2t 步。终点是同一个节点，快指针多走的 t 步一定刚好绕了整数圈。比如这次慢走 3 步、快走 6 步，差的 3 步正好是环的一圈。",
+          "让 p 从头走，q 从相遇点走，两人每轮各走 1 步。q 比 p 多走了 t 步。当 p 刚到入口，q 相当于从入口又绕了整数圈，也回到入口。更早时 p 还在环外，不可能碰到 q。"
+        ],
+        "points": [
+          "若环从头节点开始，p 和 q 一开始就相等，第二阶段一步也不用走。",
+          "要比较节点对象。值相同的两个节点可能根本没有环。"
+        ],
+        "code": "function detectCycle(head) {\n  let slow = head, fast = head\n  while (fast && fast.next) {\n    slow = slow.next\n    fast = fast.next.next\n    if (slow === fast) {\n      let p = head, q = slow\n      while (p !== q) {\n        p = p.next\n        q = q.next\n      }\n      return p\n    }\n  }\n  return null\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "快慢指针第一次在 −4 碰面。可以直接返回 −4 吗？",
+            "hint": "看尾部的箭头接回哪一格。试着从头和相遇点各走一步。",
+            "rows": [
+              {
+                "label": "链表",
+                "cells": [
+                  "3",
+                  "2",
+                  "0",
+                  "-4"
+                ],
+                "focus": [
+                  3
+                ],
+                "marked": [
+                  1
+                ],
+                "tags": [
+                  "",
+                  "",
+                  "",
+                  "慢快"
+                ],
+                "kind": "cycle"
+              }
+            ],
+            "choices": [
+              {
+                "text": "可以，第一次相遇就是入口",
+                "correct": false,
+                "why": "追上只能证明有环。沿箭头看，−4 后面接回了 2，第一次从环外走进来的是 2。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "3",
+                      "2",
+                      "0",
+                      "-4"
+                    ],
+                    "focus": [
+                      3
+                    ],
+                    "marked": [
+                      1
+                    ],
+                    "tags": [
+                      "",
+                      "",
+                      "",
+                      "相遇"
+                    ],
+                    "kind": "cycle"
+                  }
+                ]
+              },
+              {
+                "text": "还要从头和相遇点同步走",
+                "correct": true,
+                "why": "从 3 走一步到 2，从 −4 走一步也到 2。第二次会合的位置就是入口。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "3",
+                      "2",
+                      "0",
+                      "-4"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      1
+                    ],
+                    "tags": [
+                      "",
+                      "pq",
+                      "",
+                      ""
+                    ],
+                    "kind": "cycle"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表",
+              "尾部接回的下标 pos"
+            ],
+            "hint": "最多 5 个 -9～99 的整数，用逗号隔开。下标从 0 开始，-1 表示无环。空链留空并填 -1。",
+            "examples": [
+              [
+                "3,2,0,-4",
+                "1"
+              ],
+              [
+                "7,7",
+                "-1"
+              ],
+              [
+                "5,6,7",
+                "0"
+              ]
+            ],
+            "comparison": "用 Set 记录见过的节点，第一次重复访问的节点就是入口。快慢指针用两次会合，省掉了保存整条链表的空间。"
+          },
+          "cost": "时间 O(n)，额外空间 O(1)。n 是不同节点数。只移动指针，不改 next。",
+          "summary": "第一次追上说明有环，慢指针的步数正好是环长的整数倍。让一个指针从头走，另一个从相遇点同速走，第一次重合的位置就是入口。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/linked-list-cycle-ii/solutions/441131/huan-xing-lian-biao-ii-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 142 · 环形链表 II",
+          "url": "https://leetcode.cn/problems/linked-list-cycle-ii/"
+        },
+        "canonicalKey": "lc-142",
+        "aliases": [
+          "寻找入环节点",
+          "环的入口",
+          "Linked List Cycle II",
+          "LC142",
+          "力扣142"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-239",
+        "topic": "算法刷题",
+        "title": "239. 滑动窗口最大值",
+        "difficulty": "进阶",
+        "prompt": "一个宽度为 k 的窗口从数组左端滑到右端，每次向右移一格。按窗口出现的顺序，返回每个完整窗口里的最大值。",
+        "answer": [
+          "想象一排候选，下标越大越晚离开窗口。刚读到 2，它左边的 1 比它小，还比它先离开。以后只要 1 在，2 就在，所以 1 再也赢不了。",
+          "把队尾所有不比新数大的候选删掉，再放入新下标。这样队列从头到尾的值越来越小，最前面就是最大值。相等时留下更晚离开的那个。",
+          "队首还有另一种出局方式。比如窗口从 [3,1,2] 滑到 [1,2,0]，3 虽然最大，下标 0 已经在窗外。先移走过期下标，窗口凑够 k 个时再记答案。"
+        ],
+        "points": [
+          "队列存下标，才能判断是否离开窗口。i 是右端，窗口左端是 i − k + 1，因此下标 ≤ i − k 就过期了。",
+          "代码里 head 指向第一个有效位置。移走队首只要让它加一，不必让后面所有元素都往前搬。"
+        ],
+        "code": "function maxSlidingWindow(nums, k) {\n  const q = [], ans = []\n  let head = 0\n  for (let i = 0; i < nums.length; i++) {\n    if (head < q.length && q[head] <= i - k) {\n      head++\n    }\n    while (q.length > head) {\n      const last = q[q.length - 1]\n      if (nums[last] > nums[i]) break\n      q.pop()\n    }\n    q.push(i)\n    if (i >= k - 1) {\n      ans.push(nums[q[head]])\n    }\n  }\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "窗口宽 3，刚读到 2。左边的 1 还在窗口里，要留在候选队列吗？",
+            "hint": "比较 1 和 2 的大小，再看谁会先滑出窗口。",
+            "rows": [
+              {
+                "label": "数字",
+                "cells": [
+                  "3",
+                  "1",
+                  "2",
+                  "0",
+                  "4"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  0,
+                  1,
+                  2
+                ],
+                "tags": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "不用留，2 更大也更晚离开",
+                "correct": true,
+                "why": "就算 3 先走了，后面的 2 也总能胜过 1。保留 3 和 2 两个候选就够了。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "3",
+                      "1",
+                      "2",
+                      "0",
+                      "4"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      0,
+                      2
+                    ],
+                    "tags": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4"
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "要留，等 3 离开后再看",
+                "correct": false,
+                "why": "3 离开时，1 和 2 都还在。等 2 离开，1 早就出去了，轮不到 1 当最大值。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "3",
+                      "1",
+                      "2",
+                      "0",
+                      "4"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      0,
+                      2
+                    ],
+                    "tags": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "数组 nums",
+              "窗口宽 k"
+            ],
+            "hint": "用逗号隔开 1～7 个 -9 到 99 的整数。k 从 1 到数组长度。下排展示有效候选，格下小字是原下标。",
+            "examples": [
+              [
+                "3,1,2,0,4",
+                "3"
+              ],
+              [
+                "2,2,1,3",
+                "2"
+              ],
+              [
+                "-3,4,1",
+                "1"
+              ]
+            ],
+            "comparison": "每次重扫窗口，最坏要比较约 n×k 次。只淘汰过期或永远赢不了的候选，每个下标最多进队、出队各一次。"
+          },
+          "cost": "时间 O(n)。有效候选最多 k 个。这版 JS 用下标移动队首，数组保留旧位置，实际额外空间 O(n)。原数组不变。",
+          "summary": "我用递减的候选队列存下标。队首先去过期项，队尾去掉不比新数大的项。窗口满了就读队首。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/sliding-window-maximum/solutions/543426/hua-dong-chuang-kou-zui-da-zhi-by-leetco-ki6m/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 239 · 滑动窗口最大值",
+          "url": "https://leetcode.cn/problems/sliding-window-maximum/"
+        },
+        "canonicalKey": "lc-239",
+        "aliases": [
+          "单调队列求最大值",
+          "固定窗口最大值",
+          "Sliding Window Maximum",
+          "LC239",
+          "力扣239"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-199",
+        "topic": "算法刷题",
+        "title": "199. 二叉树的右视图",
+        "difficulty": "进阶",
+        "prompt": "站在树的右侧看，从上到下，每层只能看到最靠右的一个节点。按顺序返回这些节点的值，空树返回空数组。",
+        "answer": [
+          "第一层能看到 1，第二层能看到 3。第三层右子树没有节点，这时左子树里的 5 没有被挡住，也要记下来。",
+          "按根、右、左的顺序走。对同一层而言，两条路第一次分开时，走右边的那条先被访问，所以每层第一个遇到的节点正好最靠右。",
+          "深度从 0 开始。如果已经记了两层，答案长度就是 2。第一次走到深度 2 时正好相等，把它记下来。再遇到同层的节点就不覆盖了。"
+        ],
+        "points": [
+          "当前节点被挡住，孩子仍然有可能露出来。跳过记录之后，左右子树都要继续看。",
+          "层序遍历也能做。按从左到右的顺序访问时，取每层的最后一个节点即可。"
+        ],
+        "code": "function rightSideView(root) {\n  const ans = []\n  function visit(node, depth) {\n    if (!node) return\n    if (depth === ans.length) {\n      ans.push(node.val)\n    }\n    visit(node.right, depth + 1)\n    visit(node.left, depth + 1)\n  }\n  visit(root, 0)\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "右边的 3 已经到底了，左边的 5 还能看到吗？",
+            "hint": "只比较同一层。谁能挡住 5？",
+            "rows": [
+              {
+                "kind": "tree",
+                "label": "树",
+                "cells": [
+                  "1",
+                  "2",
+                  "3",
+                  "·",
+                  "5"
+                ],
+                "focus": [
+                  4
+                ],
+                "marked": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "能看到，结果是 [1,3,5]",
+                "correct": true,
+                "why": "第三层没有更靠右的节点。虽然 2 被挡住，仍要继续看它下面的 5。",
+                "rows": [
+                  {
+                    "kind": "tree",
+                    "label": "树",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "·",
+                      "5"
+                    ],
+                    "focus": [
+                      4
+                    ],
+                    "marked": [
+                      0,
+                      2,
+                      4
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "看不到，只沿右边走",
+                "correct": false,
+                "why": "只沿右孩子走会提前停在 3。第三层还有 5，右边没有节点能挡住它。",
+                "rows": [
+                  {
+                    "kind": "tree",
+                    "label": "树",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "·",
+                      "5"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "二叉树"
+            ],
+            "hint": "按层写最多 7 个位置，数值 -9～99，用逗号隔开。缺节点填 #，保留空位，空树可留空。",
+            "examples": [
+              [
+                "1,2,3,#,5"
+              ],
+              [
+                "1,2,3,#,5,#,4"
+              ],
+              [
+                ""
+              ]
+            ],
+            "comparison": "直接顺着 right 往下走，左边比右边深时就会漏层。先访问右边，再用左边补齐没有见过的深度。"
+          },
+          "cost": "时间 O(n)，递归栈 O(h)，结果有 h 个值。h 为树高，树的结构不变。",
+          "summary": "我先走右子树，再走左子树。每层第一次遇到的节点最靠右，只在深度等于答案长度时记录。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/binary-tree-right-side-view/solutions/213494/er-cha-shu-de-you-shi-tu-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 199 · 二叉树的右视图",
+          "url": "https://leetcode.cn/problems/binary-tree-right-side-view/"
+        },
+        "canonicalKey": "lc-199",
+        "aliases": [
+          "右侧看二叉树",
+          "每层最右节点",
+          "Binary Tree Right Side View",
+          "LC199",
+          "力扣199"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-22",
+        "topic": "算法刷题",
+        "title": "22. 括号生成",
+        "difficulty": "进阶",
+        "prompt": "给定 n 对圆括号，列出所有能正确配对的字符串。每种恰好出现一次，输出顺序不限。",
+        "answer": [
+          "把 n 对括号想成 n 次开门和 n 次关门。不能关一扇还没打开的门。写到任何位置，已写的右括号都不能比左括号多。",
+          "用 open 和 close 记录写过的数量。open < n 才有左括号可用，close < open 才有没配对的左括号可以关。两种都能放时，两条路都试。",
+          "每次放一个就递归，回来时拿掉最后一个，再试另一种。填满 2n 格时，左括号最多 n 个，右括号不超过左括号，所以两边刚好各 n 个。"
+        ],
+        "points": [
+          "只在最后检查两边数量不够。)( 的左右数量相同，第一步就已经不合法。",
+          "path.join 生成独立的字符串。退回上一步改动 path，已经存下来的答案不会跟着变。"
+        ],
+        "code": "function generateParenthesis(n) {\n  const ans = [], path = []\n  function write(open, close) {\n    if (path.length === 2 * n) {\n      ans.push(path.join(''))\n      return\n    }\n    if (open < n) {\n      path.push('(')\n      write(open + 1, close)\n      path.pop() // 撤回左括号\n    }\n    if (close < open) {\n      path.push(')')\n      write(open, close + 1)\n      path.pop() // 撤回右括号\n    }\n  }\n  write(0, 0)\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "共两对，已经写了 ()。下一格可以填右括号吗？",
+            "hint": "前面的左括号还有几个没配上？",
+            "rows": [
+              {
+                "label": "括号",
+                "cells": [
+                  "(",
+                  ")",
+                  "·",
+                  "·"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": []
+              }
+            ],
+            "choices": [
+              {
+                "text": "可以，右括号还剩一个",
+                "correct": false,
+                "why": "再放一个右括号就变成 ())。前面没有左括号可以和它配对，后面再补也来不及。",
+                "rows": [
+                  {
+                    "label": "括号",
+                    "cells": [
+                      "(",
+                      ")",
+                      ")",
+                      "·"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": []
+                  }
+                ]
+              },
+              {
+                "text": "只能先填左括号",
+                "correct": true,
+                "why": "已经放过的左右括号各一个，先放左括号，最后一格才能关上，得到 ()()。",
+                "rows": [
+                  {
+                    "label": "括号",
+                    "cells": [
+                      "(",
+                      ")",
+                      "(",
+                      ")"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": []
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "括号对数 n"
+            ],
+            "hint": "填 1～3 对。先从两对看懂撤销，再换三对观察同一前缀怎样分出不同答案。",
+            "examples": [
+              [
+                "2"
+              ],
+              [
+                "3"
+              ],
+              [
+                "1"
+              ]
+            ],
+            "comparison": "如果每格都能随便放左或右括号，4 格会试出 16 个串。两对的合法答案只有 (()) 和 ()()。遇到右括号将要超出的前缀，后面的格子就不用试了。"
+          },
+          "cost": "若合法答案有 C 种，时间 O(nC)，保存结果占 O(nC)，递归栈和当前路径额外占 O(n)。输入不变。",
+          "summary": "我只扩展合法前缀。左括号有额度就放，右括号要有未配对的左括号才能放。每次试完撤回，填满就保存。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/generate-parentheses/solutions/192912/gua-hao-sheng-cheng-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 22 · 括号生成",
+          "url": "https://leetcode.cn/problems/generate-parentheses/"
+        },
+        "canonicalKey": "lc-22",
+        "aliases": [
+          "合法括号组合",
+          "括号回溯",
+          "Generate Parentheses",
+          "LC22",
+          "力扣22"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-704",
+        "topic": "算法刷题",
+        "title": "704. 二分查找",
+        "difficulty": "基础",
+        "prompt": "给一组严格递增的整数和目标值 target。找到就返回从 0 开始的下标，找不到返回 −1。要求时间复杂度为 O(log n)。",
+        "answer": [
+          "先约定左右两端都算在搜索范围里。比如下标 0 到 4，中间是 2，对应的数是 5。要找 7，5 和它左边的数都太小，可以一次排除三格。",
+          "下次从 mid + 1 开始，因为 mid 已经比较过。反过来，如果中间值太大，就让右端退到 mid − 1。每轮至少少一格。",
+          "当 left 和 right 相等，还剩一个候选，必须再查一次。只有左端跑到右端的右边，才说明所有可能都排除了。"
+        ],
+        "points": [
+          "比较的是 nums[mid]，返回的是 mid。比如 7 在第 4 格，返回下标 3。",
+          "若区间只剩两格且目标较大，把 left 写成 mid 可能一次次回到原位。"
+        ],
+        "code": "function search(nums, target) {\n  let left = 0, right = nums.length - 1\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2)\n    if (nums[mid] === target) return mid\n    if (nums[mid] < target) {\n      left = mid + 1\n    } else {\n      right = mid - 1\n    }\n  }\n  return -1\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "要找 7，正中间是 5。下一轮从哪一格开始？",
+            "hint": "中间这格的 5 还有可能是 7 吗？",
+            "rows": [
+              {
+                "label": "数字",
+                "cells": [
+                  "1",
+                  "3",
+                  "5",
+                  "7",
+                  "9"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "tags": [
+                  "L",
+                  "",
+                  "M",
+                  "",
+                  "R"
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "从 7 开始，左端移到下标 3",
+                "correct": true,
+                "why": "从小到大排列，5 和左边所有数都小于 7。跳过它们，剩下 7 和 9。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "1",
+                      "3",
+                      "5",
+                      "7",
+                      "9"
+                    ],
+                    "focus": [
+                      3
+                    ],
+                    "marked": [
+                      3,
+                      4
+                    ],
+                    "tags": [
+                      "",
+                      "",
+                      "",
+                      "L",
+                      "R"
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "从 5 开始，左端移到下标 2",
+                "correct": false,
+                "why": "5 已经排除了。反复保留中点，在 [5,7] 里找 7 时会一直停在 5。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "1",
+                      "3",
+                      "5",
+                      "7",
+                      "9"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      2,
+                      3,
+                      4
+                    ],
+                    "tags": [
+                      "",
+                      "",
+                      "L",
+                      "",
+                      "R"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "升序数组",
+              "目标 target"
+            ],
+            "hint": "填 1～7 个严格递增的整数，用逗号隔开。数字和目标取 -9 到 99。",
+            "examples": [
+              [
+                "1,3,5,7,9",
+                "7"
+              ],
+              [
+                "1,3,5,7",
+                "2"
+              ],
+              [
+                "8",
+                "8"
+              ]
+            ],
+            "comparison": "循环写成 left < right 会漏查只剩一格的情况。试试在单个数字 8 中查找 8，就能看出等号的作用。"
+          },
+          "cost": "时间 O(log n)，额外空间 O(1)。区间不断减半，只读原数组。",
+          "summary": "我始终保留含两端的候选区间。找到就返回下标，没找到就连中点一起排除，直到范围为空。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/binary-search/solutions/980494/er-fen-cha-zhao-by-leetcode-solution-f0xw/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 704 · 二分查找",
+          "url": "https://leetcode.cn/problems/binary-search/"
+        },
+        "canonicalKey": "lc-704",
+        "aliases": [
+          "有序数组查找",
+          "闭区间二分",
+          "Binary Search",
+          "LC704",
+          "力扣704"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-32",
+        "topic": "算法刷题",
+        "title": "32. 最长有效括号",
+        "difficulty": "进阶",
+        "prompt": "给一串左右圆括号，找出连续且能正确配对的最长一段，返回它的字符个数。中间不能跳过字符。",
+        "answer": [
+          "先看 ()()。最后一个右括号只和下标 2 配对，但连着前面那一对，整段长 4。所以我们要知道的是能往左延伸到哪儿。",
+          "栈里放还没配上的左括号下标，栈底另放一个不能跨过的边界。初始边界是 −1，代表第一格前面。配成一对后弹掉左括号，新的栈顶就是最近的障碍。",
+          "比如 )()() 最前面的右括号配不上，边界改成 0。到下标 4 时，弹出配对的 3，栈顶又是 0。当前有效长度就是 4 − 0 = 4。"
+        ],
+        "points": [
+          "遇到右括号先弹一个下标。若栈空，刚才弹掉的是边界，这个右括号没配上，必须把它自己设为新边界。",
+          "栈顶也可能是还没配对的左括号。比如 (() 的第一格还没配上，只能取后面的 ()。"
+        ],
+        "code": "function longestValidParentheses(s) {\n  const stack = [-1]\n  let best = 0\n  for (let i = 0; i < s.length; i++) {\n    if (s[i] === '(') {\n      stack.push(i)\n    } else {\n      stack.pop()\n      if (stack.length === 0) {\n        stack.push(i) // 新边界\n      } else {\n        const stop = stack[stack.length - 1]\n        const len = i - stop\n        best = Math.max(best, len)\n      }\n    }\n  }\n  return best\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "读到 ()() 最后一个右括号，当前有效长度是 2 还是 4？",
+            "hint": "新的一对前面有没有挡住它的未配对字符？",
+            "rows": [
+              {
+                "label": "字符",
+                "cells": [
+                  "(",
+                  ")",
+                  "(",
+                  ")"
+                ],
+                "focus": [
+                  3
+                ],
+                "marked": [
+                  2
+                ],
+                "tags": [
+                  "0",
+                  "1",
+                  "2",
+                  "3"
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "4，两对可以连在一起",
+                "correct": true,
+                "why": "弹出下标 2 后，栈顶回到 −1。前面没有障碍，3 − (−1) = 4。",
+                "rows": [
+                  {
+                    "label": "字符",
+                    "cells": [
+                      "(",
+                      ")",
+                      "(",
+                      ")"
+                    ],
+                    "focus": [
+                      3
+                    ],
+                    "marked": [
+                      0,
+                      1,
+                      2
+                    ],
+                    "tags": [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "2，只看刚配好的一对",
+                "correct": false,
+                "why": "这只算了最后一对。它和前一对紧挨着，连起来仍然合法，长度应是 4。",
+                "rows": [
+                  {
+                    "label": "字符",
+                    "cells": [
+                      "(",
+                      ")",
+                      "(",
+                      ")"
+                    ],
+                    "focus": [
+                      3
+                    ],
+                    "marked": [
+                      2
+                    ],
+                    "tags": [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "括号串 s"
+            ],
+            "hint": "最多 7 个英文圆括号，可以留空。上排是字符，下排是栈里的下标，栈顶在右边。",
+            "examples": [
+              [
+                ")()())"
+              ],
+              [
+                "(()"
+              ],
+              [
+                "()()"
+              ]
+            ],
+            "comparison": "只数一共配成几对，会把 ())() 算成 4。中间多了一个右括号，两段不能拼接，最长只有 2。"
+          },
+          "cost": "时间 O(n)，最坏空间 O(n)。每个下标至多入栈、出栈一次，字符串不变。",
+          "summary": "我在栈底留一个边界。右括号能配上，就用当前下标减去弹出后的栈顶。配不上，就把当前下标设为新边界。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/longest-valid-parentheses/solutions/314683/zui-chang-you-xiao-gua-hao-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 32 · 最长有效括号",
+          "url": "https://leetcode.cn/problems/longest-valid-parentheses/"
+        },
+        "canonicalKey": "lc-32",
+        "aliases": [
+          "最长合法括号子串",
+          "括号栈下标",
+          "Longest Valid Parentheses",
+          "LC32",
+          "力扣32"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-69",
+        "topic": "算法刷题",
+        "title": "69. x 的平方根",
+        "difficulty": "基础",
+        "prompt": "给一个非负整数 x，返回平方根的整数部分。不能调用开方或幂函数。比如 8 的平方根在 2 和 3 之间，返回 2。",
+        "answer": [
+          "把 x 想成手里的小方块。8 块够铺 2 × 2，还剩 4 块。要铺 3 × 3 却少 1 块。所以要找的是能铺满的最大边长。",
+          "边长越大，需要的方块越多。试到 mid 能铺满，就先记进 ans，再去右边找更大的。铺不满就往左找，更大的也一定铺不满。",
+          "0 和 1 直接返回自己。其余情况下从 1 到 x 的一半取整就够了。因为边长 k 至少为 2 时，k × k 至少是 2 × k。"
+        ],
+        "points": [
+          "二分查找通常在相等时返回。这题可能永远碰不到平方刚好等于 x 的整数，所以要记住最近一次成功的边长。",
+          "找到能铺满的边长也不要立刻返回。比如 9 块铺 2 × 2 没问题，实际上还能铺 3 × 3。"
+        ],
+        "code": "function mySqrt(x) {\n  if (x < 2) {\n    return x\n  }\n  let left = 1, right = Math.floor(x / 2)\n  let ans = 1\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2)\n    const square = mid * mid\n    if (square <= x) {\n      ans = mid\n      left = mid + 1\n    } else {\n      right = mid - 1\n    }\n  }\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "8 块砖能拼出的最大正方形，边长是 2 还是 3？",
+            "hint": "要求拼满。还差一块也不算完成。",
+            "rows": [
+              {
+                "label": "方阵",
+                "cells": [
+                  "8",
+                  "3"
+                ],
+                "focus": [],
+                "marked": [],
+                "kind": "square"
+              }
+            ],
+            "choices": [
+              {
+                "text": "选 3，离 9 更近",
+                "correct": false,
+                "why": "边长 3 需要 9 块，手里只有 8 块。题目要求向下取整，不能四舍五入。",
+                "rows": [
+                  {
+                    "label": "方阵",
+                    "cells": [
+                      "8",
+                      "3"
+                    ],
+                    "focus": [],
+                    "marked": [],
+                    "kind": "square"
+                  }
+                ]
+              },
+              {
+                "text": "选 2，最多铺满 2 × 2",
+                "correct": true,
+                "why": "2 × 2 用掉 4 块。剩下的 4 块还不够再补一行、一列和右下角。",
+                "rows": [
+                  {
+                    "label": "方阵",
+                    "cells": [
+                      "8",
+                      "2"
+                    ],
+                    "focus": [],
+                    "marked": [],
+                    "kind": "square"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "非负整数 x"
+            ],
+            "hint": "演示用 0～36 块砖，便于看清每一格。代码适用原题的非负 32 位有符号整数范围。",
+            "examples": [
+              [
+                "8"
+              ],
+              [
+                "16"
+              ],
+              [
+                "0"
+              ]
+            ],
+            "comparison": "从 1 开始挨个试边长，需要约 √x 次。利用平方越来越大，每次只保留一半候选。"
+          },
+          "cost": "时间 O(log(x+1))，额外空间 O(1)。直接比较平方和 x，输入不变。",
+          "summary": "我在整数边长里二分。能铺满就记下它，继续找更大值，铺不满就缩小上界。最后记住的值就是答案。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/sqrtx/solutions/238553/x-de-ping-fang-gen-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 69 · x 的平方根",
+          "url": "https://leetcode.cn/problems/sqrtx/"
+        },
+        "canonicalKey": "lc-69",
+        "aliases": [
+          "整数平方根",
+          "二分找最大可行值",
+          "Sqrt(x)",
+          "LC69",
+          "力扣69"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-148",
+        "topic": "算法刷题",
+        "title": "148. 排序链表",
+        "difficulty": "进阶",
+        "prompt": "把单链表的节点按值从小到大排好，返回排序后的头节点。演示会拆开再连接原节点，空链也能处理。",
+        "answer": [
+          "4 → 2 → 1 → 3 一眼很难排。先从中间断开，得到 4 → 2 和 1 → 3。继续拆到每段只有一个节点，这时每一小段天然有序。",
+          "找中点时慢指针从头走，快指针先站在第二格。快的一次走两步，慢的一次走一步。快的走不动时，慢指针停在左半段的末尾。先保存右半段的头，再断开。",
+          "排好两半后，只比较各自的头。小的接到结果末尾，再从它那一边取下一个。某边空了，另一边本来就有序，整段接上就行。"
+        ],
+        "points": [
+          "两节点是检验拆分的好例子。如果慢指针停到第二格才断开，左半段还是原来两个节点，递归永远不会变小。",
+          "值相等时先接左边，原先靠前的节点仍在前面。下方链条表示已经接好的部分。"
+        ],
+        "code": "function sortList(head) {\n  if (!head || !head.next) return head\n  let slow = head, fast = head.next\n  while (fast && fast.next) {\n    slow = slow.next\n    fast = fast.next.next\n  }\n  const right = slow.next\n  slow.next = null\n  let a = sortList(head)\n  let b = sortList(right)\n  const dummy = { next: null }\n  let tail = dummy\n  while (a && b) {\n    if (a.val <= b.val) {\n      tail.next = a\n      a = a.next\n    } else {\n      tail.next = b\n      b = b.next\n    }\n    tail = tail.next\n  }\n  tail.next = a || b\n  return dummy.next\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "只剩 4 → 2 两个节点，应该在哪个节点后面断开？",
+            "hint": "两半都必须比原来的链表短，递归才能结束。",
+            "rows": [
+              {
+                "label": "链表",
+                "cells": [
+                  "4",
+                  "2"
+                ],
+                "focus": [],
+                "marked": [],
+                "linked": true
+              }
+            ],
+            "choices": [
+              {
+                "text": "在 4 后面断开",
+                "correct": true,
+                "why": "保存 2，再让 4 的 next 指向空。两个单节点都已经有序，比较后把 2 放前面。",
+                "rows": [
+                  {
+                    "label": "左",
+                    "cells": [
+                      "4"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": []
+                  },
+                  {
+                    "label": "右",
+                    "cells": [
+                      "2"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": []
+                  }
+                ]
+              },
+              {
+                "text": "在 2 后面断开",
+                "correct": false,
+                "why": "2 后面原本就是空。左边还是 4 → 2，再次排序时又回到了同一个问题。",
+                "rows": [
+                  {
+                    "label": "链表",
+                    "cells": [
+                      "4",
+                      "2"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [],
+                    "linked": true
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表"
+            ],
+            "hint": "填最多 5 个 -9 到 99 的整数，用逗号隔开。空链留空。拆分时快慢指针找中点，合并时看两边的头。",
+            "examples": [
+              [
+                "4,2,1,3"
+              ],
+              [
+                "3,1,3,2,0"
+              ],
+              [
+                ""
+              ]
+            ],
+            "comparison": "把值复制进数组再排序也能得到有序值，但要保存全部元素。这里在链表上改 next，递归栈占对数空间。若要满足常量空间进阶要求，可按长度 1、2、4 逐轮合并。"
+          },
+          "cost": "时间 O(n log n)，递归栈 O(log n)，每次合并只用常量个指针。会改动原链表的 next。",
+          "summary": "我用快慢指针找左半段末尾，断开后分别排序。再反复取较小的头节点，余下整段直接接上。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/sort-list/solutions/492301/pai-xu-lian-biao-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 148 · 排序链表",
+          "url": "https://leetcode.cn/problems/sort-list/"
+        },
+        "canonicalKey": "lc-148",
+        "aliases": [
+          "链表归并排序",
+          "链表找中点",
+          "Sort List",
+          "LC148",
+          "力扣148"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    }
+  ]
+}

@@ -26,7 +26,8 @@ class CurationTests(unittest.TestCase):
         curate.validate(self.questions, self.sources)
 
     def test_trace_diagrams_check_shape_and_values(self):
-        for ident, update in [('lc-141', {'marked': [0, 1]}), ('lc-160', {'cells': ['2'] * 6}),
+        for ident, update in [('lc-124', {'path': [0, 5]}), ('lc-4', {'cut': 2}),
+                              ('lc-69', {'cells': ['8', '10']}), ('lc-141', {'marked': [0, 1]}), ('lc-160', {'cells': ['2'] * 6}),
                               ('lc-56', {'cells': ['8','3']}),
                               ('lc-42', {'tags': ['0','7','0']}), ('lc-72', {'tags': []})]:
             q = copy.deepcopy(next(q for q in self.questions if q['id'] == ident))

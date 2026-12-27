@@ -2,21 +2,24 @@ import type { Walk } from './algorithmTrace';
 import { numbers } from './demoInputs';
 import type { DiagramRow } from './model';
 
-const cycleWalk: Walk = ([a, b], step) => {
+// 判环和找入口的第一阶段相同，第二阶段才让头指针与相遇点同速前进。
+const cycleWalk = (findEntry: boolean): Walk => ([a, b], step) => {
   const xs = numbers(a), pos = Number(b);
   // 用下标表示节点身份。-1 是空指针，仅构造连线时需要知道 pos。
   const next = (i: number) => i + 1 === xs.length ? pos : i + 1;
   let slow = xs.length ? 0 : -1, fast = slow;
   const place = (i: number) => i === -1 ? '空' : '下标 ' + i;
   const vars = () => ({ slow: place(slow), fast: place(fast) });
-  const rows = (): DiagramRow[] => [{
+  const rows = (p = slow, q = fast, restart = false): DiagramRow[] => [{
     label: '链表', kind: 'cycle', cells: xs.length ? xs.map(String) : ['∅'],
-    marked: pos < 0 ? [] : [pos], focus: xs.flatMap((_, i) => i === slow || i === fast ? [i] : []),
-    tags: xs.length ? xs.map((_, i) => (i === slow ? '慢' : '') + (i === fast ? '快' : '')) : [''],
+    marked: pos < 0 ? [] : [pos], focus: xs.flatMap((_, i) => i === p || i === q ? [i] : []),
+    tags: xs.length ? xs.map((_, i) => (i === p ? (restart ? 'p' : '慢') : '') + (i === q ? (restart ? 'q' : '快') : '')) : [''],
   }];
   step('let slow', xs.length ? '从同一个头出发' : '链表为空',
     xs.length ? '先别判相遇。两个指针刚出发当然在一起，走过之后再比才有意义。' : '头节点就是空，连第一步都迈不出。', rows(), vars());
+  let rounds = 0;
   while (fast !== -1 && next(fast) !== -1) {
+    rounds++;
     step('while (fast', '先看快指针能否走两步', '脚下和下一格都有节点，才能连续读两次 next。第二步允许落到空位。', rows(), vars());
     slow = next(slow);
     step('slow = slow', '慢指针走一步', '沿箭头前进。等快指针也走完这一轮，再比较位置。', rows(), vars());
@@ -24,6 +27,23 @@ const cycleWalk: Walk = ([a, b], step) => {
     fast = next(via);
     step('fast = fast', '快指针走两步', '先到' + place(via) + '，再到' + place(fast) + '。经过某格和停在某格要分清。', rows(), vars());
     if (slow === fast) {
+      if (findEntry) {
+        step('if (slow', '追上了，还要找入口',
+          '慢走了 ' + rounds + ' 步，快走了 ' + 2 * rounds + ' 步。站在同一个节点，快多走的 ' + rounds + ' 步正好是环长的整数倍。', rows(), vars());
+        let p = 0, q = slow;
+        const pointers = () => ({ p: place(p), q: place(q) });
+        step('let p = head', 'p 从头走，q 留在相遇点',
+          'q 领先的步数是环长的整数倍。等 p 到达入口，q 恰好也在入口。', rows(p, q, true), pointers());
+        while (p !== q) {
+          p = next(p);
+          q = next(q);
+          step('while (p !==', '两个指针各走一步',
+            p === q ? '现在两人到了同一格。p 刚进入环，q 也恰好在这里。' : 'p 还在环外，q 在环内。两人保持相同速度，继续往前。', rows(p, q, true), pointers(), 'q = q.next');
+        }
+        step('return p', '入口在下标 ' + p, p === 0 ? '刚把 p 放到头节点就和 q 重合了。头节点本身就是入口。'
+          : '第一次同速会合的位置就是入口。函数返回这个节点对象，图上用下标区分同值节点。', rows(p, q, true), { '入口下标': p, '节点值': xs[p] });
+        return String(p);
+      }
       step('if (slow', '追上了，返回 true', '走完一轮又站在同一个节点。快指针能绕回来追上慢指针，说明有环。', rows(), vars());
       return 'true';
     }
@@ -31,8 +51,9 @@ const cycleWalk: Walk = ([a, b], step) => {
       ? '虽然节点的值一样，下标却不同。比较对象可以避开这个陷阱。' : '只在同一轮结束时检查是否站在同一个节点。这一轮没有相遇。', rows(), vars());
   }
   step('while (fast', '不能再走两步', fast === -1 ? '快指针已经是空，不能再读 next。' : '下一格为空，再往前走会读到空指针的 next。', rows(), vars());
-  step('return false', '走到了尽头，返回 false', '沿着 next 能走到空，就不可能一直绕圈。', rows(), vars());
-  return 'false';
+  const result = findEntry ? 'null' : 'false';
+  step('return ' + result, '走到了尽头，返回 ' + result, '沿着 next 能走到空，就不可能一直绕圈。', rows(), vars());
+  return result;
 };
 
 const joinWalk: Walk = (inputs, step) => {
@@ -127,5 +148,5 @@ const distinctWalk: Walk = ([a], step) => {
 };
 
 export const pointerWalks: Record<string, Walk> = {
-  'lc-141': cycleWalk, 'lc-160': joinWalk, 'lc-19': removeWalk, 'lc-82': distinctWalk,
+  'lc-141': cycleWalk(false), 'lc-142': cycleWalk(true), 'lc-160': joinWalk, 'lc-19': removeWalk, 'lc-82': distinctWalk,
 };

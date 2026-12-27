@@ -130,6 +130,59 @@ const reorderWalk: Walk = ([a], step) => {
   return result.join(',');
 };
 
+const sortWalk: Walk = ([a], step) => {
+  // 数组切片只用于冻结当前帧，实际展示的 JS 通过断开、重接 next 复用节点。
+  function sort(xs: number[], depth: number): number[] {
+    if (xs.length < 2) {
+      step('if (!head', xs.length ? '只剩 ' + xs[0] + '，直接交回' : '空链直接返回',
+        '没有第二个节点，已经不可能有逆序。递归在这里停下。', [chain('当前', xs)], { '层数': depth });
+      return xs;
+    }
+    let slow = 0, fast = 1;
+    const mid = () => [chain('当前', xs, [slow, fast], [], xs.map((_, i) => i === slow ? '慢' : i === fast ? '快' : ''))];
+    step('let slow', '给这 ' + xs.length + ' 个节点找中点',
+      '慢指针从头出发，快指针领先一格。哪怕只剩两个节点，慢指针也会停在左边。', mid(), { '层数': depth });
+    while (fast + 1 < xs.length) {
+      slow++;
+      fast += 2;
+      step('while (fast', '慢走一步，快走两步',
+        '快指针先探到末尾。它不能再走两步时，慢指针所在的节点就是左半段的尾巴。', mid(), { slow: xs[slow], fast: xs[fast] ?? '空' }, 'fast = fast.next.next');
+    }
+    const left = xs.slice(0, slow + 1), right = xs.slice(slow + 1);
+    step('const right', '先记住右半段的头 ' + right[0],
+      '如果先断开，沿着原来的头就找不到后半段了。先保存慢指针的下一站。', [chain('当前', xs, [slow + 1], [slow])], { right: right[0] });
+    step('slow.next = null', '断开成两段', '现在两段都比原来短。每段各自排好序后，就能只比较两边的头。', [chain('左', left), chain('右', right)], { '左长': left.length, '右长': right.length });
+    step('let a = sortList', '先排左边', '右边先放好。等左边递归结束，拿到排好序的新头。', [chain('左', left, [0]), chain('右', right)], { '层数': depth });
+    const first = sort(left, depth + 1);
+    step('let b = sortList', '左边排好，再排右边', '左半段已经从小到大排好，右半段用同样的办法处理。', [chain('左', first), chain('右', right, [0])], { a: first[0] });
+    const second = sort(right, depth + 1);
+    const out: number[] = [];
+    let i = 0, j = 0;
+    const parts = () => [chain('左', first.slice(i), [0]), chain('右', second.slice(j), [0]), chain('接好', out, [], [out.length - 1])];
+    const vars = () => ({ a: first[i] ?? '空', b: second[j] ?? '空', tail: out[out.length - 1] ?? '虚' });
+    step('const dummy', '准备合并两段有序链', '用一个虚拟头接住第一个节点。浅色格标出已接好的末尾 tail。', parts(), vars(), 'let tail');
+    while (i < first.length && j < second.length) {
+      const takeLeft = first[i] <= second[j];
+      step('while (a && b)', '比较 ' + first[i] + ' 和 ' + second[j],
+        first[i] === second[j] ? '值一样，先拿左边的，保证原来排在前面的节点仍然在前。'
+          : '两段都已排好，剩下最小的节点一定在其中一个头上。', parts(), vars(), 'if (a.val');
+      const value = takeLeft ? first[i++] : second[j++];
+      out.push(value);
+      step(takeLeft ? 'tail.next = a' : 'tail.next = b', '接上' + (takeLeft ? '左' : '右') + '边的 ' + value,
+        '只推进被取走的那一边，另一条链的头还要参加下次比较。', parts(), { a: first[i] ?? '空', b: second[j] ?? '空', '刚接上': value }, takeLeft ? 'a = a.next' : 'b = b.next');
+      step('tail = tail.next', '尾指针跟到 ' + value, '下一次要接在它后面。尾指针不前进，刚连好的节点就会被覆盖。', parts(), vars());
+    }
+    out.push(...first.slice(i), ...second.slice(j));
+    step('tail.next = a || b', '剩下的整段接上', '一边已经空了。另一边有序，直接连到末尾，不用再挨个比较。', [chain('接好', out, [], [out.length - 1])], { '结果': out.join('→') });
+    step('return dummy.next', depth ? '把排好的一段交回上层' : '整条链已经排好', '取虚拟头的下一站，这才是本段排序后的第一个真实节点。', [chain('结果', out, [0])], { '新头': out[0], '层数': depth });
+    return out;
+  }
+  const xs = numbers(a);
+  step('function sortList', '从整条链开始', '先拆小，再把排好序的两段拼回来。图中层数从 0 开始，表示当前拆了几次。', [chain('原链', xs)], { '节点数': xs.length });
+  return sort(xs, 0).join(',');
+};
+
 export const linkedWalks: Record<string, Walk> = {
+  'lc-148': sortWalk,
   'lc-92': betweenWalk, 'lc-23': mergeManyWalk, 'lc-143': reorderWalk,
 };

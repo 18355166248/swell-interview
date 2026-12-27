@@ -152,3 +152,59 @@ export function IntervalDiagram({ rows }: { rows: DiagramRow[] }) {
     </svg>
   );
 }
+
+// 两排共用分割线，每格到线的距离表示它离切点还有几个位置。
+export function PartitionDiagram({ rows }: { rows: DiagramRow[] }) {
+  const left = rows.reduce((sum, row) => sum + (row.cut ?? 0), 0);
+  const right = rows.reduce((sum, row) => sum + row.cells.length, 0) - left;
+  const label = rows.map(r => r.label + ' 左侧 ' + (r.cells.slice(0, r.cut).join('、') || '空')
+    + '，右侧 ' + (r.cells.slice(r.cut).join('、') || '空')).join('。');
+  return (
+    <svg className="walk-graph" viewBox="0 0 288 108" role="img" aria-label={label}>
+      <text className="walk-note" x="98" y="17">左边 {left} 个</text>
+      <text x="222" y="17">右边 {right} 个</text>
+      <rect x="27" y="25" width="132" height="80" rx="7" fill="var(--lesson-tint)" />
+      <line x1="160" x2="160" y1="7" y2="104" stroke="var(--mark)" strokeDasharray="4 3" strokeWidth="2" />
+      {rows.map((row, k) => {
+        const cut = row.cut ?? 0;
+        return (
+          <g key={row.label} transform={'translate(0 ' + (45 + 38 * k) + ')'}>
+            <text x="13" y="5">{row.label}</text>
+            {cut === 0 && <text className="walk-index" x="142" y="5">−∞</text>}
+            {cut === row.cells.length && <text className="walk-index" x="178" y="5">+∞</text>}
+            {row.cells.map((value, i) => (
+              <g key={i} transform={'translate(' + (160 + (i - cut + 0.5) * 32) + ' 0)'}>
+                <rect x="-13" y="-14" width="26" height="28" rx="6" fill="var(--key)"
+                  stroke={i === cut || i === cut - 1 ? 'var(--mark)' : 'var(--line-strong)'} />
+                <text y="5">{value}</text>
+              </g>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function SquareDiagram({ row }: { row: DiagramRow }) {
+  const [available, side] = row.cells.map(Number);
+  const need = side * side;
+  const unit = Math.min(30, 90 / Math.max(side, 1));
+  const offset = (108 - side * unit) / 2;
+  const balance = need > available ? '还差 ' + (need - available) + ' 块'
+    : need === available ? '刚好铺满' : '还剩 ' + (available - need) + ' 块';
+  return (
+    <svg className="walk-graph" viewBox="0 0 272 108" role="img"
+      aria-label={'边长 ' + side + '，需要 ' + need + ' 块，手里有 ' + available + ' 块，' + balance}>
+      {!side && <text x="54" y="59">空</text>}
+      {Array.from({ length: need }, (_, i) => (
+        <rect key={i} x={offset + (i % side) * unit + 1} y={offset + Math.floor(i / side) * unit + 1}
+          width={unit - 2} height={unit - 2} rx="2" fill={i < available ? 'var(--focus)' : 'none'}
+          stroke={i < available ? 'none' : 'var(--danger)'} strokeDasharray="3 2" />
+      ))}
+      <text x="188" y="29">手里有 {available} 块</text>
+      <text x="188" y="58">{side} × {side} = {need}</text>
+      <text className="walk-note" x="188" y="87">{balance}</text>
+    </svg>
+  );
+}

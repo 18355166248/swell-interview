@@ -1,4 +1,6 @@
 import { checkNewExample, numbers } from './demoInputs';
+import { candidateWalks } from './candidateWalks';
+import { searchWalks } from './searchWalks';
 import { pointerWalks } from './pointerWalks';
 import { prefixWalks } from './prefixWalks';
 import { scanWalks } from './scanWalks';
@@ -257,7 +259,7 @@ const reverseWalk: Walk = ([list], step) => {
 
 const walks: Record<string, Walk> = {
   ...arrayWalks, ...structureWalks, ...sequenceWalks, ...linkedWalks, ...traversalWalks,
-  ...pointerWalks, ...prefixWalks, ...scanWalks,
+  ...pointerWalks, ...prefixWalks, ...scanWalks, ...candidateWalks, ...searchWalks,
   'lc-3': windowWalk, 'lc-88': mergeWalk, 'lc-20': bracketWalk, 'lc-165': versionWalk, 'lc-206': reverseWalk,
 };
 

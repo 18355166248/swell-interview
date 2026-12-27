@@ -1,4 +1,4 @@
-import { IntervalDiagram, PointerDiagram, PrefixTable, RainDiagram } from './WalkDiagrams';
+import { IntervalDiagram, PartitionDiagram, PointerDiagram, PrefixTable, RainDiagram, SquareDiagram } from './WalkDiagrams';
 import type { DiagramRow } from '../domain/model';
 
 // 演示最多三层，以完全二叉树的位置放节点，缺孩子时仍保留左右关系。
@@ -6,14 +6,18 @@ function TreeDiagram({ row, mistake }: { row: DiagramRow; mistake: boolean }) {
   const x = [130, 66, 194, 34, 98, 162, 226];
   const y = [17, 57, 57, 97, 97, 97, 97];
   const label = row.cells.map((v, i) => v === '·' ? '空' : v + (row.focus?.includes(i) ? '（正在读）' : row.marked?.includes(i) ? '（已标记）' : ''));
+  // 按位置连起路径，节点值相同也不会把另一侧的分支一起点亮。
+  const path = row.path ?? [];
+  const route = path.length ? '。当前路径 ' + path.map(i => row.cells[i]).join(' 到 ') : '';
   return (
     <div className="algo-diagram algo-tree" data-mistake={mistake || undefined}>
       {row.cells[0] === '·' ? '空树' : (
-        <svg viewBox="0 0 260 114" role="img" aria-label={'从上到下，逐层从左到右 ' + label.join('、')}>
+        <svg viewBox="0 0 260 114" role="img" aria-label={'从上到下，逐层从左到右 ' + label.join('、') + route}>
           {row.cells.map((value, i) => {
             if (!i || value === '·') return null;
             const parent = Math.floor((i - 1) / 2);
-            return <line key={i} x1={x[parent]} y1={y[parent]} x2={x[i]} y2={y[i]} />;
+            const active = path.includes(i) && path.includes(parent);
+            return <line key={i} data-active={active || undefined} x1={x[parent]} y1={y[parent]} x2={x[i]} y2={y[i]} />;
           })}
           {row.cells.map((value, i) => value !== '·' && (
             <g key={i} transform={'translate(' + x[i] + ' ' + y[i] + ')'}
@@ -57,9 +61,11 @@ function GridDiagram({ rows, mistake }: { rows: DiagramRow[]; mistake: boolean }
 
 export function Diagram({ rows, mistake = false }: { rows: DiagramRow[]; mistake?: boolean }) {
   const kind = rows[0]?.kind;
-  if (kind === 'cycle' || kind === 'join' || kind === 'rain' || kind === 'dp' || kind === 'interval') {
+  if (kind && ['cycle', 'join', 'rain', 'dp', 'interval', 'partition', 'square'].includes(kind)) {
     return (
       <div className="algo-diagram algo-walk" data-mistake={mistake || undefined}>
+        {kind === 'partition' && <PartitionDiagram rows={rows} />}
+        {kind === 'square' && <SquareDiagram row={rows[0]} />}
         {kind === 'dp' && <PrefixTable rows={rows} />}
         {kind === 'rain' && <RainDiagram row={rows[0]} />}
         {kind === 'interval' && <IntervalDiagram rows={rows} />}

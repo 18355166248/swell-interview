@@ -100,6 +100,16 @@ describe('图解和 JS 代码联动', () => {
   const demos = questions.filter(q => q.lesson);
   const find = (id: string) => demos.find(q => q.id === id)!;
   const extra: Record<string, string[][]> = {
+    'lc-124': [['-8'], ['0,0,0'], ['2,#,3,#,#,-6,4'], ['-1,4,4,2,2,2,2']],
+    'lc-4': [['1,2,3',''], ['3','-1'], ['1,1','1,1'], ['0,0,1,2','-9,3,4']],
+    'lc-142': [['','-1'], ['1','0'], ['2,2,2,2,2','3'], ['1,2,3,4,5','4']],
+    'lc-239': [['1','1'], ['1,1,1','2'], ['4,3,2,1','2'], ['-1,-2,6,3,7,-3,0','7']],
+    'lc-199': [['#'], ['-1'], ['1,2,#,3'], ['1,2,2,3,#,#,4']],
+    'lc-22': [],
+    'lc-704': [['1,2','2'], ['-9','99'], ['-9,2,8,10','-9']],
+    'lc-32': [[''], ['))))'], ['((((((('], ['((()))'], ['())()']],
+    'lc-69': [['1'], ['2'], ['3'], ['9'], ['15'], ['35'], ['36']],
+    'lc-148': [[''], ['4'], ['1,1'], ['5,4,3,2,1'], ['-1,3,-1,0,-9']],
     'lc-141': [['','-1'], ['9,9','-1'], ['9,9','0'], ['1,2,3,4,5','4']],
     'lc-56': [['1,1'], ['3,3/1,3/0,0'], ['9,9/0,1/3,4/5,7']],
     'lc-415': [['7','98'], ['99999','99999'], ['0','10']],
@@ -155,10 +165,23 @@ describe('图解和 JS 代码联动', () => {
             return node
           }
           const root = tree(0);`;
+        const cycle = `const nodes = A.map(val => ({ val }))
+          nodes.forEach((node,i) => { node.next = nodes[i+1] ?? nodes[Number(b)] ?? null })
+          const root = nodes[0] ?? null;`;
         const calls: Record<string, string> = {
-          'lc-141': `const nodes = A.map(val => ({ val }))
-            nodes.forEach((node,i) => { node.next = nodes[i+1] ?? nodes[Number(b)] ?? null })
-            hasCycle(nodes[0] ?? null)`,
+          'lc-124': tree + 'maxPathSum(root)',
+          'lc-4': 'findMedianSortedArrays(A, B)',
+          'lc-142': cycle + `const entry = detectCycle(root)
+            if (entry !== (nodes[Number(b)] ?? null)) throw new Error('应返回原链的入口节点或 null')
+            entry === null ? null : nodes.indexOf(entry)`,
+          'lc-239': 'JSON.stringify(maxSlidingWindow(A, Number(b)))',
+          'lc-199': tree + 'JSON.stringify(rightSideView(root))',
+          'lc-22': 'JSON.stringify(generateParenthesis(Number(a)))',
+          'lc-704': 'search(A, Number(b))',
+          'lc-32': 'longestValidParentheses(a)',
+          'lc-69': 'mySqrt(Number(a))',
+          'lc-148': links('sortList(list(A))'),
+          'lc-141': cycle + 'hasCycle(root)',
           'lc-56': "JSON.stringify(merge(a.split('/').map(row => row.split(',').map(Number))))",
           'lc-415': 'addStrings(a,b)',
           'lc-72': 'minDistance(a,b)',
@@ -215,12 +238,73 @@ describe('图解和 JS 代码联动', () => {
           expect(frame.why.length).toBeGreaterThan(5);
           for (const row of frame.rows) {
             if (row.tags) expect(row.tags).toHaveLength(row.cells.length);
+            if (row.cut !== undefined) {
+              expect(row.cut).toBeGreaterThanOrEqual(0);
+              expect(row.cut).toBeLessThanOrEqual(row.cells.length);
+            }
+            if (row.path) {
+              expect(new Set(row.path).size).toBe(row.path.length);
+              row.path.forEach((pos, i, path) => {
+                expect(row.cells[pos]).not.toBe('·');
+                if (i) expect(Math.floor((Math.max(pos, path[i - 1]) - 1) / 2)).toBe(Math.min(pos, path[i - 1]));
+              });
+            }
             for (const i of [...(row.focus ?? []), ...(row.marked ?? [])]) expect(row.cells[i]).toBeTruthy();
           }
         }
       }
     });
   }
+  it('整条路径和单边返回值不同，右边缺层时仍可看见左边', () => {
+    const full = buildTrace(find('lc-124'), ['-3,9,20,#,#,15,7']);
+    expect(full.frames.at(-1)?.rows[0].path).toEqual([5,2,6]);
+    expect(full.frames.find(f => f.variables.gain === 35)).toMatchObject({ variables: { best: 42 }, rows: [{ path: [2,5] }] });
+    expect(buildTrace(find('lc-124'), ['-5,-4,-2']).result).toBe('-2');
+    const right = buildTrace(find('lc-199'), ['1,2,3,#,5']);
+    expect(right.frames.at(-1)?.rows[0].marked).toEqual([0,2,4]);
+    expect(right.result).toBe('[1,3,5]');
+  });
+
+  it('中位数切点总数不变，严格查找包含最后一格，平方根保留最后可行值', () => {
+    const median = buildTrace(find('lc-4'), ['1,2','3,4,5']);
+    expect(median.frames.filter(f => 'i' in f.variables).map(f => f.rows.map(r => r.cut))).toEqual([[1,2],[2,1]]);
+    expect(median.result).toBe('3');
+    expect(buildTrace(find('lc-4'), ['5,7','1,2,3,4']).result).toBe('3.5');
+    expect(buildTrace(find('lc-704'), ['1,2','2']).result).toBe('1');
+    for (let x = 0; x <= 36; x++) expect(buildTrace(find('lc-69'), [String(x)]).result).toBe(String(Math.floor(Math.sqrt(x))));
+  });
+
+  it('入口可能不是首次相遇点，拆成两半之后不能丢节点', () => {
+    const loop = buildTrace(find('lc-142'), ['3,2,0,-4','1']);
+    expect(loop.frames.find(f => f.title.includes('追上了'))?.rows[0].focus).toEqual([3]);
+    expect(loop.frames.at(-1)?.rows[0].focus).toEqual([1]);
+    const sort = buildTrace(find('lc-148'), ['4,2,1,3']);
+    expect(sort.frames.find(f => f.title.includes('断开成两段'))?.rows.map(r => r.cells)).toEqual([['4','2'],['1','3']]);
+    expect(sort.result).toBe('1,2,3,4');
+  });
+
+  it('相同的数保留较晚下标，过期队首离开窗口', () => {
+    const same = buildTrace(find('lc-239'), ['2,2,1','2']);
+    expect(same.frames.at(-1)?.rows[1].tags).toEqual(['1','2']);
+    const slide = buildTrace(find('lc-239'), ['3,1,2,0,4','3']);
+    expect(slide.frames.find(f => f.title.includes('过期的'))?.rows[1].cells).toEqual(['2']);
+    expect(slide.result).toBe('[3,2,4]');
+  });
+
+  it('生成只扩展合法前缀，最长有效段不能跨过多余的右括号', () => {
+    const gen = buildTrace(find('lc-22'), ['3']);
+    expect(JSON.parse(gen.result)).toHaveLength(5);
+    for (const frame of gen.frames) {
+      const seq = frame.rows[0].cells.join('');
+      expect(seq.split(')').length).toBeLessThanOrEqual(seq.split('(').length);
+    }
+    const broken = buildTrace(find('lc-32'), ['())()']);
+    expect(broken.frames.some(f => f.variables['新边界'] === 2)).toBe(true);
+    expect(broken.frames.find(f => f.title.includes('下标 2 是右'))?.why).toContain('只剩边界');
+    expect(broken.result).toBe('2');
+    expect(buildTrace(find('lc-32'), ['()()']).result).toBe('4');
+  });
+
   it('验证缓存刷新和分组反转中的中间状态', () => {
     const cache = buildTrace(find('lc-146'), ['2', '1=7 2=8 1 3=9 2']);
     expect(cache.frames.find(f => f.title === '命中，返回 7')?.rows[0].cells).toEqual(['1', '2']);
@@ -387,6 +471,9 @@ describe('图解和 JS 代码联动', () => {
 
   it('拒绝无序数组、越界输入和失效的语句定位', () => {
     for (const [id, inputs] of Object.entries({
+      'lc-124': ['#'], 'lc-4': ['2,1',''], 'lc-142': ['2,3','2'], 'lc-239': ['3,4','0'],
+      'lc-199': ['1,#,2,3'], 'lc-22': ['4'], 'lc-704': ['1,1','1'], 'lc-32': ['(a)'],
+      'lc-69': ['-1'], 'lc-148': ['1,2,3,4,5,6'],
       'lc-141': ['1','1'], 'lc-56': ['3,2/4,5'], 'lc-415': ['02','3'], 'lc-72': ['abcde','ab'],
       'lc-42': ['1,-1,2'], 'lc-1143': ['','b'], 'lc-160': ['','1',''], 'lc-19': ['1,2','3'],
       'lc-82': ['3,2,1'], 'lc-93': ['1.2.3.4'],

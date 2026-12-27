@@ -49,12 +49,27 @@ def validate_lesson(q):
         require(part.get('rows'), f'{ident}: 图示缺失')
         rows = part['rows']
         kind = rows[0].get('kind')
-        require(kind in (None, 'land', 'tree', 'matrix', 'dp', 'cycle', 'join', 'rain', 'interval') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
+        require(kind in (None, 'land', 'tree', 'matrix', 'dp', 'cycle', 'join', 'rain', 'interval', 'partition', 'square') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
         for row in rows:
             cells = row.get('cells')
             require(row.get('label') and isinstance(cells, list) and cells and all(isinstance(c, str) and c for c in cells), f'{ident}: 图示内容无效')
             if kind == 'tree':
                 require(len(rows) == 1 and len(cells) <= 7 and all(i == 0 or v == '·' or cells[(i - 1) // 2] != '·' for i, v in enumerate(cells)), f'{ident}: 树形图无效')
+                path = row.get('path', [])
+                require(isinstance(path, list) and all(type(i) is int and 0 <= i < len(cells) and cells[i] != '·' for i in path)
+                        and len(path) == len(set(path)) and all((max(i,j)-1)//2 == min(i,j) for i,j in zip(path, path[1:])),
+                        f'{ident}: 树的路径不连续')
+            if kind == 'partition':
+                cut = row.get('cut')
+                require(len(rows) == 2 and len(cells) <= 5 and type(cut) is int and 0 <= cut <= len(cells) and
+                        all(re.fullmatch(r'-?[0-9]{1,2}', v) for v in cells) and list(map(int, cells)) == sorted(map(int, cells)),
+                        f'{ident}: 数组切点无效')
+                if row is rows[-1]:
+                    total = sum(len(r['cells']) for r in rows)
+                    require(total <= 7 and sum(r['cut'] for r in rows) == (total+1)//2, f'{ident}: 切分数量错误')
+            if kind == 'square':
+                require(len(rows) == 1 and len(cells) == 2 and all(re.fullmatch('[0-9]{1,2}', v) for v in cells)
+                        and int(cells[0]) <= 36 and int(cells[1]) <= 9, f'{ident}: 方阵无效')
             if kind == 'interval':
                 result = row is rows[-1]
                 size_ok = len(cells) in (2, 4, 6, 8) if result else len(cells) == 2

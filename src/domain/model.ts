@@ -14,13 +14,15 @@ export interface InterviewSource {
 }
 export interface InterviewEvidence { sourceId: string; locator: string }
 export interface DiagramRow {
-  kind?: 'tree' | 'land' | 'matrix' | 'dp' | 'cycle' | 'join' | 'rain' | 'interval';
+  kind?: 'tree' | 'land' | 'matrix' | 'dp' | 'cycle' | 'join' | 'rain' | 'interval' | 'partition' | 'square';
   label: string;
   cells: string[];
   focus?: number[];
   marked?: number[];
   tags?: string[];
   linked?: boolean;
+  path?: number[];
+  cut?: number;
 }
 export interface AlgorithmLesson {
   quiz: {
