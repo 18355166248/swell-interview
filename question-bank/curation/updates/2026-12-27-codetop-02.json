@@ -1,0 +1,1658 @@
+{
+  "version": 1,
+  "id": "2026-12-27-codetop-02",
+  "checkedAt": "2026-12-27",
+  "baseSha256": "13048b6de0b40c75382739f7484e4cd2c9dfe2bd54cb65d926cd363ece6d1e61",
+  "changes": [
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-1",
+        "topic": "算法刷题",
+        "title": "1. 两数之和",
+        "difficulty": "基础",
+        "prompt": "从数组里选两个不同位置的数，使它们的和等于 target。返回这两个下标，从 0 开始。题目保证恰好有一组答案。",
+        "answer": [
+          "读到 4 时，先问“前面有没有 6 − 4，也就是 2？”这样就把找一对数变成了找一个数。",
+          "用 Map 记下已经看过的数和它的下标。表里有 2 → 1，说明搭档在下标 1。现在的 4 在下标 2，直接交出 [1, 2]。",
+          "每轮先查再存。查的时候表里只有左边的位置，所以不可能选中自己。两个相同的数也能配对，前提是先后读到了两格。"
+        ],
+        "points": [
+          "用 seen.has 判断有没有搭档。get 返回的下标可能是 0，直接当真假值会漏掉第一格。",
+          "能找到答案是因为读到一对数中靠后的那个时，另一个必定已经存过。"
+        ],
+        "code": "function twoSum(nums, target) {\n  const seen = new Map()\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i]\n    if (seen.has(need)) {\n      return [seen.get(need), i]\n    }\n    seen.set(nums[i], i)\n  }\n  return []\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "目标是 6。刚读到第一个 3，能直接返回 [0, 0] 吗？",
+            "hint": "下标像座位号。两个人能坐在同一个座位上吗？",
+            "rows": [
+              {
+                "label": "数字",
+                "cells": [
+                  "3",
+                  "2",
+                  "4"
+                ],
+                "focus": [
+                  0
+                ],
+                "tags": [
+                  "0",
+                  "1",
+                  "2"
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "能，3 + 3 正好是 6",
+                "correct": false,
+                "why": "两个 0 都指向第一格，它只出现了一次。先把自己存进表再查，就可能犯这个错。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "3",
+                      "2",
+                      "4"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "tags": [
+                      "0",
+                      "1",
+                      "2"
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "不能，还得找另一个位置",
+                "correct": true,
+                "why": "继续读到 4 时，左边已有 2。下标 1 和 2 各用一次，和正好是 6。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "3",
+                      "2",
+                      "4"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      1
+                    ],
+                    "tags": [
+                      "0",
+                      "1",
+                      "2"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "数组 nums",
+              "目标 target"
+            ],
+            "hint": "填 2～7 个 -9 到 99 的整数，用逗号隔开。目标和须恰好对应一对下标。",
+            "examples": [
+              [
+                "3,2,4",
+                "6"
+              ],
+              [
+                "3,3",
+                "6"
+              ],
+              [
+                "-2,5,0,9",
+                "7"
+              ]
+            ],
+            "comparison": "若先存后查，[3,2,4] 的首个 3 会立刻找到自己。若换成两层循环从 i + 1 开始找，答案也对，但最坏要比较约 n²/2 对。"
+          },
+          "cost": "平均时间 O(n)，额外空间 O(n)。每个数至多查一次、存一次，原数组不变。",
+          "summary": "我把已经走过的数和下标放进表里。先找差值，找不到才存自己，这样两个下标一定不同。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/two-sum/solutions/434597/liang-shu-zhi-he-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 1 · 两数之和",
+          "url": "https://leetcode.cn/problems/two-sum/"
+        },
+        "canonicalKey": "lc-1",
+        "aliases": [
+          "哈希表查补数",
+          "补数",
+          "先查再存",
+          "Two Sum",
+          "LC1",
+          "力扣1"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-46",
+        "topic": "算法刷题",
+        "title": "46. 全排列",
+        "difficulty": "进阶",
+        "prompt": "给一组互不相同的整数，列出所有用完这些数的排列，顺序不限。图中上排浅色表示这个数已用，下排是正在拼的排列。",
+        "answer": [
+          "把三个数想成三张卡。每个空格都可以尝试任意一张还握在手里的卡。path 放已摆好的卡，used[i] 记录第 i 张是否在桌上。",
+          "每次放好一张就让下一层函数填后一格。格子全部填满时，把整排拍张照存进答案。path.slice() 让照片和桌上的卡分开。",
+          "函数返回，表示以刚才那张卡开头的所有后续排法都试完了。拿回这张卡、擦掉占用标记，才能在同一格试另一张。这就是回溯。"
+        ],
+        "points": [
+          "每一层都从下标 0 开始找。后一格可以选更靠左的数，比如 [3,1,2]。",
+          "题目保证数字互异。有重复值时，不同下标仍可能排出相同结果，需要另做同层去重。"
+        ],
+        "code": "function permute(nums) {\n  const ans = [], path = []\n  const used = Array(nums.length).fill(false)\n  function fill(slot) {\n    if (slot === nums.length) {\n      ans.push(path.slice())\n      return\n    }\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue\n      used[i] = true\n      path.push(nums[i])\n      fill(slot + 1)\n      path.pop()\n      used[i] = false\n    }\n  }\n  fill(0)\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "刚记下 [1,2,3]，想接着得到 [1,3,2]。第一位的 1 要撤掉吗？",
+            "hint": "比较两种排法。它们从第几位才开始不同？",
+            "rows": [
+              {
+                "label": "可选",
+                "cells": [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "marked": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "label": "排列",
+                "cells": [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "focus": [
+                  2
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "保留 1，退回去重选第二位",
+                "correct": true,
+                "why": "先退掉 3，再退掉 2，第二格才有新选法。现在填 3，末格就能放 2。",
+                "rows": [
+                  {
+                    "label": "可选",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    "marked": [
+                      0,
+                      2
+                    ]
+                  },
+                  {
+                    "label": "排列",
+                    "cells": [
+                      "1",
+                      "3",
+                      "·"
+                    ],
+                    "focus": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "从头开始，把 1 也换掉",
+                "correct": false,
+                "why": "直接换成 2 开头，会跳过同样以 1 开头的 [1,3,2]。先试完这一支，才轮到别的开头。",
+                "rows": [
+                  {
+                    "label": "可选",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    "marked": [
+                      1
+                    ]
+                  },
+                  {
+                    "label": "排列",
+                    "cells": [
+                      "2",
+                      "·",
+                      "·"
+                    ],
+                    "focus": [
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "互不相同的数"
+            ],
+            "hint": "演示用 1～3 个互不相同的整数，范围 -9 到 99，逗号分隔。",
+            "examples": [
+              [
+                "1,2,3"
+              ],
+              [
+                "0,2"
+              ],
+              [
+                "7"
+              ]
+            ],
+            "comparison": "写成 ans.push(path)，保存的每一项都指向同一个数组。最后一次撤销把 path 清空，之前记下的答案也全空了。"
+          },
+          "cost": "时间 O(n × n!)。除保存所有排列所需的 O(n × n!) 空间外，标记、路径与递归栈共 O(n)。不改原数组。",
+          "summary": "每层选一张没用过的卡，填满就复制答案。返回上一层时，路径和占用标记要一起撤销。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/permutations/solutions/218275/quan-pai-lie-by-leetcode-solution-2/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 46 · 全排列",
+          "url": "https://leetcode.cn/problems/permutations/"
+        },
+        "canonicalKey": "lc-46",
+        "aliases": [
+          "回溯",
+          "撤销选择",
+          "排列树",
+          "permutations",
+          "LC46",
+          "力扣46"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-121",
+        "topic": "算法刷题",
+        "title": "121. 买卖股票的最佳时机",
+        "difficulty": "基础",
+        "prompt": "价格按天排列。最多做一笔交易，买入后最早第二天卖出。返回最大利润。一直跌可以不买，利润算 0。",
+        "answer": [
+          "假设今天一定要卖。卖价固定，想多赚一块，买价就要少一块。前面所有日子里，只要记住最便宜的那一天。",
+          "让 low 表示昨天为止的最低价，best 记已经见过的最大利润。今天先算 price − low，再把今天的价格算进最低价，留给明天用。",
+          "每一天都试过当卖出日，最佳交易的卖出日自然也试过了。best 从 0 开始，所以即使每一笔都亏，也能选择不交易。"
+        ],
+        "points": [
+          "最后一天才出现的新低，不能倒回去和之前的高价组成交易。",
+          "这道题只做一笔。把每段上涨都加起来，可能相当于卖出后又买了一次。"
+        ],
+        "code": "function maxProfit(prices) {\n  let low = prices[0]\n  let best = 0\n  for (let i = 1; i < prices.length; i++) {\n    const price = prices[i]\n    const gain = price - low\n    best = Math.max(best, gain)\n    low = Math.min(low, price)\n  }\n  return best\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "图里最高价是 7，最低价是 1。最大利润能是 7 − 1 = 6 吗？",
+            "hint": "标出买入和卖出的两天。买入那格必须在卖出那格左边。",
+            "rows": [
+              {
+                "label": "价格",
+                "cells": [
+                  "7",
+                  "1",
+                  "5",
+                  "3",
+                  "6",
+                  "4"
+                ],
+                "focus": [
+                  0
+                ],
+                "tags": [
+                  "卖",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6"
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "能，用最高价减最低价",
+                "correct": false,
+                "why": "7 在第一天，1 在第二天。这样等于先卖后买，时间顺序颠倒了。",
+                "rows": [
+                  {
+                    "label": "价格",
+                    "cells": [
+                      "7",
+                      "1",
+                      "5",
+                      "3",
+                      "6",
+                      "4"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": [
+                      1
+                    ],
+                    "tags": [
+                      "卖",
+                      "买",
+                      "3",
+                      "4",
+                      "5",
+                      "6"
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "不能，最赚钱的一笔是 1 买 6 卖",
+                "correct": true,
+                "why": "第二天以 1 买，第五天以 6 卖，利润是 5。第一天的 7 不能留到以后再卖。",
+                "rows": [
+                  {
+                    "label": "价格",
+                    "cells": [
+                      "7",
+                      "1",
+                      "5",
+                      "3",
+                      "6",
+                      "4"
+                    ],
+                    "focus": [
+                      4
+                    ],
+                    "marked": [
+                      1
+                    ],
+                    "tags": [
+                      "1",
+                      "买",
+                      "3",
+                      "4",
+                      "卖",
+                      "6"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "每天的价格"
+            ],
+            "hint": "按日期先后填 1～7 个 0 到 99 的整数，逗号分隔。",
+            "examples": [
+              [
+                "7,1,5,3,6,4"
+              ],
+              [
+                "5,4,2"
+              ],
+              [
+                "2,6,1"
+              ]
+            ],
+            "comparison": "只记全局最低价和最高价会漏掉先后限制。[2,6,1] 的最低价在最后一天，实际能赚的是 6 − 2 = 4。"
+          },
+          "cost": "时间 O(n)，额外空间 O(1)。只读价格，计算时保留最低价和最大利润。",
+          "summary": "我逐天尝试卖出，用之前的最低价算利润，然后更新最低价供下一天使用。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/solutions/136684/121-mai-mai-gu-piao-de-zui-jia-shi-ji-by-leetcode-/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 121 · 买卖股票的最佳时机",
+          "url": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/"
+        },
+        "canonicalKey": "lc-121",
+        "aliases": [
+          "一次交易",
+          "历史最低价",
+          "前缀最小值",
+          "股票 I",
+          "LC121",
+          "力扣121"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-300",
+        "topic": "算法刷题",
+        "title": "300. 最长递增子序列",
+        "difficulty": "进阶",
+        "prompt": "从数组里按原先顺序挑数，可以跳过某些格子。后一个数必须比前一个大。求最多能挑几个。下排表示必须以这格结尾的最长长度。",
+        "answer": [
+          "先换一个小问题。如果强制最后一格选 2，前一个数能是谁？只要在它左边并且小于 2，就可以接上。",
+          "dp[i] 记以第 i 格收尾的最长长度。单独选它就有 1。依次检查左边的 j，若 nums[j] < nums[i]，就能把第 i 格接到那条长度为 dp[j] 的序列后面。",
+          "多个位置都能接，就保留最长的。最后一格可能很小，答案要从所有结尾里挑。例如图中 0 只能单独选，前面却已凑出 [1,2,3]。"
+        ],
+        "points": [
+          "相等也不能接。输入 [2,2,2] 时长度始终是 1。",
+          "每次比较的是原数组的数值，更新的是长度。进阶解法为每个长度保留尽可能小的结尾，再用二分查找。"
+        ],
+        "code": "function lengthOfLIS(nums) {\n  const dp = Array(nums.length).fill(1)\n  let best = 1\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = 0; j < i; j++) {\n      if (nums[j] < nums[i]) {\n        dp[i] = Math.max(dp[i], dp[j] + 1)\n      }\n    }\n    best = Math.max(best, dp[i])\n  }\n  return best\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "轮到第三格的 2。左边紧挨着 4，比 2 大。那以 2 结尾的最长长度是多少？",
+            "hint": "可以跳过中间的 4，看看它左边还有谁能接上 2。",
+            "rows": [
+              {
+                "label": "数字",
+                "cells": [
+                  "1",
+                  "4",
+                  "2",
+                  "3",
+                  "0"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  1
+                ]
+              },
+              {
+                "label": "长度",
+                "cells": [
+                  "1",
+                  "2",
+                  "?",
+                  "·",
+                  "·"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  1
+                ]
+              }
+            ],
+            "choices": [
+              {
+                "text": "1，只能自己开头",
+                "correct": false,
+                "why": "只看隔壁会错过第一格的 1。题目允许跳过 4，选出的数仍按原来的顺序排列。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "1",
+                      "4",
+                      "2",
+                      "3",
+                      "0"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      1
+                    ]
+                  },
+                  {
+                    "label": "长度",
+                    "cells": [
+                      "1",
+                      "2",
+                      "1",
+                      "·",
+                      "·"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "text": "2，可以接到 1 后面",
+                "correct": true,
+                "why": "从 1 跳过 4 接到 2，长度就是 1 + 1。后面的 3 还能沿着这条路接下去。",
+                "rows": [
+                  {
+                    "label": "数字",
+                    "cells": [
+                      "1",
+                      "4",
+                      "2",
+                      "3",
+                      "0"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      0
+                    ]
+                  },
+                  {
+                    "label": "长度",
+                    "cells": [
+                      "1",
+                      "2",
+                      "2",
+                      "·",
+                      "·"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      0
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "数组 nums"
+            ],
+            "hint": "填 1～7 个 -9 到 99 的整数，逗号分隔。位置从 0 开始。",
+            "examples": [
+              [
+                "1,4,2,3,0"
+              ],
+              [
+                "2,2,2"
+              ],
+              [
+                "3,1,2,0,4"
+              ]
+            ],
+            "comparison": "只比较相邻两格求出的是连续增长段。[1,4,2,3] 最长连续增长段只有 2 个数，但跳过 4 后可以选 3 个。"
+          },
+          "cost": "这里用便于推导的动态规划。时间 O(n²)，额外空间 O(n)，不改原数组。",
+          "summary": "固定结尾，遍历左边比它小的数，选能接出的最大长度。所有结尾中的最大值才是答案。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/longest-increasing-subsequence/solutions/147667/zui-chang-shang-sheng-zi-xu-lie-by-leetcode-soluti/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 300 · 最长递增子序列",
+          "url": "https://leetcode.cn/problems/longest-increasing-subsequence/"
+        },
+        "canonicalKey": "lc-300",
+        "aliases": [
+          "最长上升子序列",
+          "LIS",
+          "动态规划",
+          "严格递增",
+          "LC300",
+          "力扣300"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-92",
+        "topic": "算法刷题",
+        "title": "92. 反转链表 II",
+        "difficulty": "进阶",
+        "prompt": "链表位置从 1 开始。只把 left 到 right 这段节点反过来，前后两段的顺序不变，返回新的头。下面先试着反转第 2 到第 4 个节点。",
+        "answer": [
+          "在区间前面找一个固定的节点 pre。第 2 到 4 位要反转时，pre 就是 1。再记住区间的第一格 2，叫 tail。其他节点会一个个插到它前面，所以它最后会变成段尾。",
+          "一次只挪 tail 后面的节点。先用 move 保存它，让 tail 绕过它接住后面。再让 move 指向当前段头，最后把 pre.next 改成 move。",
+          "第一次把 3 插到最前，得到 1 → 3 → 2 → 4 → 5。第二次把 4 插到 3 前面。2 已经在段内，所以只用移动 right − left 次。"
+        ],
+        "points": [
+          "前面多放一个不存数据的 dummy，left 为 1 时也有固定的前驱。返回 dummy.next 才能拿到新头。",
+          "left 和 right 相等时不用移动。定位看位置，遇到重复值仍然能正确处理。"
+        ],
+        "code": "function reverseBetween(head, left, right) {\n  const dummy = { next: head }\n  let pre = dummy\n  for (let i = 1; i < left; i++) {\n    pre = pre.next\n  }\n  const tail = pre.next\n  for (let i = left; i < right; i++) {\n    const move = tail.next\n    tail.next = move.next\n    move.next = pre.next\n    pre.next = move\n  }\n  return dummy.next\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "想把 3 挪到 2 前面。若直接写 3.next = 2，会发生什么？",
+            "hint": "先从 2 顺着旧箭头走一步，再沿着你刚改的箭头走一步。",
+            "rows": [
+              {
+                "label": "原链",
+                "cells": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "focus": [
+                  2
+                ],
+                "marked": [
+                  1,
+                  3
+                ],
+                "tags": [
+                  "前驱",
+                  "段尾",
+                  "要移",
+                  "",
+                  ""
+                ],
+                "linked": true
+              }
+            ],
+            "choices": [
+              {
+                "text": "2 和 3 会绕成环",
+                "correct": true,
+                "why": "2 还指着 3。先让 2 接到 4，保存住后半段，再把 3 插到 2 前面。图中是安全移动一次的结果。",
+                "rows": [
+                  {
+                    "label": "一次",
+                    "cells": [
+                      "1",
+                      "3",
+                      "2",
+                      "4",
+                      "5"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      2
+                    ],
+                    "linked": true
+                  }
+                ]
+              },
+              {
+                "text": "会直接变成 1、3、2、4、5",
+                "correct": false,
+                "why": "1 仍指着 2，2 还指着 3，新箭头又让 3 返回 2。从头走只会重复 2、3，走不到 4。",
+                "rows": [
+                  {
+                    "label": "路径",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "2",
+                      "3"
+                    ],
+                    "focus": [
+                      3,
+                      4
+                    ],
+                    "marked": [
+                      1,
+                      2
+                    ],
+                    "linked": true
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表",
+              "左端 left",
+              "右端 right"
+            ],
+            "hint": "填 1～5 个 -9 到 99 的整数，逗号分隔。左右位置从 1 开始，都包含在内。",
+            "examples": [
+              [
+                "1,2,3,4,5",
+                "2",
+                "4"
+              ],
+              [
+                "5,6,7",
+                "1",
+                "3"
+              ],
+              [
+                "2,2,3",
+                "2",
+                "2"
+              ]
+            ],
+            "comparison": "先改 pre.next 再读 pre.next，读到的就成了 move 自己。下一句 move.next = pre.next 会让节点指回自己。"
+          },
+          "cost": "时间 O(n)，额外空间 O(1)。原地调整 next，不改节点的值。",
+          "summary": "前驱固定，原来的段头做段尾。每次摘下段尾后的一格，插到前驱后，重复 right − left 次。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/reverse-linked-list-ii/solutions/634701/fan-zhuan-lian-biao-ii-by-leetcode-solut-teyq/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 92 · 反转链表 II",
+          "url": "https://leetcode.cn/problems/reverse-linked-list-ii/"
+        },
+        "canonicalKey": "lc-92",
+        "aliases": [
+          "局部反转",
+          "头插法",
+          "反转指定区间",
+          "穿针引线",
+          "LC92",
+          "力扣92"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-103",
+        "topic": "算法刷题",
+        "title": "103. 二叉树的锯齿形层序遍历",
+        "difficulty": "进阶",
+        "prompt": "逐层读二叉树。第一层从左往右输出，第二层从右往左，第三层再从左往右，依此交替。图中带下划线的是正在处理的节点。",
+        "answer": [
+          "把“走到谁”和“写在哪”分开。走的时候每层始终从左往右，收孩子也始终先左后右，这样下一层天然排好。",
+          "每层先铺好一样多的空格。正向时，第 i 个节点填到 i。反向时，第一个节点填最右格，之后往左挪，所以位置是 层宽 − 1 − i。",
+          "举例说，处理第二层的 2 时先填 [空,2]，处理 3 后得到 [3,2]。写完一整层再切换方向。"
+        ],
+        "points": [
+          "空树没有第一层，直接返回空数组。只有一个节点的一层也要切换方向。",
+          "本层数组 values 只存要输出的值，next 里要保留能继续找孩子的节点。"
+        ],
+        "code": "function zigzagLevelOrder(root) {\n  const ans = []\n  let level = root ? [root] : []\n  let forward = true\n  while (level.length) {\n    const values = Array(level.length)\n    const next = []\n    for (let i = 0; i < level.length; i++) {\n      const node = level[i]\n      const pos = forward ? i : level.length - 1 - i\n      values[pos] = node.val\n      if (node.left) next.push(node.left)\n      if (node.right) next.push(node.right)\n    }\n    ans.push(values)\n    level = next\n    forward = !forward\n  }\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "第二层要写成 [3,2]。如果仍然先处理左边的 2，它的孩子 4、5 应该排在 6 前面还是后面？",
+            "hint": "先想第三层要从哪一侧开始读。第二层的输出顺序和收集第三层的顺序可以分开。",
+            "rows": [
+              {
+                "label": "节点",
+                "cells": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "·",
+                  "6"
+                ],
+                "focus": [
+                  1
+                ],
+                "marked": [
+                  1,
+                  2
+                ],
+                "kind": "tree"
+              }
+            ],
+            "choices": [
+              {
+                "text": "排在后面，先收 6",
+                "correct": false,
+                "why": "按 3、2 收孩子会先拿到 6，得到 [6,4,5]。第三层应从左起，6 却跑到了最前面。",
+                "rows": [
+                  {
+                    "label": "节点",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "·",
+                      "6"
+                    ],
+                    "focus": [
+                      6
+                    ],
+                    "marked": [
+                      3,
+                      4,
+                      6
+                    ],
+                    "kind": "tree"
+                  }
+                ]
+              },
+              {
+                "text": "排在前面，先收 4、5",
+                "correct": true,
+                "why": "照常先处理 2，把值写到第二层的右格。它的孩子先排队，第三层就是 [4,5,6]。",
+                "rows": [
+                  {
+                    "label": "节点",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "·",
+                      "6"
+                    ],
+                    "focus": [
+                      3
+                    ],
+                    "marked": [
+                      3,
+                      4,
+                      6
+                    ],
+                    "kind": "tree"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "节点（逐层留空位）"
+            ],
+            "hint": "最多三层，按完整位置填 -9 到 99 或 #，逗号分隔。# 表示空位，留空演示空树。",
+            "examples": [
+              [
+                "1,2,3,4,5,#,6"
+              ],
+              [
+                "3,9,20,#,#,15,7"
+              ],
+              [
+                ""
+              ]
+            ],
+            "comparison": "直接翻转一层节点再收孩子，会把下一层分组也打乱。可以照常遍历，只对偶数层的输出数组做一次 reverse，或像这里按位置直接写入。"
+          },
+          "cost": "每个节点处理一次，时间 O(n)。不计返回结果，额外空间 O(w)，w 为最大层宽。不改树。",
+          "summary": "每层照常从左往右收集孩子，方向只影响结果写入的位置。这样就不需要反复往数组头部插入。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/solutions/530400/er-cha-shu-de-ju-chi-xing-ceng-xu-bian-l-qsun/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 103 · 二叉树的锯齿形层序遍历",
+          "url": "https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/"
+        },
+        "canonicalKey": "lc-103",
+        "aliases": [
+          "Z 字形遍历",
+          "锯齿形层次遍历",
+          "BFS 交替输出",
+          "之字形打印",
+          "LC103",
+          "力扣103"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-236",
+        "topic": "算法刷题",
+        "title": "236. 二叉树的最近公共祖先",
+        "difficulty": "进阶",
+        "prompt": "在二叉树中找两个指定节点共同的祖先，要求离它们最近。节点自己也算祖先。所有值互不相同，两个目标不同且都在树中。",
+        "answer": [
+          "树的箭头只从父亲指向孩子，没法直接往上走。先从根出发，看到孩子就记一笔“孩子 → 父亲”，相当于补出返程路线。",
+          "从 p 开始往上走，沿路在 Set 里做标记，第一笔就记 p 自己。再从 q 自己开始往上走，每到一处先问有没有标记。",
+          "第一次遇到标记就停。那里开始，两条路已经合在一起，往上走只会找到更远的共同祖先。"
+        ],
+        "points": [
+          "代码按节点对象建立映射。演示用互异的值帮你选中对象，原题要求返回节点本身。",
+          "显式栈避免深树递归过深。若有很多轮查询，父节点表可复用，标记集合需按查询清空。"
+        ],
+        "code": "function lowestCommonAncestor(root, p, q) {\n  const parent = new Map([[root, null]])\n  const stack = [root]\n  while (stack.length) {\n    const node = stack.pop()\n    for (const child of [node.left, node.right]) {\n      if (!child) continue\n      parent.set(child, node)\n      stack.push(child)\n    }\n  }\n  const seen = new Set()\n  while (p) {\n    seen.add(p)\n    p = parent.get(p)\n  }\n  while (!seen.has(q)) {\n    q = parent.get(q)\n  }\n  return q\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "要找节点 5 和 2 的最近公共祖先。5 自己就在从 2 回到根的路上，该返回谁？",
+            "hint": "把从 5 和 2 出发的两条回家路线分别写出来，出发点也写上。",
+            "rows": [
+              {
+                "label": "节点",
+                "cells": [
+                  "3",
+                  "5",
+                  "1",
+                  "6",
+                  "2",
+                  "0",
+                  "8"
+                ],
+                "focus": [
+                  4
+                ],
+                "marked": [
+                  1,
+                  4
+                ],
+                "kind": "tree"
+              }
+            ],
+            "choices": [
+              {
+                "text": "返回 5",
+                "correct": true,
+                "why": "5 的路线是 5 → 3，2 的路线是 2 → 5 → 3。第二条路第一次碰到第一条路就在 5。",
+                "rows": [
+                  {
+                    "label": "节点",
+                    "cells": [
+                      "3",
+                      "5",
+                      "1",
+                      "6",
+                      "2",
+                      "0",
+                      "8"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      1,
+                      0
+                    ],
+                    "kind": "tree"
+                  }
+                ]
+              },
+              {
+                "text": "返回 3",
+                "correct": false,
+                "why": "3 的确是共同祖先，但 2 只要往上走一步就能遇到 5。再上去到 3 就多走了一步。",
+                "rows": [
+                  {
+                    "label": "节点",
+                    "cells": [
+                      "3",
+                      "5",
+                      "1",
+                      "6",
+                      "2",
+                      "0",
+                      "8"
+                    ],
+                    "focus": [
+                      0
+                    ],
+                    "marked": [
+                      1,
+                      4
+                    ],
+                    "kind": "tree"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "树（逐层留空位）",
+              "节点 p",
+              "节点 q"
+            ],
+            "hint": "按完整位置填 2～7 个位置，# 留空，逗号分隔。值为 -9 到 99 且不重复。p、q 填树中两个不同的值。",
+            "examples": [
+              [
+                "3,5,1,6,2,0,8",
+                "5",
+                "2"
+              ],
+              [
+                "3,5,1,6,2,0,8",
+                "6",
+                "8"
+              ],
+              [
+                "1,#,2",
+                "2",
+                "1"
+              ]
+            ],
+            "comparison": "假如每次先走到父节点再做标记，5 自己就被漏掉了。找 5 和 2 时会错误地走到 3。"
+          },
+          "cost": "时间 O(n)，额外空间 O(n)。父节点表、遍历栈和路径标记都不超过节点数，不修改树。",
+          "summary": "先记父节点，从 p 自己一路标到根。再从 q 自己向上找，第一个有标记的节点就是最近的交点。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/solutions/238552/er-cha-shu-de-zui-jin-gong-gong-zu-xian-by-leetc-2/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 236 · 二叉树的最近公共祖先",
+          "url": "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/"
+        },
+        "canonicalKey": "lc-236",
+        "aliases": [
+          "LCA",
+          "父节点表",
+          "最近公共父节点",
+          "祖先路径",
+          "LC236",
+          "力扣236"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-23",
+        "topic": "算法刷题",
+        "title": "23. 合并 K 个升序链表",
+        "difficulty": "进阶",
+        "prompt": "把 k 条已经从小到大排好的链表合成一条有序链，返回头节点。允许空链和重复值，原来的每个节点都要保留。",
+        "answer": [
+          "先解决两条链。每条链未取走的最小值一定在链头，选两个头里较小的接到结果末尾。哪边先空，就接上另一边剩下的整段。",
+          "再把多条链两两配对。第一轮相邻的两条合并，第二轮隔两个位置合并，下一轮隔四个。合好的头存在每组最左边的槽里。",
+          "只有三条时，先把 0、1 合在槽 0，槽 2 原样保留。步长翻倍到 2，就轮到槽 0 和槽 2 合并。没有搭档的那条不会丢。"
+        ],
+        "points": [
+          "相等时先取左边，右边同值节点仍会进入答案。每次只移动被选中的一侧。",
+          "假设输入链互不共享节点。代码重接原节点并覆盖 lists 中每组最左的头指针。"
+        ],
+        "code": "function mergeKLists(lists) {\n  function merge(a, b) {\n    const dummy = { next: null }\n    let tail = dummy\n    while (a && b) {\n      if (a.val <= b.val) {\n        tail.next = a\n        a = a.next\n      } else {\n        tail.next = b\n        b = b.next\n      }\n      tail = tail.next\n    }\n    tail.next = a || b\n    return dummy.next\n  }\n\n  const k = lists.length\n  for (let gap = 1; gap < k; gap *= 2) {\n    for (let i = 0; i + gap < k; i += 2 * gap) {\n      lists[i] = merge(lists[i], lists[i + gap])\n    }\n  }\n  return lists[0] || null\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "第一轮把甲和乙合成一条，丙没有配对。下一轮怎么处理丙？",
+            "hint": "丙自己已经有序。看看丙的第一个数应该插在合并结果的哪里。",
+            "rows": [
+              {
+                "label": "甲",
+                "cells": [
+                  "1",
+                  "4"
+                ],
+                "linked": true
+              },
+              {
+                "label": "乙",
+                "cells": [
+                  "2"
+                ],
+                "linked": true
+              },
+              {
+                "label": "丙",
+                "cells": [
+                  "3",
+                  "5"
+                ],
+                "focus": [
+                  0
+                ],
+                "linked": true
+              }
+            ],
+            "choices": [
+              {
+                "text": "直接接到第一轮结果末尾",
+                "correct": false,
+                "why": "第一轮得到 1 → 2 → 4。直接接上 3 → 5，就出现了 4 在 3 前面的逆序。",
+                "rows": [
+                  {
+                    "label": "错序",
+                    "cells": [
+                      "1",
+                      "2",
+                      "4",
+                      "3",
+                      "5"
+                    ],
+                    "focus": [
+                      2,
+                      3
+                    ],
+                    "linked": true
+                  }
+                ]
+              },
+              {
+                "text": "保留丙，下一轮再比较链头",
+                "correct": true,
+                "why": "丙不用拆。下一轮取走 1 和 2 后，把丙的 3 与另一边的 4 比，就能把 3 放在正确位置。",
+                "rows": [
+                  {
+                    "label": "结果",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ],
+                    "focus": [
+                      2
+                    ],
+                    "marked": [
+                      3
+                    ],
+                    "linked": true
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表组"
+            ],
+            "hint": "用 / 分隔最多 4 条链，每条链用逗号分隔。共不超过 5 个节点，填 -9 到 99 的整数。# 代表空链，留空表示没有链。",
+            "examples": [
+              [
+                "1,4/2/3,5"
+              ],
+              [
+                "1,3/#/1/2"
+              ],
+              [
+                ""
+              ]
+            ],
+            "comparison": "把每条新链都和不断变长的总链接一次，最早的节点可能反复参与 k 轮比较。两两归并每轮把组数大致减半。"
+          },
+          "cost": "k 条链共有 N 个节点。时间 O(k + N log k)，k 不足 2 时直接返回。复用输入数组和节点，迭代归并额外空间 O(1)。",
+          "summary": "两条链靠比较链头合并，多条链按轮配对。每轮步长翻倍，落单的链留到下一轮。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/merge-k-sorted-lists/solutions/219756/he-bing-kge-pai-xu-lian-biao-by-leetcode-solutio-2/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 23 · 合并 K 个升序链表",
+          "url": "https://leetcode.cn/problems/merge-k-sorted-lists/"
+        },
+        "canonicalKey": "lc-23",
+        "aliases": [
+          "合并K个排序链表",
+          "分治归并",
+          "两两归并",
+          "多路归并",
+          "LC23",
+          "力扣23"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-54",
+        "topic": "算法刷题",
+        "title": "54. 螺旋矩阵",
+        "difficulty": "进阶",
+        "prompt": "从矩阵左上角出发，先向右，然后依次向下、向左、向上，逐圈收进来。按经过的顺序返回所有数字，每格只读一次。浅色格子已经读过。",
+        "answer": [
+          "把没读过的格子看成一张长方形纸。沿最上面一行从左读到右，读完就把这一行划掉，top 往下移一格。",
+          "接下来沿最右列往下走。因为 top 已经下移，右上角不会读两遍。同理，读完右列就把 right 往左收，底边、左列也各收一次。",
+          "一圈走到一半就可能把纸读空。往左之前检查还剩几行，往上之前检查还有没有列。只剩一行或一列时，这两次判断最重要。"
+        ],
+        "points": [
+          "四个边界都包含在未读范围内，因此循环允许相等。只剩中间一格也要进去一次。",
+          "判断格子靠坐标。不同位置可以有相同的数字，不能按数字去重。"
+        ],
+        "code": "function spiralOrder(matrix) {\n  const ans = []\n  let top = 0, bottom = matrix.length - 1\n  let left = 0, right = matrix[0].length - 1\n  while (top <= bottom && left <= right) {\n    for (let j = left; j <= right; j++) {\n      ans.push(matrix[top][j])\n    }\n    top++\n    for (let i = top; i <= bottom; i++) {\n      ans.push(matrix[i][right])\n    }\n    right--\n    if (top > bottom || left > right) break\n    for (let j = right; j >= left; j--) {\n      ans.push(matrix[bottom][j])\n    }\n    bottom--\n    for (let i = bottom; i >= top; i--) {\n      ans.push(matrix[i][left])\n    }\n    left++\n  }\n  return ans\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "外圈已经读完，走到中央的 5。把它当作顶边读了一次，还要沿底边再读一次吗？",
+            "hint": "剩下的区域只有一行时，顶边和底边是同一行。读完顶边后还有行没读吗？",
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "marked": [
+                  0,
+                  1,
+                  2
+                ],
+                "kind": "matrix"
+              },
+              {
+                "label": "1",
+                "cells": [
+                  "4",
+                  "5",
+                  "6"
+                ],
+                "focus": [
+                  1
+                ],
+                "marked": [
+                  2,
+                  0
+                ],
+                "kind": "matrix"
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "7",
+                  "8",
+                  "9"
+                ],
+                "marked": [
+                  2,
+                  1,
+                  0
+                ],
+                "kind": "matrix"
+              }
+            ],
+            "choices": [
+              {
+                "text": "停下，5 只记一次",
+                "correct": true,
+                "why": "最后一行读完，上边界下移，已经越过下边界。顺序是 1、2、3、6、9、8、7、4、5。",
+                "rows": [
+                  {
+                    "label": "0",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    "marked": [
+                      0,
+                      1,
+                      2
+                    ],
+                    "kind": "matrix"
+                  },
+                  {
+                    "label": "1",
+                    "cells": [
+                      "4",
+                      "5",
+                      "6"
+                    ],
+                    "marked": [
+                      2,
+                      0,
+                      1
+                    ],
+                    "kind": "matrix"
+                  },
+                  {
+                    "label": "2",
+                    "cells": [
+                      "7",
+                      "8",
+                      "9"
+                    ],
+                    "marked": [
+                      2,
+                      1,
+                      0
+                    ],
+                    "kind": "matrix"
+                  }
+                ]
+              },
+              {
+                "text": "还要沿底边读一次",
+                "correct": false,
+                "why": "顶边和底边都指向 5。如果不检查剩余范围，同一个位置就会再次进入答案。",
+                "rows": [
+                  {
+                    "label": "0",
+                    "cells": [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    "marked": [
+                      0,
+                      1,
+                      2
+                    ],
+                    "kind": "matrix"
+                  },
+                  {
+                    "label": "1",
+                    "cells": [
+                      "4",
+                      "5",
+                      "6"
+                    ],
+                    "focus": [
+                      1
+                    ],
+                    "marked": [
+                      2,
+                      0,
+                      1
+                    ],
+                    "kind": "matrix"
+                  },
+                  {
+                    "label": "2",
+                    "cells": [
+                      "7",
+                      "8",
+                      "9"
+                    ],
+                    "marked": [
+                      2,
+                      1,
+                      0
+                    ],
+                    "kind": "matrix"
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "矩阵 matrix"
+            ],
+            "hint": "用 / 换行，逗号分隔数字，范围 -9 到 99。最多 3 行 4 列，每行等长。",
+            "examples": [
+              [
+                "1,2,3/4,5,6/7,8,9"
+              ],
+              [
+                "1,2,3,4"
+              ],
+              [
+                "1/2/3"
+              ]
+            ],
+            "comparison": "如果每次都无条件走满四条边，单行 [1,2,3] 读完右端后又会向左读回 2 和 1。收完上、右两边就检查范围，能及时停下。"
+          },
+          "cost": "m 行 n 列，每格恰好读一次。时间 O(mn)，不计结果额外空间 O(1)，不改矩阵。",
+          "summary": "四个边界包住未读部分，每走完一条边就收掉它。转到下半圈前检查是否已经没有格子。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/spiral-matrix/solutions/275393/luo-xuan-ju-zhen-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 54 · 螺旋矩阵",
+          "url": "https://leetcode.cn/problems/spiral-matrix/"
+        },
+        "canonicalKey": "lc-54",
+        "aliases": [
+          "顺时针打印矩阵",
+          "四边界",
+          "按层模拟",
+          "螺旋遍历",
+          "LC54",
+          "力扣54"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    },
+    {
+      "action": "add",
+      "question": {
+        "id": "lc-143",
+        "topic": "算法刷题",
+        "title": "143. 重排链表",
+        "difficulty": "进阶",
+        "prompt": "给一条链，原地改成第一个、最后一个、第二个、倒数第二个……只能修改 next，不能改节点的值。奇数个节点时，中间节点最后出现。",
+        "answer": [
+          "单链表只能往后走，最后一个好找，倒数第二个却得再从头找。把后半段反转一次，就能顺着 next 依次取出最后一个、倒数第二个。",
+          "慢指针走一步，快指针走两步。快指针走不满两步就停，此时慢指针在前半段的尾部。先断开，保证两段不会共享尾巴。",
+          "交织时先记住两段各自的下一格，再把右边的头插到左边的头后。右段用完就停。奇数长度时左段多出的那个节点本来就在末尾。"
+        ],
+        "points": [
+          "偶数长度时慢指针停在靠左的中间节点，两段等长。只有一格时后段为空。",
+          "原题在原链上重排，没有要求返回新链表。演示从原头重新读一遍，展示最终顺序。"
+        ],
+        "code": "function reorderList(head) {\n  let slow = head, fast = head\n  while (fast.next && fast.next.next) {\n    slow = slow.next\n    fast = fast.next.next\n  }\n  let curr = slow.next\n  slow.next = null\n  let right = null\n  while (curr) {\n    const next = curr.next\n    curr.next = right\n    right = curr\n    curr = next\n  }\n  let left = head\n  while (right) {\n    const a = left.next\n    const b = right.next\n    left.next = right\n    right.next = a\n    left = a\n    right = b\n  }\n}",
+        "lesson": {
+          "quiz": {
+            "ask": "1 → 2 → 3 → 4 → 5 已从 3 后面断开。下一步怎样让 5 和 4 按需要的顺序出现？",
+            "hint": "先把目标顺序 1、5、2、4、3 写出来，单独看看来自后半段的两个数。",
+            "rows": [
+              {
+                "label": "前段",
+                "cells": [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "linked": true
+              },
+              {
+                "label": "后段",
+                "cells": [
+                  "4",
+                  "5"
+                ],
+                "focus": [
+                  1
+                ],
+                "linked": true
+              }
+            ],
+            "choices": [
+              {
+                "text": "先把后段反成 5 → 4",
+                "correct": true,
+                "why": "两段分别是 1、2、3 和 5、4。每次从两边各取一个，前段多出来的 3 自然留在末尾。",
+                "rows": [
+                  {
+                    "label": "结果",
+                    "cells": [
+                      "1",
+                      "5",
+                      "2",
+                      "4",
+                      "3"
+                    ],
+                    "focus": [
+                      1,
+                      3
+                    ],
+                    "linked": true
+                  }
+                ]
+              },
+              {
+                "text": "直接交替取两段的头",
+                "correct": false,
+                "why": "第二格会接到 4，得到 1、4、2、5、3。题目要先拿原链最末尾的 5。",
+                "rows": [
+                  {
+                    "label": "错序",
+                    "cells": [
+                      "1",
+                      "4",
+                      "2",
+                      "5",
+                      "3"
+                    ],
+                    "focus": [
+                      1,
+                      3
+                    ],
+                    "linked": true
+                  }
+                ]
+              }
+            ]
+          },
+          "demo": {
+            "labels": [
+              "链表"
+            ],
+            "hint": "填 1～5 个 1 到 99 的整数，逗号分隔，可有相同的值。",
+            "examples": [
+              [
+                "1,2,3,4,5"
+              ],
+              [
+                "1,2,3,4"
+              ],
+              [
+                "9"
+              ]
+            ],
+            "comparison": "若没有在中点断开，1 → 2 → 3 → 4 的 2 还指向 3。最后把 3 插到 2 后面时，会把 3 的下一格接回它自己。"
+          },
+          "cost": "找中点、反转、交织各走一遍，时间 O(n)，额外空间 O(1)。原地重接节点，值不变。",
+          "summary": "我先用快慢指针断成两段，把后段反转，再交替接两段的头。每次改指针前都先存好原来的下一格。"
+        },
+        "sources": [
+          {
+            "label": "力扣官方题解",
+            "url": "https://leetcode.cn/problems/reorder-list/solutions/452867/zhong-pai-lian-biao-by-leetcode-solution/"
+          },
+          {
+            "label": "CodeTop · 选题参考（2026-12-27）",
+            "url": "https://codetop.cc/home"
+          }
+        ],
+        "origin": {
+          "label": "力扣 143 · 重排链表",
+          "url": "https://leetcode.cn/problems/reorder-list/"
+        },
+        "canonicalKey": "lc-143",
+        "aliases": [
+          "首尾交替",
+          "快慢指针",
+          "链表重排",
+          "拆分反转合并",
+          "LC143",
+          "力扣143"
+        ],
+        "review": {
+          "status": "verified",
+          "checkedAt": "2026-12-27",
+          "scope": "对照力扣原题与官方题解，独立编写题解并核验 JS、分步图示及输入边界。CodeTop 仅用于选题。"
+        }
+      }
+    }
+  ]
+}

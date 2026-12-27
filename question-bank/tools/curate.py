@@ -49,12 +49,16 @@ def validate_lesson(q):
         require(part.get('rows'), f'{ident}: 图示缺失')
         rows = part['rows']
         kind = rows[0].get('kind')
-        require(kind in (None, 'land', 'tree') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
+        require(kind in (None, 'land', 'tree', 'matrix') and all(row.get('kind') == kind for row in rows), f'{ident}: 图示类型不一致')
         for row in rows:
             cells = row.get('cells')
             require(row.get('label') and isinstance(cells, list) and cells and all(isinstance(c, str) and c for c in cells), f'{ident}: 图示内容无效')
             if kind == 'tree':
                 require(len(rows) == 1 and len(cells) <= 7 and all(i == 0 or v == '·' or cells[(i - 1) // 2] != '·' for i, v in enumerate(cells)), f'{ident}: 树形图无效')
+            if kind == 'matrix':
+                require(len(rows) <= 3 and len(cells) == len(rows[0]['cells']) <= 4 and
+                        all(re.fullmatch(r'-?[0-9]{1,2}', c) and -9 <= int(c) <= 99 for c in cells),
+                        f'{ident}: 数字矩阵无效')
             if kind == 'land':
                 require(len(rows) <= 4 and len(cells) == len(rows[0]['cells']) <= 5 and set(cells) <= {'0', '1', '✓'}, f'{ident}: 岛屿网格无效')
             for i in row.get('focus', []) + row.get('marked', []):

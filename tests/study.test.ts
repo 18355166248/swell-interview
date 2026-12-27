@@ -100,6 +100,17 @@ describe('图解和 JS 代码联动', () => {
   const demos = questions.filter(q => q.lesson);
   const find = (id: string) => demos.find(q => q.id === id)!;
   const extra: Record<string, string[][]> = {
+    'lc-1': [['0,4,9', '4'], ['-9,-8', '-17'], ['1,1,2,3','5']],
+    'lc-46': [['-9,0,99'], ['9,4']],
+    'lc-121': [['0'], ['0,0,9,1'], ['1,2']],
+    'lc-300': [['-2'], ['5,4,3,2,1'], ['1,1,2,0,5,3,4']],
+    'lc-92': [['1','1','1'], ['-1,0,0,4,5','1','5'], ['1,2,3,4','3','4']],
+    'lc-103': [['#'], ['1,1,1,2,#,3,4'], ['-1,#,0,#,#,5']],
+    'lc-236': [['1,2,3,4,5','4','5'], ['1,2,3','2','1'], ['0,#,-1,#,#,6','6','0']],
+    'lc-23': [['#'], ['1/1/1/1'], ['#/1,2,4/#'], ['1,2,3'], ['-9,0/0,2/99']],
+    'lc-54': [['0'], ['1,1,1/1,1,1'], ['-9,1,2,3/4,5,6,7/8,9,0,99']],
+    'lc-143': [['1,2'], ['2,2,2,2,2'], ['3,2,3']],
+
     'lc-146': [['1', '1 2'], ['2', '1=0 1=2 2=3 1 3=7 2 3'], ['1', '1=1 2=0 2 1']],
     'lc-215': [['8', '1'], ['3,1,2,2,4', '5'], ['4,4,4,4', '1'], ['-1,0,5,4,3', '1']],
     'lc-25': [['1,2,3,4', '2'], ['4', '1'], ['1,2,3,4,5', '5']],
@@ -120,12 +131,31 @@ describe('图解和 JS 代码联动', () => {
     it(q.id + ' 所有示例和边界输入与真实 JS 结果一致，图示标注不越界', () => {
       for (const inputs of [...q.lesson!.demo.examples, ...extra[q.id]]) {
         const { frames, result, lines } = buildTrace(q, inputs);
-        const [a, b] = inputs;
+        const [a, b, c] = inputs;
         // 只在测试里运行已入库的固定 JS，输入通过上下文传递。
         const list = 'xs => xs.reduceRight((next, val) => ({next, val}), null)';
         const links = (expression: string) => 'const list = ' + list + '; let node = ' + expression +
           '; const out = []; while (node) { out.push(node.val); node = node.next } out.join(",")';
+        const tree = `const cells = a ? a.split(',') : [];
+          const nodes = new Map()
+          function tree(i) {
+            if (!cells[i] || cells[i] === '#') return null
+            const node = { val: Number(cells[i]), left: tree(i*2+1), right: tree(i*2+2) }
+            nodes.set(node.val, node)
+            return node
+          }
+          const root = tree(0);`;
         const calls: Record<string, string> = {
+          'lc-1': 'JSON.stringify(twoSum(A, Number(b)))',
+          'lc-46': 'JSON.stringify(permute(A))',
+          'lc-121': 'maxProfit(A)',
+          'lc-300': 'lengthOfLIS(A)',
+          'lc-92': links('reverseBetween(list(A), Number(b), Number(c))'),
+          'lc-103': tree + 'JSON.stringify(zigzagLevelOrder(root))',
+          'lc-236': tree + 'lowestCommonAncestor(root, nodes.get(Number(b)), nodes.get(Number(c))).val',
+          'lc-23': links("mergeKLists(a ? a.split('/').map(s => s === '#' ? null : list(s.split(',').map(Number))) : [])"),
+          'lc-54': "JSON.stringify(spiralOrder(a.split('/').map(s => s.split(',').map(Number))))",
+          'lc-143': links('(() => { const head = list(A); reorderList(head); return head })()'),
           'lc-146': `const cache = new LRUCache(Number(a)); const reads = [];
             for (const op of b.split(' ')) {
               const [key, value] = op.split('=').map(Number)
@@ -140,12 +170,7 @@ describe('图解和 JS 代码联动', () => {
           'lc-5': 'longestPalindrome(a)',
           'lc-200': "numIslands(a.split('/').map(s => [...s]))",
           'lc-21': links('mergeTwoLists(list(A), list(B))'),
-          'lc-102': `const cells = a ? a.split(',') : [];
-            function tree(i) {
-              if (!cells[i] || cells[i] === '#') return null
-              return { val: Number(cells[i]), left: tree(i*2+1), right: tree(i*2+2) }
-            }
-            JSON.stringify(levelOrder(tree(0)))`,
+          'lc-102': tree + 'JSON.stringify(levelOrder(root))',
           'lc-33': 'search(A, Number(b))',
           'lc-3': 'lengthOfLongestSubstring(a)',
           'lc-20': 'isValid(a)',
@@ -154,7 +179,7 @@ describe('图解和 JS 代码联动', () => {
           'lc-206': links('reverseList(list(A))'),
         };
         const parse = (v: string) => v ? v.split(',').map(Number) : [];
-        const expected = runInNewContext(q.code + '\n' + calls[q.id], { a, b, A: parse(a), B: parse(b) }, { timeout: 1000 });
+        const expected = runInNewContext(q.code + '\n' + calls[q.id], { a, b, c, A: parse(a), B: parse(b) }, { timeout: 1000 });
         expect(result).toBe(String(expected));
         expect(frames.length).toBeGreaterThan(1);
         for (const frame of frames) {
@@ -227,8 +252,69 @@ describe('图解和 JS 代码联动', () => {
     const versions = buildTrace(find('lc-165'), ['1.02', '1.2.1']).frames;
     expect(versions.at(-1)).toMatchObject({ first: 10, variables: { i: 2, x: 0, y: 1 } });
   });
+  it('先查再存、拍照再撤销，展示的历史状态不被后续改写', () => {
+    const pair = buildTrace(find('lc-1'), ['3,2,4','6']);
+    expect(pair.frames.find(f => f.title.includes('还没有'))?.rows[1].cells).toEqual(['·','·','·']);
+    expect(pair.result).toBe('[1,2]');
+    const order = buildTrace(find('lc-46'), ['1,2,3']);
+    expect(order.frames.filter(f => order.lines[f.first - 1].includes('slot ===')).map(f => f.variables.path))
+      .toEqual(['[1,2,3]', '[1,3,2]', '[2,1,3]', '[2,3,1]', '[3,1,2]', '[3,2,1]']);
+    expect(order.frames.at(-1)?.rows[1].cells).toEqual(['·','·','·']);
+  });
+
+  it('利润不能倒着算，严格递增可以跨格，最佳结尾可以在中间', () => {
+    const trade = buildTrace(find('lc-121'), ['2,6,1']);
+    expect(trade.result).toBe('4');
+    expect(trade.frames.at(-1)?.rows[0].focus).toEqual([0,1]);
+    const lis = buildTrace(find('lc-300'), ['1,4,2,3,0']);
+    expect(lis.frames.at(-1)?.rows[1].cells).toEqual(['1','2','2','3','1']);
+    expect(lis.result).toBe('3');
+    expect(buildTrace(find('lc-300'), ['2,2,2']).result).toBe('1');
+  });
+
+  it('每轮头插保留后继，奇数条链保留落单项，交织后中点只用一次', () => {
+    const segment = buildTrace(find('lc-92'), ['1,2,3,4,5','2','4']);
+    expect(segment.frames.filter(f => segment.lines[f.first - 1].trim() === 'pre.next = move')
+      .map(f => f.rows[0].cells.join(''))).toEqual(['13245', '14325']);
+    const lists = buildTrace(find('lc-23'), ['1,4/2/3,5']);
+    expect(lists.frames.find(f => f.title.includes('没有搭档'))?.rows.map(row => row.cells.join(''))).toEqual(['124','35']);
+    expect(lists.result).toBe('1,2,3,4,5');
+    expect(buildTrace(find('lc-143'), ['1,2,3,4,5']).result).toBe('1,5,2,4,3');
+  });
+
+  it('锯齿输出不乱孩子顺序，公共祖先可以是目标节点自己', () => {
+    const zig = buildTrace(find('lc-103'), ['1,2,3,4,5,#,6']);
+    expect(zig.frames.some(f => f.variables.values === '[3,2]' && f.variables.next === '[4,5,6]')).toBe(true);
+    expect(zig.result).toBe('[[1],[3,2],[4,5,6]]');
+    const parent = buildTrace(find('lc-236'), ['3,5,1,6,2,0,8','5','2']);
+    expect(parent.result).toBe('5');
+    expect(parent.frames.at(-1)?.rows[0].focus).toEqual([1]);
+  });
+
+  it('螺旋读的是坐标，重复数、单行和单列不会漏格或重复读', () => {
+    for (let m = 1; m <= 3; m++) for (let n = 1; n <= 4; n++) {
+      const grid = Array(m).fill(Array(n).fill(0).join(',')).join('/');
+      const { frames } = buildTrace(find('lc-54'), [grid]);
+      const coords = frames.flatMap(f => f.rows.flatMap((row, i) => row.focus?.map(j => [i,j].join(',')) ?? []));
+      expect(coords).toHaveLength(m * n);
+      expect(new Set(coords).size).toBe(m * n);
+    }
+    expect(buildTrace(find('lc-54'), ['1,2,3/4,5,6/7,8,9']).result).toBe('[1,2,3,6,9,8,7,4,5]');
+  });
+
+  it('拒绝有多组解、同一节点、链表倒序和非法矩阵', () => {
+    expect(exampleError('lc-1', ['1,1,1','2'])).toBeTruthy();
+    expect(exampleError('lc-236', ['1,2,3','2','2'])).toBeTruthy();
+    expect(exampleError('lc-236', ['1,02,2','1','2'])).toBeTruthy();
+    expect(exampleError('lc-23', ['2,1/#'])).toBeTruthy();
+    expect(exampleError('lc-54', ['0,1/2,'])).toBeTruthy();
+  });
+
   it('拒绝无序数组、越界输入和失效的语句定位', () => {
     for (const [id, inputs] of Object.entries({
+      'lc-1': ['3,2','6'], 'lc-46': ['1,1'], 'lc-121': ['2,-1'], 'lc-300': [''],
+      'lc-92': ['1,2','2','1'], 'lc-103': ['1,#,2,3'], 'lc-236': ['1,2,3','1','4'],
+      'lc-23': ['1,2/4,3'], 'lc-54': ['1,2/3'], 'lc-143': ['0,1'],
       'lc-146': ['0', '1=0'], 'lc-215': ['1,2', '3'], 'lc-25': ['2,1', '0'], 'lc-15': ['1,2'],
       'lc-53': [''], 'lc-5': [''], 'lc-200': ['01/1'], 'lc-21': ['2,1', ''], 'lc-102': ['1,#,2,3'],
       'lc-33': ['2,1,3', '1'], 'lc-3': ['abcdefgh'], 'lc-88': ['2,1', '3'], 'lc-20': ['[a]'], 'lc-165': ['1..2', '1'], 'lc-206': ['1,,2'],

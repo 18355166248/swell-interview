@@ -25,6 +25,14 @@ class CurationTests(unittest.TestCase):
     def test_current_bank_has_valid_sources_and_ids(self):
         curate.validate(self.questions, self.sources)
 
+    def test_matrix_requires_equal_width_and_integer_cells(self):
+        q = copy.deepcopy(next(q for q in self.questions if q['id'] == 'lc-54'))
+        row = q['lesson']['quiz']['rows'][0]
+        for cells in (['2'], ['1', '2', '✓'], ['1', '2', '-12']):
+            row['cells'] = cells
+            with self.assertRaises(ValueError):
+                curate.validate_lesson(q)
+
     def test_lesson_rejects_bad_diagrams_examples_and_answers(self):
         original = next(q for q in self.questions if q['id'] == 'lc-3')
         for field in ('index', 'example', 'choices'):

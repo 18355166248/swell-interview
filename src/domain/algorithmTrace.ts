@@ -1,5 +1,8 @@
 import { checkNewExample, numbers } from './demoInputs';
 import { arrayWalks } from './arrayWalks';
+import { sequenceWalks } from './sequenceWalks';
+import { linkedWalks } from './linkedWalks';
+import { traversalWalks } from './traversalWalks';
 import { structureWalks } from './structureWalks';
 import type { DiagramRow, Question } from './model';
 
@@ -250,7 +253,7 @@ const reverseWalk: Walk = ([list], step) => {
 };
 
 const walks: Record<string, Walk> = {
-  ...arrayWalks, ...structureWalks,
+  ...arrayWalks, ...structureWalks, ...sequenceWalks, ...linkedWalks, ...traversalWalks,
   'lc-3': windowWalk, 'lc-88': mergeWalk, 'lc-20': bracketWalk, 'lc-165': versionWalk, 'lc-206': reverseWalk,
 };
 
